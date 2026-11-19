@@ -187,7 +187,9 @@ Versiones fijadas en T10 (última estable compatible con Flutter 3.41.3 / Dart 3
 Al entrar se usa `go()`, que reemplaza el stack. Así "Atrás" en el home sale de la app y no vuelve al login (caso borde §6).
 
 ### 6.3 Estado
-- **`SessionController`** (`AsyncNotifier<SessionState>`): `unknown | authenticated(User) | unauthenticated(reason?)`.
+- **`SessionController`** (`Notifier<SessionState>`, con estado sellado `SessionUnknown | Authenticated(User) | Unauthenticated(reason?)`).
+  Se usa `Notifier` y no `AsyncNotifier` para que "restaurando" sea un estado explícito del dominio y no se mezcle con los
+  estados de carga de Riverpod; el router lo lee directamente (T14).
   `reason = sessionExpired` muestra el mensaje de CA-12 en el login.
 - **`LoginController` / `RegisterController`:** estado del envío (`idle | submitting | error(Failure)`). Mientras está en `submitting`, el botón queda deshabilitado (CA-6, CA-10).
   Los `TextEditingController` viven en la pantalla, por eso el formulario conserva los datos tras un error (CA-16).
