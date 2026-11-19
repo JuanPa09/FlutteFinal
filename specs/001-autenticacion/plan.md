@@ -1,7 +1,7 @@
 # Plan 001 — Autenticación y registro
 
 - **Spec:** [spec.md](./spec.md) (Aprobada)
-- **Estado:** En revisión
+- **Estado:** Aprobado (2026-11-19)
 
 ## 1. Resumen técnico
 Es la primera feature con código, así que también **crea los dos proyectos** (`apps/backend` en NestJS y `apps/mobile`
