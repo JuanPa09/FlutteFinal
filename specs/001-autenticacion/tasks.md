@@ -21,7 +21,7 @@
 ## App (`apps/mobile`)
 - [x] **T10** [P] — Scaffold Flutter (Android/iOS), dependencias, `analysis_options`, `env.dart`, HTTP en claro solo en debug · —
 - [x] **T11** — Dominio: `User`, `Role`, `Failure`, `AuthValidators` + unit tests · CA-5
-- [ ] **T12** — Datos: cliente dio, DTOs, `AuthRemoteDataSource` (mapeo de errores a `Failure`), `SecureSessionStorage`, `AuthRepositoryImpl` + tests · CA-4, CA-8, CA-9, CA-16
+- [x] **T12** — Datos: cliente dio, DTOs, `AuthRemoteDataSource` (mapeo de errores a `Failure`), `SecureSessionStorage`, `AuthRepositoryImpl` + tests · CA-4, CA-8, CA-9, CA-16
 - [ ] **T13** — `AuthInterceptor` con renovación única y candado + tests · CA-12
 - [ ] **T14** — Casos de uso + `SessionController` (restaurar, login, registro, logout, expirar) + tests · CA-11, CA-12, CA-15
 - [ ] **T15** — `go_router` con redirect por sesión y rol, Splash y homes de bienvenida + tests · CA-13, CA-14, RN-1.9

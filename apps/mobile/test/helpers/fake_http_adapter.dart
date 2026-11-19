@@ -1,0 +1,70 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+
+/// Respuesta simulada: status + body JSON.
+class FakeResponse {
+  const FakeResponse(this.statusCode, [this.body]);
+
+  final int statusCode;
+  final Object? body;
+}
+
+typedef FakeHandler = Future<FakeResponse> Function(RequestOptions options);
+
+/// Reemplaza la capa de red de dio para probar sin servidor.
+/// Guarda las peticiones recibidas para poder verificarlas.
+class FakeHttpAdapter implements HttpClientAdapter {
+  FakeHttpAdapter(this.handler);
+
+  FakeHandler handler;
+  final List<RequestOptions> requests = [];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requests.add(options);
+    final response = await handler(options);
+    return ResponseBody.fromString(
+      response.body == null ? '' : jsonEncode(response.body),
+      response.statusCode,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+Dio fakeDio(FakeHttpAdapter adapter) =>
+    Dio(BaseOptions(baseUrl: 'http://test'))..httpClientAdapter = adapter;
+
+DioException connectionError() => DioException.connectionError(
+  requestOptions: RequestOptions(path: '/x'),
+  reason: 'sin red',
+);
+
+Map<String, Object?> errorBody(
+  String code, [
+  Map<String, Object?> details = const {},
+]) => {'code': code, 'message': 'msg', 'details': details};
+
+const userJson = {
+  'id': 'u1',
+  'email': 'ana@ejemplo.com',
+  'fullName': 'Ana Pérez',
+  'role': 'CONSUMER',
+  'businessName': null,
+};
+
+const authJson = {
+  'accessToken': 'access-1',
+  'refreshToken': 'refresh-1',
+  'user': userJson,
+};
