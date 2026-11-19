@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/widgets/welcome_panel.dart';
 import '../../auth/presentation/controllers/current_user.dart';
+import '../../auth/presentation/widgets/logout_button.dart';
 
 /// Panel de administración provisional (RN-1.9). La spec 002 lo reemplaza.
 class AdminHomeScreen extends ConsumerWidget {
@@ -17,6 +18,7 @@ class AdminHomeScreen extends ConsumerWidget {
         icon: Icons.storefront_outlined,
         greeting: '¡Hola, ${user?.fullName ?? ''}!',
         subtitle: user?.businessName,
+        action: const LogoutButton(),
         message:
             'Pronto podrás crear, configurar y publicar tus agentes desde aquí.',
       ),

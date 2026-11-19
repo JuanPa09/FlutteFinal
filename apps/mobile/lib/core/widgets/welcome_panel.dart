@@ -7,6 +7,7 @@ class WelcomePanel extends StatelessWidget {
     required this.greeting,
     required this.message,
     this.subtitle,
+    this.action,
     super.key,
   });
 
@@ -14,6 +15,9 @@ class WelcomePanel extends StatelessWidget {
   final String greeting;
   final String? subtitle;
   final String message;
+
+  /// Acción al pie del panel (p. ej. cerrar sesión).
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +51,7 @@ class WelcomePanel extends StatelessWidget {
               style: theme.textTheme.bodyLarge,
               textAlign: TextAlign.center,
             ),
+            if (action != null) ...[const SizedBox(height: 32), action!],
           ],
         ),
       ),

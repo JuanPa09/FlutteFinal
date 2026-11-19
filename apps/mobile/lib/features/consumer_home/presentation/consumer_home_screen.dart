@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/widgets/welcome_panel.dart';
 import '../../auth/presentation/controllers/current_user.dart';
+import '../../auth/presentation/widgets/logout_button.dart';
 
 /// Catálogo provisional del consumidor (RN-1.9). La spec 005 lo reemplaza.
 class ConsumerHomeScreen extends ConsumerWidget {
@@ -16,6 +17,7 @@ class ConsumerHomeScreen extends ConsumerWidget {
       body: WelcomePanel(
         icon: Icons.forum_outlined,
         greeting: '¡Hola, ${user?.fullName ?? ''}!',
+        action: const LogoutButton(),
         message: 'Pronto podrás explorar agentes y conversar con ellos.',
       ),
     );
