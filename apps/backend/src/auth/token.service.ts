@@ -6,6 +6,7 @@ import { User } from '../generated/prisma/client.js';
 import { Clock } from '../core/clock/clock.js';
 import { PrismaService } from '../core/prisma/prisma.service.js';
 import { AccessTokenPayload, AuthTokens } from './auth.types.js';
+import { sessionExpired } from './session-expired.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -46,5 +47,50 @@ export class TokenService {
   private refreshExpiry(): Date {
     const days = this.config.get<number>('REFRESH_TOKEN_TTL_DAYS') ?? 30;
     return new Date(this.clock.now().getTime() + days * DAY_MS);
+  }
+
+  /**
+   * Cambia un refresh token válido por un par nuevo (CA-11, RN-1.6).
+   * Si llega un token ya usado, se asume robo y se cierran todas las sesiones del usuario.
+   */
+  async rotate(refreshToken: string): Promise<AuthTokens & { user: User }> {
+    const stored = await this.prisma.refreshToken.findUnique({
+      where: { tokenHash: hashToken(refreshToken) },
+      include: { user: true },
+    });
+    if (!stored) throw sessionExpired();
+
+    if (stored.revokedAt) {
+      await this.revokeAllForUser(stored.userId);
+      throw sessionExpired();
+    }
+    if (stored.expiresAt <= this.clock.now()) throw sessionExpired();
+
+    // Revocación condicional: si dos peticiones usan el mismo token a la vez, solo una gana.
+    const { count } = await this.prisma.refreshToken.updateMany({
+      where: { id: stored.id, revokedAt: null },
+      data: { revokedAt: this.clock.now() },
+    });
+    if (count === 0) {
+      await this.revokeAllForUser(stored.userId);
+      throw sessionExpired();
+    }
+
+    return { ...(await this.issue(stored.user)), user: stored.user };
+  }
+
+  /** CA-15: idempotente; solo revoca tokens del propio usuario. */
+  async revoke(refreshToken: string, userId: string): Promise<void> {
+    await this.prisma.refreshToken.updateMany({
+      where: { tokenHash: hashToken(refreshToken), userId, revokedAt: null },
+      data: { revokedAt: this.clock.now() },
+    });
+  }
+
+  private async revokeAllForUser(userId: string): Promise<void> {
+    await this.prisma.refreshToken.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: this.clock.now() },
+    });
   }
 }

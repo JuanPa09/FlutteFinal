@@ -3,9 +3,10 @@ import { ConfigService } from '@nestjs/config';
 import { Prisma, Role, User } from '../generated/prisma/client.js';
 import { Clock } from '../core/clock/clock.js';
 import { AppException } from '../core/errors/app-exception.js';
-import { AuthResponse, toPublicUser } from './auth.types.js';
+import { AuthResponse, PublicUser, toPublicUser } from './auth.types.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
+import { sessionExpired } from './session-expired.js';
 import { PasswordHasher } from './password-hasher.js';
 import { TokenService } from './token.service.js';
 import { UsersRepository } from './users.repository.js';
@@ -97,6 +98,23 @@ export class AuthService {
       await this.users.resetLoginAttempts(user.id);
     }
     return { ...(await this.tokens.issue(user)), user: toPublicUser(user) };
+  }
+
+  /** CA-11: renueva la sesión y devuelve el usuario actualizado. */
+  async refresh(refreshToken: string): Promise<AuthResponse> {
+    const { user, ...tokens } = await this.tokens.rotate(refreshToken);
+    return { ...tokens, user: toPublicUser(user) };
+  }
+
+  /** CA-15 */
+  logout(refreshToken: string, userId: string): Promise<void> {
+    return this.tokens.revoke(refreshToken, userId);
+  }
+
+  async me(userId: string): Promise<PublicUser> {
+    const user = await this.users.findById(userId);
+    if (!user) throw sessionExpired();
+    return toPublicUser(user);
   }
 
   private async registerFailure(user: User, now: Date): Promise<never> {
