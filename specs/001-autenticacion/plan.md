@@ -155,6 +155,7 @@ JWT_ACCESS_TTL=15m
 REFRESH_TOKEN_TTL_DAYS=30
 LOGIN_MAX_ATTEMPTS=5
 LOGIN_LOCK_MINUTES=15
+AUTH_THROTTLE_LIMIT=10   # req/min por IP en login y registro (los e2e lo suben para no chocar)
 PORT=3000
 ```
 
