@@ -13,7 +13,7 @@
 - [x] **T3** — Prisma: modelos `User` y `RefreshToken`, primera migración, `PrismaService` global · —
 - [x] **T4** — `ValidationPipe` global + `AppException` + filtro con formato `{code, message, details}` · CA-5
 - [x] **T5** — `PasswordHasher` (argon2id) + `UsersRepository` + tests unitarios · RN-1.7
-- [ ] **T6** — `TokenService` (JWT de acceso + refresh opaco con hash) + `POST /auth/register` + e2e · CA-2, CA-3, CA-4, CA-5
+- [x] **T6** — `TokenService` (JWT de acceso + refresh opaco con hash) + `POST /auth/register` + e2e · CA-2, CA-3, CA-4, CA-5
 - [ ] **T7** — `POST /auth/login` con bloqueo por intentos (`Clock` inyectable) + unit y e2e · CA-7, CA-8, CA-9
 - [ ] **T8** — `JwtAuthGuard` global + `@Public()`; `POST /auth/refresh` (rotación + reuso), `POST /auth/logout`, `GET /auth/me` + e2e · CA-11, CA-12, CA-15
 - [ ] **T9** — `RolesGuard` + `@Roles()` + throttling en login/registro + e2e de 403 · CA-14
