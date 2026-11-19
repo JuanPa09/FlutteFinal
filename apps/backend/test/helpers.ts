@@ -1,4 +1,4 @@
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, Type } from '@nestjs/common';
 import { Test, TestingModuleBuilder } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
@@ -12,10 +12,20 @@ export interface TestContext {
   http: () => ReturnType<typeof request>;
 }
 
-export async function createTestApp(
-  customize?: (builder: TestingModuleBuilder) => TestingModuleBuilder,
-): Promise<TestContext> {
-  let builder = Test.createTestingModule({ imports: [AppModule] });
+export interface TestAppOptions {
+  /** Controladores extra solo para pruebas (p. ej. rutas protegidas por rol). */
+  controllers?: Type<unknown>[];
+  customize?: (builder: TestingModuleBuilder) => TestingModuleBuilder;
+}
+
+export async function createTestApp({
+  controllers = [],
+  customize,
+}: TestAppOptions = {}): Promise<TestContext> {
+  let builder = Test.createTestingModule({
+    imports: [AppModule],
+    controllers,
+  });
   if (customize) builder = customize(builder);
   const moduleRef = await builder.compile();
   const app = configureApp(

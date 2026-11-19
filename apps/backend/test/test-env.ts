@@ -8,4 +8,6 @@ export const TEST_ENV = {
   REFRESH_TOKEN_TTL_DAYS: '30',
   LOGIN_MAX_ATTEMPTS: '5',
   LOGIN_LOCK_MINUTES: '15',
+  // Alto para que las suites no choquen con el throttling; auth-guards lo prueba aparte.
+  AUTH_THROTTLE_LIMIT: '1000',
 };

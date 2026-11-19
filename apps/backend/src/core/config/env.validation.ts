@@ -45,6 +45,11 @@ export class EnvironmentVariables {
   @Min(1)
   LOGIN_LOCK_MINUTES: number = 15;
 
+  /** Peticiones por minuto e IP en /auth/login y /auth/register. */
+  @IsInt()
+  @Min(1)
+  AUTH_THROTTLE_LIMIT: number = 10;
+
   @IsOptional()
   @IsInt()
   PORT: number = 3000;
