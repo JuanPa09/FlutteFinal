@@ -35,14 +35,28 @@ export class UsersRepository {
     });
   }
 
-  updateLoginAttempts(
-    id: string,
-    failedLoginAttempts: number,
-    lockedUntil: Date | null,
-  ): Promise<User> {
-    return this.prisma.user.update({
+  /** Incrementa de forma atómica y devuelve el total de intentos fallidos. */
+  async incrementFailedAttempts(id: string): Promise<number> {
+    const user = await this.prisma.user.update({
       where: { id },
-      data: { failedLoginAttempts, lockedUntil },
+      data: { failedLoginAttempts: { increment: 1 } },
+      select: { failedLoginAttempts: true },
+    });
+    return user.failedLoginAttempts;
+  }
+
+  /** Bloquea la cuenta hasta `until` y reinicia el contador (CA-9). */
+  async lock(id: string, until: Date): Promise<void> {
+    await this.prisma.user.update({
+      where: { id },
+      data: { failedLoginAttempts: 0, lockedUntil: until },
+    });
+  }
+
+  async resetLoginAttempts(id: string): Promise<void> {
+    await this.prisma.user.update({
+      where: { id },
+      data: { failedLoginAttempts: 0, lockedUntil: null },
     });
   }
 }
