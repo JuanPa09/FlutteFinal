@@ -9,7 +9,7 @@
 - [x] **T1** — Base del repo: `.gitignore`, `docker-compose.yml` (Postgres 16 + base `docagents_test`), `README.md` inicial · —
 
 ## Backend (`apps/backend`)
-- [ ] **T2** — Scaffold NestJS (TS strict, ESLint/Prettier), `ConfigModule` con validación de env, `.env.example` · —
+- [x] **T2** — Scaffold NestJS (TS strict, ESLint/Prettier), `ConfigModule` con validación de env, `.env.example` · —
 - [ ] **T3** — Prisma: modelos `User` y `RefreshToken`, primera migración, `PrismaService` global · —
 - [ ] **T4** — `ValidationPipe` global + `AppException` + filtro con formato `{code, message, details}` · CA-5
 - [ ] **T5** — `PasswordHasher` (argon2id) + `UsersRepository` + tests unitarios · RN-1.7

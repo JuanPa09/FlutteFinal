@@ -74,7 +74,7 @@ documento (o se enmienda explícitamente, ver §9).
 
 ## 7. Calidad
 
-- Dart: `flutter analyze` sin warnings; `dart format`. TS: ESLint + Prettier, `strict: true`.
+- Dart: `flutter analyze` sin warnings; `dart format`. TS: oxlint + Prettier, `strict: true`, tests con Vitest (ADR-0004).
 - Tests: unitarios para casos de uso y servicios; widget tests para los criterios de aceptación de UI; e2e de backend para los flujos críticos (auth, pedidos).
 - Una tarea solo está terminada cuando sus tests pasan.
 

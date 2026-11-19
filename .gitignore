@@ -32,3 +32,4 @@ apps/mobile/android/.gradle/
 apps/mobile/android/local.properties
 apps/mobile/android/key.properties
 apps/mobile/android/app/*.jks
+*.tsbuildinfo
