@@ -11,7 +11,7 @@
 ## Backend (`apps/backend`)
 - [x] **T2** — Scaffold NestJS (TS strict, ESLint/Prettier), `ConfigModule` con validación de env, `.env.example` · —
 - [x] **T3** — Prisma: modelos `User` y `RefreshToken`, primera migración, `PrismaService` global · —
-- [ ] **T4** — `ValidationPipe` global + `AppException` + filtro con formato `{code, message, details}` · CA-5
+- [x] **T4** — `ValidationPipe` global + `AppException` + filtro con formato `{code, message, details}` · CA-5
 - [ ] **T5** — `PasswordHasher` (argon2id) + `UsersRepository` + tests unitarios · RN-1.7
 - [ ] **T6** — `TokenService` (JWT de acceso + refresh opaco con hash) + `POST /auth/register` + e2e · CA-2, CA-3, CA-4, CA-5
 - [ ] **T7** — `POST /auth/login` con bloqueo por intentos (`Clock` inyectable) + unit y e2e · CA-7, CA-8, CA-9
