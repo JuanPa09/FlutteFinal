@@ -1,0 +1,93 @@
+# Spec 000 — Visión del producto
+
+- **Estado:** En revisión
+- **Última actualización:** 2026-11-17
+
+> Spec raíz. Define el producto completo a alto nivel y lo divide en features. Cada feature tendrá su propia spec detallada.
+
+## 1. Visión
+Una app móvil que convierte cualquier documentación (archivos o páginas web) en un **agente conversacional**
+listo para que otras personas lo usen. El agente responde preguntas basándose en esa documentación, puede
+**tomar pedidos** cuando la documentación describe productos a la venta y puede **actuar en sistemas externos**
+cuando la documentación declara un servidor MCP.
+
+## 2. Problema
+Las empresas tienen su información repartida en catálogos, manuales y documentación web. Sus clientes no
+encuentran respuestas rápido y crear un asistente propio exige conocimientos técnicos que la mayoría no tiene.
+
+## 3. Actores
+| Actor | Descripción |
+|---|---|
+| **Administrador** | Representa a un negocio. Carga la documentación, configura y publica agentes y gestiona los pedidos. |
+| **Consumidor** | Usuario final. Descubre agentes, conversa con ellos y hace pedidos. |
+| **Agente** | Asistente basado en Claude, construido a partir de la documentación de un administrador. |
+| **Sistema externo** | Servicio de terceros que expone un servidor MCP (por ejemplo, una aerolínea). |
+
+## 4. Casos de uso de referencia
+1. **Tienda (agente de Ventas):** sube su catálogo con precios, usos y precauciones. Los consumidores preguntan y hacen pedidos por chat.
+2. **SaaS (agente Informativo):** registra la URL de su documentación. Sus clientes preguntan cosas como "¿dónde está la opción X?".
+3. **Aerolínea (Informativo + MCP externo):** su documentación declara un MCP. El agente consulta vuelos y reserva a través de él.
+
+## 5. Tipos de agente
+| Tipo | Se asigna cuando… | Capacidades |
+|---|---|---|
+| **Informativo** | La documentación no describe productos vendibles | Responder preguntas |
+| **Ventas** | La documentación describe productos con precio | Responder preguntas + crear pedidos |
+
+- **RN-0.1:** El sistema sugiere el tipo al procesar la documentación. El admin puede cambiar un agente de **Ventas a Informativo**, pero **no** de Informativo a Ventas.
+- **RN-0.2:** La conexión a un MCP externo es independiente del tipo: cualquier agente puede tenerla si su documentación la declara y el admin la aprueba.
+
+## 6. Estados de un pedido
+`Pendiente → Confirmado → Enviado → Entregado`
+
+- **RN-0.3:** El agente crea el pedido en `Pendiente`, solo después de que el consumidor lo confirma en la app.
+- **RN-0.4:** Solo el admin dueño del agente avanza el estado, y siempre al estado siguiente.
+- **RN-0.5:** No hay pagos en línea en el MVP.
+
+## 7. Mapa de features
+Orden sugerido de implementación (cada fila tendrá su carpeta `specs/NNN-*`):
+
+| # | Feature | Actor | Resumen | Depende de |
+|---|---|---|---|---|
+| 001 | Autenticación y registro | Todos | Login usuario/contraseña, registro con rol, sesión persistente | — |
+| 002 | Gestión de agentes | Admin | Crear/listar/editar/eliminar agentes; cargar archivos y URLs | 001 |
+| 003 | Ingesta y clasificación | Admin | Procesar la documentación, extraer conocimiento, sugerir tipo, detectar MCP | 002 |
+| 004 | Configuración y publicación | Admin | Definir comportamiento del agente, previsualizar, publicar/despublicar | 003 |
+| 005 | Catálogo y favoritos | Consumidor | Ver agentes publicados, buscar, marcar favoritos | 004 |
+| 006 | Chat con agente | Consumidor | Conversación en tiempo real basada en la documentación, historial | 005 |
+| 007 | MCP interno | Sistema | Servidor MCP propio con herramientas de catálogo y pedidos | 006 |
+| 008 | Pedidos (consumidor) | Consumidor | Crear pedido desde el chat con confirmación; historial y detalle con estado | 007 |
+| 009 | Pedidos (admin) | Admin | Ver pedidos de sus agentes y avanzar estados | 008 |
+| 010 | MCP externo | Admin/Consumidor | Conectar el agente a MCP declarados en la documentación | 006 |
+
+## 8. Requisitos no funcionales
+- **RNF-1 Seguridad:** las credenciales del LLM y de los MCP nunca llegan al dispositivo.
+- **RNF-2 Seguridad:** el contenido de la documentación se trata como no confiable (protección contra prompt injection).
+- **RNF-3 Privacidad:** un admin solo accede a sus agentes y a los pedidos de sus agentes; un consumidor solo a sus conversaciones y pedidos.
+- **RNF-4 Experiencia:** las respuestas del chat se muestran progresivamente (streaming); el primer texto aparece en menos de ~3 s en condiciones normales.
+- **RNF-5 Idioma:** UI en español; el agente responde en el idioma del consumidor.
+- **RNF-6 Plataformas:** Android e iOS.
+
+## 9. Fuera de alcance del MVP
+- Pagos en línea, inventario o stock, facturación.
+- Recuperación de contraseña por correo y login social.
+- Varios administradores por negocio.
+- Versión web de la app.
+- Rastrear un sitio web completo (se procesan solo las URLs que se registran).
+- Notificaciones push.
+
+## 10. Preguntas abiertas
+- ¿Un admin puede tener **varios agentes**? — *Respuesta:* sí, N agentes por admin.
+- ¿Qué **formatos de archivo** se aceptan? — *Respuesta:* PDF, TXT, Markdown y CSV, hasta 20 MB por archivo.
+- Una **URL**, ¿se procesa solo esa página o también las páginas enlazadas? — *Respuesta:* solo esa página. El admin puede agregar varias URLs.
+- ¿El consumidor puede **cancelar** un pedido? — *Respuesta:* no en el MVP (los estados son los 4 definidos).
+- ¿Se guarda el **historial de conversaciones**? — *Respuesta:* sí, una conversación continua por consumidor y agente, con opción de reiniciarla.
+- Un agente con **MCP externo** (aerolínea): las reservas que haga, ¿aparecen en "Mis pedidos"? — *Respuesta:* no. "Mis pedidos" solo muestra pedidos de agentes de Ventas propios. Las acciones en MCP externos viven en el sistema externo.
+- ¿Cómo se **autentica** el agente contra un MCP externo? — *Respuesta:* MVP con MCP públicos o con un token que el admin configura. OAuth queda para después.
+- Si el admin **actualiza la documentación** de un agente publicado, ¿qué pasa? — *Respuesta:* se reprocesa y el agente sigue publicado con el conocimiento nuevo. El tipo se vuelve a sugerir, pero respeta la decisión del admin de dejarlo como Informativo.
+- Nombre definitivo de la app (**DocAgents**).
+
+## 11. Historial
+| Fecha | Cambio |
+|---|---|
+| 2026-11-17 | Creación a partir de la idea inicial |
