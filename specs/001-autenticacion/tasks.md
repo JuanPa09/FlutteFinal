@@ -6,7 +6,7 @@
 > y se hace un commit `feat|chore|test(auth): … [spec-001]`. `[P]` = puede hacerse en paralelo con la anterior.
 
 ## Infraestructura
-- [ ] **T1** — Base del repo: `.gitignore`, `docker-compose.yml` (Postgres 16 + base `docagents_test`), `README.md` inicial · —
+- [x] **T1** — Base del repo: `.gitignore`, `docker-compose.yml` (Postgres 16 + base `docagents_test`), `README.md` inicial · —
 
 ## Backend (`apps/backend`)
 - [ ] **T2** — Scaffold NestJS (TS strict, ESLint/Prettier), `ConfigModule` con validación de env, `.env.example` · —
