@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Raíz visual de DocAgents. El router por sesión y rol llega en la T15.
-class DocAgentsApp extends StatelessWidget {
+import 'core/router/app_router.dart';
+
+/// Raíz visual de DocAgents. La navegación depende de la sesión (plan 001 §6.2).
+class DocAgentsApp extends ConsumerWidget {
   const DocAgentsApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MaterialApp.router(
       title: 'DocAgents',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
-      home: const Scaffold(body: Center(child: Text('DocAgents'))),
+      routerConfig: ref.watch(routerProvider),
     );
   }
 }
