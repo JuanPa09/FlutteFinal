@@ -200,7 +200,10 @@ Al entrar se usa `go()`, que reemplaza el stack. Así "Atrás" en el home sale d
   - 401 → se borra el almacenamiento y queda `unauthenticated(sessionExpired)`.
   - **Sin conexión →** se entra con el `User` en caché. La siguiente llamada al servidor valida la sesión.
 - **`AuthInterceptor` (dio):** agrega `Authorization: Bearer`. Ante un 401 en una ruta protegida, intenta **una** renovación
-  (con un candado para que varias peticiones no renueven a la vez). Si la renovación falla, `SessionController.expire()` lleva a CA-12.
+  (con un candado para que varias peticiones no renueven a la vez). Si la renovación falla porque la sesión expiró, lo avisa
+  por `SessionEvents.onExpired`; el `SessionController` lo escucha y aplica CA-12. Si falla por falta de red, la sesión no se cierra.
+  - **Para evitar un ciclo de dependencias** (dio → interceptor → repositorio → dio), `core` expone `sessionRefresherProvider`
+    y `lib/composition_root.dart` lo conecta con `AuthRepository.refreshSession()`. Así `core` no importa ninguna feature (T13).
 - **Logout (CA-15):** diálogo de confirmación → `POST /auth/logout`. Si falla por red, igual se limpia el dispositivo → `unauthenticated`.
 - **`Failure`** (sealed): `NetworkFailure`, `InvalidCredentials`, `EmailTaken`, `AccountLocked(Duration retryAfter)`,
   `SessionExpired`, `ValidationFailure(Map campos)`, `UnknownFailure`. Los mensajes en español viven en presentación.
