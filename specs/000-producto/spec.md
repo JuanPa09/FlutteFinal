@@ -1,7 +1,7 @@
 # Spec 000 — Visión del producto
 
-- **Estado:** En revisión
-- **Última actualización:** 2026-11-17
+- **Estado:** Aprobada
+- **Última actualización:** 2026-11-19
 
 > Spec raíz. Define el producto completo a alto nivel y lo divide en features. Cada feature tendrá su propia spec detallada.
 
@@ -76,18 +76,23 @@ Orden sugerido de implementación (cada fila tendrá su carpeta `specs/NNN-*`):
 - Rastrear un sitio web completo (se procesan solo las URLs que se registran).
 - Notificaciones push.
 
-## 10. Preguntas abiertas
-- ¿Un admin puede tener **varios agentes**? — *Respuesta:* sí, N agentes por admin.
-- ¿Qué **formatos de archivo** se aceptan? — *Respuesta:* PDF, TXT, Markdown y CSV, hasta 20 MB por archivo.
-- Una **URL**, ¿se procesa solo esa página o también las páginas enlazadas? — *Respuesta:* solo esa página. El admin puede agregar varias URLs.
-- ¿El consumidor puede **cancelar** un pedido? — *Respuesta:* no en el MVP (los estados son los 4 definidos).
-- ¿Se guarda el **historial de conversaciones**? — *Respuesta:* sí, una conversación continua por consumidor y agente, con opción de reiniciarla.
-- Un agente con **MCP externo** (aerolínea): las reservas que haga, ¿aparecen en "Mis pedidos"? — *Respuesta:* no. "Mis pedidos" solo muestra pedidos de agentes de Ventas propios. Las acciones en MCP externos viven en el sistema externo.
-- ¿Cómo se **autentica** el agente contra un MCP externo? — *Respuesta:* MVP con MCP públicos o con un token que el admin configura. OAuth queda para después.
-- Si el admin **actualiza la documentación** de un agente publicado, ¿qué pasa? — *Respuesta:* se reprocesa y el agente sigue publicado con el conocimiento nuevo. El tipo se vuelve a sugerir, pero respeta la decisión del admin de dejarlo como Informativo.
-- Nombre definitivo de la app (**DocAgents**).
+## 10. Reglas generales del producto
+Resueltas en la revisión del 2026-11-19. Las specs de cada feature deben respetarlas.
+
+| Regla | Decisión | Aplica en |
+|---|---|---|
+| **RN-0.6** | Un admin puede tener **varios agentes** (N por admin). | 002 |
+| **RN-0.7** | Formatos aceptados: **PDF, TXT, Markdown y CSV**, máximo **20 MB** por archivo. | 002, 003 |
+| **RN-0.8** | Una URL procesa **solo esa página**. El admin puede registrar varias URLs por agente. | 002, 003 |
+| **RN-0.9** | El consumidor **no puede cancelar** pedidos en el MVP. | 008 |
+| **RN-0.10** | Hay **una conversación continua** por consumidor y agente, que se guarda y se puede reiniciar. | 006 |
+| **RN-0.11** | "Mis pedidos" muestra **solo pedidos de agentes de Ventas**. Las acciones en MCP externos se quedan en el sistema externo. | 008, 010 |
+| **RN-0.12** | Un MCP externo puede ser **público o usar un token** que configura el admin. OAuth queda fuera del MVP. | 010 |
+| **RN-0.13** | Si se **actualiza la documentación** de un agente publicado, se reprocesa y el agente sigue publicado. El tipo se vuelve a sugerir, pero si el admin lo dejó como Informativo, se respeta. | 003, 004 |
+| **RN-0.14** | El nombre de la app es **DocAgents**. | — |
 
 ## 11. Historial
 | Fecha | Cambio |
 |---|---|
 | 2026-11-17 | Creación a partir de la idea inicial |
+| 2026-11-19 | Preguntas abiertas resueltas y convertidas en reglas RN-0.6 a RN-0.14. Spec aprobada. |

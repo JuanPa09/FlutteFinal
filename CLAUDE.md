@@ -1,4 +1,4 @@
-# Constitución del proyecto — DocAgents (nombre provisional)
+# Constitución del proyecto — DocAgents
 
 Este archivo define las reglas no negociables del proyecto. Aplica a cualquier persona o agente
 de IA que trabaje en el repositorio. Si una spec o un plan contradice este documento, gana este
