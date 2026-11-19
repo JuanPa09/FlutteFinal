@@ -19,7 +19,7 @@
 - [x] **T9** — `RolesGuard` + `@Roles()` + throttling en login/registro + e2e de 403 · CA-14
 
 ## App (`apps/mobile`)
-- [ ] **T10** [P] — Scaffold Flutter (Android/iOS), dependencias, `analysis_options`, `env.dart`, HTTP en claro solo en debug · —
+- [x] **T10** [P] — Scaffold Flutter (Android/iOS), dependencias, `analysis_options`, `env.dart`, HTTP en claro solo en debug · —
 - [ ] **T11** — Dominio: `User`, `Role`, `Failure`, `AuthValidators` + unit tests · CA-5
 - [ ] **T12** — Datos: cliente dio, DTOs, `AuthRemoteDataSource` (mapeo de errores a `Failure`), `SecureSessionStorage`, `AuthRepositoryImpl` + tests · CA-4, CA-8, CA-9, CA-16
 - [ ] **T13** — `AuthInterceptor` con renovación única y candado + tests · CA-12

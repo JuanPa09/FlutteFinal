@@ -164,7 +164,9 @@ PORT=3000
 ### 6.1 Dependencias
 `flutter_riverpod`, `go_router`, `dio`, `flutter_secure_storage`, `freezed_annotation` + `json_annotation`.
 Desarrollo: `build_runner`, `freezed`, `json_serializable`, `mocktail`.
-Las versiones se fijan en la tarea de scaffolding con la última estable compatible con Flutter 3.41.
+Versiones fijadas en T10 (última estable compatible con Flutter 3.41.3 / Dart 3.11):
+`flutter_riverpod ^3.3.2`, `go_router ^17.5.0`, `dio ^5.11.1`, `flutter_secure_storage ^11.2.0`,
+`freezed ^3.2.5`, `json_serializable ^6.14.1`, `build_runner ^2.15.1`, `mocktail ^1.0.5`.
 
 ### 6.2 Rutas y redirección
 
@@ -206,6 +208,9 @@ Al entrar se usa `go()`, que reemplaza el stack. Así "Atrás" en el home sale d
 ### 6.5 Entorno local
 - `API_BASE_URL` por `--dart-define`: Android emulador → `http://10.0.2.2:3000`; iOS simulador → `http://localhost:3000`.
 - **Android:** se permite HTTP en claro **solo en el build debug** (`network_security_config` en `src/debug`). **iOS:** excepción ATS solo para `localhost`.
+- **Mínimos de plataforma (T10):**
+  - **Android:** `minSdk 24` (default de Flutter 3.41) y `allowBackup="false"`, que recomienda `flutter_secure_storage` para evitar errores de Keystore al restaurar.
+  - **iOS:** iOS 15.0, el mínimo que admite Xcode 27. En el simulador se excluye x86_64, porque el engine de Flutter 3.41 es solo arm64.
 
 ## 7. Estrategia de pruebas
 
