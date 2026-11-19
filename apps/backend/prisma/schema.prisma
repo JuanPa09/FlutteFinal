@@ -1,0 +1,53 @@
+// Esquema de datos de DocAgents. Cada modelo referencia la spec que lo origina.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// --- Spec 001: Autenticación y registro ---
+
+enum Role {
+  ADMIN
+  CONSUMER
+}
+
+model User {
+  id                  String         @id @default(uuid())
+  /// Siempre en minúsculas (RN-1.1)
+  email               String         @unique
+  /// argon2id; nunca en texto plano (RN-1.7)
+  passwordHash        String
+  fullName            String
+  /// Inmutable tras el registro (RN-1.5)
+  role                Role
+  /// Obligatorio si role = ADMIN (CA-2)
+  businessName        String?
+  /// Bloqueo por intentos fallidos (CA-9)
+  failedLoginAttempts Int            @default(0)
+  lockedUntil         DateTime?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  refreshTokens       RefreshToken[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// SHA-256 del token; el token plano nunca se guarda
+  tokenHash String    @unique
+  /// now + REFRESH_TOKEN_TTL_DAYS en cada rotación (RN-1.6)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
