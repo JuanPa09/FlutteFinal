@@ -1,8 +1,8 @@
 # Spec 001 — Autenticación y registro
 
-- **Estado:** Aprobada
+- **Estado:** Aprobada · **Implementada y validada** ([validation.md](./validation.md))
 - **Depende de:** 000 (Aprobada)
-- **Última actualización:** 2026-11-19
+- **Última actualización:** 2026-11-30
 
 > Esta spec describe QUÉ y POR QUÉ. No menciona tecnologías, librerías ni endpoints. Eso va en `plan.md`.
 
@@ -86,3 +86,4 @@ Todas las preguntas abiertas se resolvieron y quedaron incorporadas en la spec:
 |---|---|
 | 2026-11-19 | Creación |
 | 2026-11-19 | Preguntas resueltas (RN-1.9 agregada). Spec aprobada. |
+| 2026-11-30 | Implementación completa (T1–T19). Los 16 CA validados con pruebas automáticas, incluida la integración en simulador. |

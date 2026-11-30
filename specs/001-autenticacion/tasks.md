@@ -30,4 +30,4 @@
 - [x] **T18** — Cerrar sesión con confirmación en ambos homes + widget test · CA-15
 
 ## Validación
-- [ ] **T19** — README con instrucciones de ejecución, correr todas las suites, prueba manual en el simulador, marcar la spec como implementada · todos
+- [x] **T19** — README con instrucciones de ejecución, correr todas las suites, prueba en el simulador (automatizada con `integration_test`, ver [validation.md](./validation.md)), marcar la spec como implementada · todos
