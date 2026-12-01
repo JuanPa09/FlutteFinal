@@ -60,7 +60,7 @@ export class SafeHttpClient {
       isUrlAllowed: async (url) => (await urlPolicy.check(url)).allowed,
       isAddressAllowed: isPublicIp,
     };
-    const isAddressAllowed = this.policy.isAddressAllowed;
+    const isAddressAllowed = (ip: string) => this.policy.isAddressAllowed(ip);
     this.agent = new Agent({
       connect: {
         timeout: this.timeoutMs,
