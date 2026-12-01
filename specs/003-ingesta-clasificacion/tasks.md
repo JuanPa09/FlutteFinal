@@ -18,7 +18,7 @@
 - [x] **T9** — Evaluación con Claude real (`npm run eval:ingestion`), escrita y lista; **se corre solo con aprobación** (estimado: ~USD 0,50 por corrida; pendiente de ejecutar) · CA-10, CA-11, CA-14, CA-15
 
 ## App (`apps/mobile`)
-- [ ] **T10** — Dominio y datos: estados de fuente, `AgentAnalysis`, `Product`, `McpServer`, operaciones nuevas del repositorio + tests · —
+- [x] **T10** — Dominio y datos: estados de fuente, `AgentAnalysis`, `Product`, `McpServer`, operaciones nuevas del repositorio + tests · —
 - [ ] **T11** — Polling en detalle y lista; estado de cada fuente con motivo y "Reintentar" + tests · CA-1, CA-2, CA-7
 - [ ] **T12** — "Lo que aprendió el agente": estados, tipo, moneda, MCP y "Volver a procesar todo" + tests · CA-9 a CA-19, CA-21
 - [ ] **T13** — Pantalla de catálogo con precios formateados (`intl`) y posibles duplicados + tests · CA-11

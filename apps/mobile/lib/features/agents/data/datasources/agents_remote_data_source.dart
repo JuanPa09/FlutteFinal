@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_error_mapper.dart';
+import '../../domain/entities/agent_analysis.dart';
 import '../../domain/entities/picked_file.dart';
 import '../../domain/entities/upload_cancellation.dart';
 import '../../domain/repositories/agents_repository.dart';
@@ -91,6 +92,50 @@ class AgentsRemoteDataSource {
       '${_agentPath(agentId)}/sources/${Uri.encodeComponent(sourceId)}',
     ),
   );
+
+  // --- Spec 003 ---
+
+  Future<CatalogDto> getCatalog(String agentId) => _guard(() async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '${_agentPath(agentId)}/catalog',
+    );
+    return CatalogDto.fromJson(_body(response));
+  });
+
+  Future<void> retrySource(String agentId, String sourceId) => _guard(
+    () => _dio.post<void>(
+      '${_agentPath(agentId)}/sources/${Uri.encodeComponent(sourceId)}/retry',
+    ),
+  );
+
+  Future<void> reprocess(String agentId) =>
+      _guard(() => _dio.post<void>('${_agentPath(agentId)}/reprocess'));
+
+  Future<void> retryAnalysis(String agentId) =>
+      _guard(() => _dio.post<void>('${_agentPath(agentId)}/analysis/retry'));
+
+  Future<AnalysisDto> setType(String agentId, AgentTypeChoice choice) =>
+      _guard(() async {
+        final response = await _dio.put<Map<String, dynamic>>(
+          '${_agentPath(agentId)}/type',
+          data: {
+            'type': switch (choice) {
+              AgentTypeChoice.informative => 'INFORMATIVE',
+              AgentTypeChoice.suggested => 'SUGGESTED',
+            },
+          },
+        );
+        return AnalysisDto.fromJson(_body(response));
+      });
+
+  Future<AnalysisDto> setCurrency(String agentId, String currency) =>
+      _guard(() async {
+        final response = await _dio.put<Map<String, dynamic>>(
+          '${_agentPath(agentId)}/currency',
+          data: {'currency': currency},
+        );
+        return AnalysisDto.fromJson(_body(response));
+      });
 
   String _agentPath(String id) => '/agents/${Uri.encodeComponent(id)}';
 
