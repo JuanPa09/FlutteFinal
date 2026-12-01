@@ -76,7 +76,7 @@ class AgentPublicCard extends StatelessWidget {
                     ],
                     if (takesOrders) ...[
                       const SizedBox(height: 8),
-                      _TakesOrdersLabel(colors: colors, theme: theme),
+                      const TakesOrdersLabel(),
                     ],
                   ],
                 ),
@@ -93,38 +93,40 @@ class AgentPublicCard extends StatelessWidget {
   }
 }
 
-class _TakesOrdersLabel extends StatelessWidget {
-  const _TakesOrdersLabel({required this.colors, required this.theme});
-
-  final ColorScheme colors;
-  final ThemeData theme;
+/// Etiqueta "Toma pedidos" de un agente de Ventas (004 CA-11; también en la ficha, 005).
+class TakesOrdersLabel extends StatelessWidget {
+  const TakesOrdersLabel({super.key});
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    decoration: BoxDecoration(
-      color: colors.secondaryContainer,
-      borderRadius: BorderRadius.circular(999),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(
-          Icons.shopping_bag_outlined,
-          size: 16,
-          color: colors.onSecondaryContainer,
-        ),
-        const SizedBox(width: 4),
-        Flexible(
-          child: Text(
-            'Toma pedidos',
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: colors.onSecondaryContainer,
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: colors.secondaryContainer,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.shopping_bag_outlined,
+            size: 16,
+            color: colors.onSecondaryContainer,
+          ),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              'Toma pedidos',
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: colors.onSecondaryContainer,
+              ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }

@@ -1,4 +1,5 @@
 import 'package:docagents/app.dart';
+import 'package:docagents/core/errors/failure.dart';
 import 'package:docagents/core/router/app_router.dart';
 import 'package:docagents/features/agents/data/agents_data_providers.dart';
 import 'package:docagents/features/agents/domain/repositories/agents_repository.dart';
@@ -71,6 +72,9 @@ MockCatalogRepository emptyCatalogRepository() {
     () => repository.browse(any(), cursor: any(named: 'cursor')),
   ).thenAnswer((_) async => const CatalogPage(items: []));
   when(repository.listFavorites).thenAnswer((_) async => []);
+  when(
+    () => repository.getAgent(any()),
+  ).thenAnswer((_) async => throw const Failure.notFound());
   return repository;
 }
 

@@ -17,7 +17,7 @@
 - [x] **T7** — Área del consumidor: `StatefulShellRoute` con Explorar y Favoritos, menú "Cuenta"; se quita la pantalla provisional + tests · CA-17
 - [x] **T8** — Explorar: búsqueda con espera, filtro, carga progresiva, actualizar, vacío, sin resultados y errores + tests · CA-1 a CA-8, CA-18
 - [x] **T9** — Favoritos: `FavoriteToggleController` optimista y pantalla Favoritos (no disponibles, quitar, vacío) + tests · CA-12 a CA-16, CA-18
-- [ ] **T10** — Ficha del agente: encabezado, bienvenida y preguntas sin poder enviar, "Conversar" deshabilitado, no disponible + tests · CA-9 a CA-12
+- [x] **T10** — Ficha del agente: encabezado, bienvenida y preguntas sin poder enviar, "Conversar" deshabilitado, no disponible + tests · CA-9 a CA-12
 
 ## Validación
 - [ ] **T11** — Integración en simulador (preparación por HTTP), README, `validation.md`, todas las suites · todos

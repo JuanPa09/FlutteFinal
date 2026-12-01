@@ -9,6 +9,7 @@ class ChatWelcomeView extends StatelessWidget {
     required this.welcomeMessage,
     this.suggestedQuestions = const [],
     this.onQuestionSelected,
+    this.details,
     super.key,
   });
 
@@ -20,6 +21,9 @@ class ChatWelcomeView extends StatelessWidget {
 
   /// null = las preguntas se ven pero no se pueden enviar (vista previa, CA-12).
   final ValueChanged<String>? onQuestionSelected;
+
+  /// Spec 005: información bajo el nombre (negocio, "Toma pedidos", descripción).
+  final Widget? details;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +40,10 @@ class ChatWelcomeView extends StatelessWidget {
             style: theme.textTheme.titleLarge,
             textAlign: TextAlign.center,
           ),
+          if (details case final details?) ...[
+            const SizedBox(height: 8),
+            details,
+          ],
           const SizedBox(height: 24),
           Align(
             alignment: Alignment.centerLeft,
