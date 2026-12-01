@@ -22,4 +22,4 @@
 - [x] **T12** — Tarjeta Publicación en el detalle (requisitos con accesos directos, avisos, publicar/despublicar con confirmación, "Necesita atención"); eliminar Publicado y última fuente; imagen y atención en "Mis agentes" + tests · CA-13 a CA-20
 
 ## Validación
-- [ ] **T13** — Integración en simulador, README, `validation.md`, todas las suites · todos
+- [x] **T13** — Integración en simulador, README, `validation.md`, todas las suites · todos

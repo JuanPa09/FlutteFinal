@@ -1,10 +1,12 @@
-// Utilidades compartidas por las pruebas de integración (specs 001, 002 y 003).
+// Utilidades compartidas por las pruebas de integración (specs 001 a 004).
 import 'dart:io';
 
 import 'package:docagents/app.dart';
 import 'package:docagents/composition_root.dart';
 import 'package:docagents/features/agents/domain/entities/picked_file.dart';
+import 'package:docagents/features/agents/domain/entities/picked_image.dart';
 import 'package:docagents/features/agents/domain/repositories/file_picker_service.dart';
+import 'package:docagents/features/agents/domain/repositories/image_picker_service.dart';
 import 'package:docagents/features/auth/presentation/screens/login_screen.dart';
 import 'package:docagents/features/auth/presentation/screens/register_screen.dart';
 import 'package:flutter/material.dart';
@@ -125,4 +127,13 @@ Future<PickedFile> writeFile(String name, List<int> bytes) async {
   final dir = await Directory.systemTemp.createTemp('docagents-it-');
   final file = await File('${dir.path}/$name').writeAsBytes(bytes);
   return PickedFile(name: name, path: file.path, sizeBytes: bytes.length);
+}
+
+/// Spec 004: la galería y el recorte del sistema no se pueden manejar desde una prueba;
+/// este selector entrega una imagen fija, como si el admin ya la hubiera recortado.
+class FixedImagePicker implements ImagePickerService {
+  PickedImage? next;
+
+  @override
+  Future<PickedImage?> pickSquareImage() async => next;
 }
