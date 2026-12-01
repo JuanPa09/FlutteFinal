@@ -24,6 +24,20 @@ export interface CatalogAgent extends CatalogCard {
   suggestedQuestions: string[];
 }
 
+/**
+ * CA-13, CA-14. Siempre las mismas claves; si el agente dejó de estar Publicado, solo se
+ * conservan el nombre y el negocio (no se revela nada más de un agente despublicado).
+ */
+export interface FavoriteItem {
+  id: string;
+  name: string;
+  businessName: string;
+  available: boolean;
+  description: string | null;
+  takesOrders: boolean;
+  avatarVersion: string | null;
+}
+
 export interface CatalogPage {
   items: CatalogCard[];
   nextCursor: string | null;
@@ -62,5 +76,30 @@ export function toCatalogAgent(agent: CatalogRow): CatalogAgent {
     ...toCatalogCard(agent),
     welcomeMessage: agent.welcomeMessage ?? defaultWelcomeMessage(agent.name),
     suggestedQuestions: agent.suggestedQuestions,
+  };
+}
+
+type FavoriteAgentRow = Prisma.AgentGetPayload<{
+  include: {
+    owner: { select: { businessName: true } };
+    currentAnalysis: { select: { suggestedType: true } };
+  };
+}>;
+
+export function toFavoriteItem(agent: FavoriteAgentRow): FavoriteItem {
+  const available = agent.status === 'PUBLISHED';
+  return {
+    id: agent.id,
+    name: agent.name,
+    businessName: agent.owner.businessName ?? '',
+    available,
+    description: available ? agent.description : null,
+    takesOrders:
+      available &&
+      effectiveTypeOf(
+        agent.currentAnalysis?.suggestedType,
+        agent.typeOverride,
+      ) === 'SALES',
+    avatarVersion: available ? agent.avatarVersion : null,
   };
 }

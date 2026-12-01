@@ -82,7 +82,9 @@ interface CatalogAgent extends CatalogCard {   // Ficha
 interface FavoriteItem {       // Favoritos
   id: string; name: string; businessName: string;
   available: boolean;          // false si dejó de estar Publicado (CA-14)
-  // solo si available: description, takesOrders, avatarVersion
+  description: string | null;  // si no está disponible: null, false y null
+  takesOrders: boolean;        // (mismas claves siempre; no se revela nada de un
+  avatarVersion: string | null; // agente despublicado; ajuste de la T3)
 }
 ```
 
