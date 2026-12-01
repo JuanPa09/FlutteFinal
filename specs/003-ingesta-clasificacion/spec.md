@@ -77,7 +77,7 @@ su catálogo (007) y la conexión a MCP externos (010).
 ## 6. Casos borde y errores
 - Se agregan 5 fuentes seguidas → se procesan, y el agente se analiza **una vez** cuando terminan todas, no cinco.
 - Se quita una fuente mientras se procesa → su procesamiento se descarta y el agente se reanaliza con las que quedan.
-- Se quita la última fuente Lista → se borra el análisis y aplica CA-18.
+- Se quita la última fuente Lista → se borra el análisis y aplica CA-18. Para un agente **Publicado**, ver spec 004 (CA-20 y RN-4.8): quitarla a mano se bloquea y, si todas sus fuentes fallan, conserva su último análisis.
 - Una página web que necesita ejecutar código para mostrar su contenido no entrega texto → Con error con el motivo "No pudimos leer contenido en esta página".
 - Una página redirige a otra (por ejemplo, de `http` a `https`) → se sigue la redirección, con el chequeo de CA-6 en cada salto.
 - Dos fuentes declaran el mismo servidor MCP → aparece una sola vez.
@@ -108,3 +108,4 @@ Todas las propuestas se aceptaron y ya están incorporadas en la spec:
 | 2026-12-01 | Creación |
 | 2026-12-01 | Preguntas resueltas; se agrega CA-21 (elegir moneda). Spec aprobada. |
 | 2026-12-01 | Implementación completa (T1–T14). Los 21 CA validados con pruebas automáticas; la evaluación con Claude real queda pendiente de credenciales. |
+| 2026-12-01 | La spec 004 (RN-4.8) amplía RN-3.9: un agente Publicado conserva su último análisis aunque no le queden fuentes Listas. |

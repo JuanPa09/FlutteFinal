@@ -16,7 +16,8 @@ El proyecto se desarrolla con **Spec-Driven Development**. Empieza por:
 | [001](specs/001-autenticacion/) | Autenticación y registro | ✅ Implementada y validada ([validación](specs/001-autenticacion/validation.md)) |
 | [002](specs/002-gestion-agentes/) | Gestión de agentes | ✅ Implementada y validada ([validación](specs/002-gestion-agentes/validation.md)) |
 | [003](specs/003-ingesta-clasificacion/) | Ingesta y clasificación | ✅ Implementada y validada ([validación](specs/003-ingesta-clasificacion/validation.md)) · evaluación con Claude real pendiente |
-| 004–010 | Ver [mapa de features](specs/000-producto/spec.md#7-mapa-de-features) | Pendientes |
+| [004](specs/004-configuracion-publicacion/) | Configuración y publicación | ✅ Implementada y validada ([validación](specs/004-configuracion-publicacion/validation.md)) |
+| 005–010 | Ver [mapa de features](specs/000-producto/spec.md#7-mapa-de-features) | Pendientes |
 
 ## Estructura
 
@@ -61,6 +62,10 @@ Para el análisis real hace falta `ANTHROPIC_API_KEY` en `apps/backend/.env`; si
 pero el análisis queda como "servicio de IA no configurado". Para desarrollar sin costo: `AI_PROVIDER=fake`
 (modelo determinista que detecta líneas como `Jabón — Q25.00`).
 
+**Imágenes de los agentes (spec 004).** El backend re-codifica toda imagen subida con `sharp` (WebP de 512×512, sin
+metadatos como la ubicación GPS) y la sirve por su propio endpoint ([ADR-0007](docs/adr/0007-imagenes-de-agentes.md)).
+`sharp` instala sus binarios con `npm install`; no hace falta compilar nada.
+
 ### 3. App
 
 ```bash
@@ -101,3 +106,5 @@ Los e2e del backend y la prueba de integración usan la base `docagents_test`, q
 - **Backend en ESM con Vitest y oxlint** (NestJS 12): ver [ADR-0004](docs/adr/0004-tooling-backend-nestjs-12.md)
   y [apps/backend/AGENTS.md](apps/backend/AGENTS.md).
 - **iOS:** mínimo iOS 15; el simulador compila solo para arm64 (Apple Silicon).
+- **Imagen del agente (app):** `image_picker` + `image_cropper` (fijado en 12.x: la 13 exige Flutter 3.47). En Android,
+  el recorte usa `UCropActivity`, declarada en el `AndroidManifest`; en iOS, la app pide permiso solo para la galería.

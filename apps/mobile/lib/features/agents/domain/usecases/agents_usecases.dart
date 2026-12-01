@@ -1,9 +1,14 @@
+import 'dart:typed_data';
+
+import '../../../../core/errors/failure.dart';
 import '../entities/agent.dart';
 import '../entities/agent_analysis.dart';
+import '../entities/agent_config.dart';
 import '../entities/picked_file.dart';
 import '../entities/source.dart';
 import '../entities/upload_cancellation.dart';
 import '../repositories/agents_repository.dart';
+import '../validators/agent_config_validators.dart';
 
 // Casos de uso de la spec 002. Todos son `async`: así, aunque el repositorio lance
 // un error de forma síncrona, siempre llega como error del Future (lección de la spec 001).
@@ -152,4 +157,83 @@ class SetAgentCurrency {
 
   Future<AgentAnalysis> call(String agentId, String currency) async =>
       _repository.setCurrency(agentId, currency);
+}
+
+// --- Spec 004 ---
+
+/// CA-1 a CA-7: recorta los textos, un texto vacío se guarda como "no escrito" (RN-4.2)
+/// y valida antes de enviar. El servidor vuelve a validar todo.
+class SaveAgentConfig {
+  const SaveAgentConfig(this._repository);
+  final AgentsRepository _repository;
+
+  Future<AgentDetail> call(String agentId, AgentConfigInput input) async {
+    final normalized = AgentConfigInput(
+      welcomeMessage: _blankToNull(input.welcomeMessage),
+      tone: input.tone,
+      extraInstructions: _blankToNull(input.extraInstructions),
+      suggestedQuestions: [
+        for (final question in input.suggestedQuestions) question.trim(),
+      ],
+      fallbackContact: _blankToNull(input.fallbackContact),
+    );
+    final errors = AgentConfigValidators.validate(normalized);
+    if (errors.isNotEmpty) throw Failure.validation(fieldErrors: errors);
+    return _repository.saveConfig(agentId, normalized);
+  }
+}
+
+/// CA-8, CA-9: el límite de 5 MB se revisa antes de subir; el formato lo verifica el servidor.
+class UploadAgentAvatar {
+  const UploadAgentAvatar(this._repository);
+  final AgentsRepository _repository;
+
+  Future<String> call(
+    String agentId,
+    Uint8List bytes, {
+    required String fileName,
+  }) async {
+    if (bytes.length > AgentConfigLimits.maxAvatarBytes) {
+      throw const Failure.rejected(
+        code: 'IMAGE_TOO_LARGE',
+        details: {'maxMb': AgentConfigLimits.maxAvatarMb},
+      );
+    }
+    return _repository.uploadAvatar(agentId, bytes, fileName: fileName);
+  }
+}
+
+/// CA-10
+class RemoveAgentAvatar {
+  const RemoveAgentAvatar(this._repository);
+  final AgentsRepository _repository;
+
+  Future<void> call(String agentId) async => _repository.deleteAvatar(agentId);
+}
+
+/// CA-8
+class GetAgentAvatar {
+  const GetAgentAvatar(this._repository);
+  final AgentsRepository _repository;
+
+  Future<Uint8List> call(String agentId) async =>
+      _repository.getAvatar(agentId);
+}
+
+/// CA-14, CA-16
+class PublishAgent {
+  const PublishAgent(this._repository);
+  final AgentsRepository _repository;
+
+  Future<AgentDetail> call(String agentId) async =>
+      _repository.publish(agentId);
+}
+
+/// CA-17
+class UnpublishAgent {
+  const UnpublishAgent(this._repository);
+  final AgentsRepository _repository;
+
+  Future<AgentDetail> call(String agentId) async =>
+      _repository.unpublish(agentId);
 }

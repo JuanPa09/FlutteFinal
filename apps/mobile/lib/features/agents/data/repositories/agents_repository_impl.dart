@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import '../../../../core/errors/failure.dart';
 import '../../domain/entities/agent.dart';
 import '../../domain/entities/agent_analysis.dart';
+import '../../domain/entities/agent_config.dart';
 import '../../domain/entities/picked_file.dart';
 import '../../domain/entities/source.dart';
 import '../../domain/entities/upload_cancellation.dart';
@@ -96,6 +99,34 @@ class AgentsRepositoryImpl implements AgentsRepository {
   Future<AgentAnalysis> setCurrency(String agentId, String currency) => _map(
     () async => (await _remote.setCurrency(agentId, currency)).toDomain(),
   );
+
+  // --- Spec 004 ---
+
+  @override
+  Future<AgentDetail> saveConfig(String agentId, AgentConfigInput config) =>
+      _map(() async => (await _remote.saveConfig(agentId, config)).toDomain());
+
+  @override
+  Future<String> uploadAvatar(
+    String agentId,
+    Uint8List bytes, {
+    required String fileName,
+  }) => _remote.uploadAvatar(agentId, bytes, fileName: fileName);
+
+  @override
+  Future<void> deleteAvatar(String agentId) async =>
+      _remote.deleteAvatar(agentId);
+
+  @override
+  Future<Uint8List> getAvatar(String agentId) => _remote.getAvatar(agentId);
+
+  @override
+  Future<AgentDetail> publish(String agentId) =>
+      _map(() async => (await _remote.publish(agentId)).toDomain());
+
+  @override
+  Future<AgentDetail> unpublish(String agentId) =>
+      _map(() async => (await _remote.unpublish(agentId)).toDomain());
 
   /// Un valor desconocido en la respuesta (p. ej. un estado nuevo) → `UnknownFailure`.
   Future<T> _map<T>(Future<T> Function() action) async {

@@ -39,6 +39,12 @@ _AgentSummaryDto _$AgentSummaryDtoFromJson(Map<String, dynamic> json) =>
       description: json['description'] as String?,
       effectiveType: json['effectiveType'] as String?,
       processing: json['processing'] as bool? ?? false,
+      avatarVersion: json['avatarVersion'] as String?,
+      attention:
+          (json['attention'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const [],
     );
 
 Map<String, dynamic> _$AgentSummaryDtoToJson(_AgentSummaryDto instance) =>
@@ -51,25 +57,38 @@ Map<String, dynamic> _$AgentSummaryDtoToJson(_AgentSummaryDto instance) =>
       'description': instance.description,
       'effectiveType': instance.effectiveType,
       'processing': instance.processing,
+      'avatarVersion': instance.avatarVersion,
+      'attention': instance.attention,
     };
 
-_AgentDetailDto _$AgentDetailDtoFromJson(Map<String, dynamic> json) =>
-    _AgentDetailDto(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      status: json['status'] as String,
-      createdAt: DateTime.parse(json['createdAt'] as String),
-      updatedAt: DateTime.parse(json['updatedAt'] as String),
-      sources: (json['sources'] as List<dynamic>)
-          .map((e) => SourceDto.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      description: json['description'] as String?,
-      effectiveType: json['effectiveType'] as String?,
-      processing: json['processing'] as bool? ?? false,
-      analysis: json['analysis'] == null
-          ? null
-          : AnalysisDto.fromJson(json['analysis'] as Map<String, dynamic>),
-    );
+_AgentDetailDto _$AgentDetailDtoFromJson(
+  Map<String, dynamic> json,
+) => _AgentDetailDto(
+  id: json['id'] as String,
+  name: json['name'] as String,
+  status: json['status'] as String,
+  createdAt: DateTime.parse(json['createdAt'] as String),
+  updatedAt: DateTime.parse(json['updatedAt'] as String),
+  sources: (json['sources'] as List<dynamic>)
+      .map((e) => SourceDto.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  description: json['description'] as String?,
+  effectiveType: json['effectiveType'] as String?,
+  processing: json['processing'] as bool? ?? false,
+  analysis: json['analysis'] == null
+      ? null
+      : AnalysisDto.fromJson(json['analysis'] as Map<String, dynamic>),
+  avatarVersion: json['avatarVersion'] as String?,
+  attention:
+      (json['attention'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const [],
+  config: json['config'] == null
+      ? null
+      : AgentConfigDto.fromJson(json['config'] as Map<String, dynamic>),
+  publication: json['publication'] == null
+      ? null
+      : PublicationDto.fromJson(json['publication'] as Map<String, dynamic>),
+);
 
 Map<String, dynamic> _$AgentDetailDtoToJson(_AgentDetailDto instance) =>
     <String, dynamic>{
@@ -83,6 +102,10 @@ Map<String, dynamic> _$AgentDetailDtoToJson(_AgentDetailDto instance) =>
       'effectiveType': instance.effectiveType,
       'processing': instance.processing,
       'analysis': instance.analysis,
+      'avatarVersion': instance.avatarVersion,
+      'attention': instance.attention,
+      'config': instance.config,
+      'publication': instance.publication,
     };
 
 _ProductDto _$ProductDtoFromJson(Map<String, dynamic> json) => _ProductDto(
@@ -182,4 +205,88 @@ Map<String, dynamic> _$CatalogDtoToJson(_CatalogDto instance) =>
     <String, dynamic>{
       'products': instance.products,
       'currency': instance.currency,
+    };
+
+_AgentConfigDto _$AgentConfigDtoFromJson(Map<String, dynamic> json) =>
+    _AgentConfigDto(
+      defaultWelcomeMessage: json['defaultWelcomeMessage'] as String,
+      tone: json['tone'] as String,
+      welcomeMessage: json['welcomeMessage'] as String?,
+      extraInstructions: json['extraInstructions'] as String?,
+      suggestedQuestions:
+          (json['suggestedQuestions'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const [],
+      fallbackContact: json['fallbackContact'] as String?,
+    );
+
+Map<String, dynamic> _$AgentConfigDtoToJson(_AgentConfigDto instance) =>
+    <String, dynamic>{
+      'defaultWelcomeMessage': instance.defaultWelcomeMessage,
+      'tone': instance.tone,
+      'welcomeMessage': instance.welcomeMessage,
+      'extraInstructions': instance.extraInstructions,
+      'suggestedQuestions': instance.suggestedQuestions,
+      'fallbackContact': instance.fallbackContact,
+    };
+
+_RequirementDto _$RequirementDtoFromJson(Map<String, dynamic> json) =>
+    _RequirementDto(
+      key: json['key'] as String,
+      met: json['met'] as bool,
+      reason: json['reason'] as String?,
+    );
+
+Map<String, dynamic> _$RequirementDtoToJson(_RequirementDto instance) =>
+    <String, dynamic>{
+      'key': instance.key,
+      'met': instance.met,
+      'reason': instance.reason,
+    };
+
+_PublicationWarningsDto _$PublicationWarningsDtoFromJson(
+  Map<String, dynamic> json,
+) => _PublicationWarningsDto(
+  failedSources: (json['failedSources'] as num?)?.toInt() ?? 0,
+  pendingMcpServers: (json['pendingMcpServers'] as num?)?.toInt() ?? 0,
+);
+
+Map<String, dynamic> _$PublicationWarningsDtoToJson(
+  _PublicationWarningsDto instance,
+) => <String, dynamic>{
+  'failedSources': instance.failedSources,
+  'pendingMcpServers': instance.pendingMcpServers,
+};
+
+_PublicationDto _$PublicationDtoFromJson(Map<String, dynamic> json) =>
+    _PublicationDto(
+      canPublish: json['canPublish'] as bool,
+      requirements:
+          (json['requirements'] as List<dynamic>?)
+              ?.map((e) => RequirementDto.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
+      warnings: json['warnings'] == null
+          ? const PublicationWarningsDto()
+          : PublicationWarningsDto.fromJson(
+              json['warnings'] as Map<String, dynamic>,
+            ),
+      publishedAt: json['publishedAt'] == null
+          ? null
+          : DateTime.parse(json['publishedAt'] as String),
+      attention:
+          (json['attention'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const [],
+    );
+
+Map<String, dynamic> _$PublicationDtoToJson(_PublicationDto instance) =>
+    <String, dynamic>{
+      'canPublish': instance.canPublish,
+      'requirements': instance.requirements,
+      'warnings': instance.warnings,
+      'publishedAt': instance.publishedAt?.toIso8601String(),
+      'attention': instance.attention,
     };

@@ -2,6 +2,10 @@ import { Module } from '@nestjs/common';
 import { MulterModule } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { IngestionModule } from '../ingestion/ingestion.module.js';
+import { AgentAvatarController } from './avatar/agent-avatar.controller.js';
+import { AgentAvatarService } from './avatar/agent-avatar.service.js';
+import { AvatarUploadLimitFilter } from './avatar/avatar-upload-limit.filter.js';
+import { AvatarProcessor } from './avatar/avatar.processor.js';
 import { AgentIngestionController } from './agent-ingestion.controller.js';
 import { AgentIngestionService } from './agent-ingestion.service.js';
 import { AgentLimits } from './agent-limits.js';
@@ -29,12 +33,21 @@ import { UploadLimitFilter } from './upload-limit.filter.js';
       }),
     }),
   ],
-  controllers: [AgentsController, SourcesController, AgentIngestionController],
+  controllers: [
+    AgentsController,
+    SourcesController,
+    AgentIngestionController,
+    AgentAvatarController,
+  ],
   providers: [
     AgentsService,
     SourcesService,
     AgentIngestionService,
     UploadLimitFilter,
+    // Spec 004 (ADR-0007)
+    AgentAvatarService,
+    AvatarUploadLimitFilter,
+    { provide: AvatarProcessor, useFactory: () => new AvatarProcessor() },
   ],
 })
 export class AgentsModule {}

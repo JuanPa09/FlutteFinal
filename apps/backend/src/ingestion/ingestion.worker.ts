@@ -339,14 +339,22 @@ export class IngestionWorker implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  /**
+   * CA-18 de la 003: sin fuentes listas se borra el análisis. Spec 004, RN-4.8: un agente
+   * Publicado conserva su último conocimiento válido (la app muestra "Necesita atención").
+   * La fila se bloquea para no cruzarse con una publicación o despublicación.
+   */
   private async clearSnapshot(agentId: string): Promise<void> {
-    await this.prisma.$transaction([
-      this.prisma.agent.updateMany({
+    await this.prisma.$transaction(async (tx) => {
+      const rows = await tx.$queryRaw<{ status: string }[]>`
+        SELECT "status" FROM "agents" WHERE "id" = ${agentId} FOR UPDATE`;
+      if (rows.length === 0 || rows[0].status === 'PUBLISHED') return;
+      await tx.agent.update({
         where: { id: agentId },
         data: { currentAnalysisId: null },
-      }),
-      this.prisma.agentAnalysis.deleteMany({ where: { agentId } }),
-    ]);
+      });
+      await tx.agentAnalysis.deleteMany({ where: { agentId } });
+    });
   }
 
   /** Si llegó un pedido nuevo mientras corría (cambiaron las fuentes), se repite; si no, queda al día. */
@@ -394,22 +402,29 @@ export class IngestionWorker implements OnModuleInit, OnModuleDestroy {
       },
     });
 
+    if (retry && changedMeanwhile === 0) {
+      // El reintento se programa con el reloj de Postgres, el mismo con el que se reclama
+      // (claimAnalysis): mezclar el de Node con el de la base hacía que un reintento sin
+      // espera (tests) pudiera quedar "en el futuro" por unos milisegundos.
+      const backoffSeconds = backoff / 1000;
+      await this.prisma.$executeRaw`
+        UPDATE "agents"
+        SET "analysisStatus" = 'PENDING'::"AnalysisStatus",
+            "analysisLockedUntil" = NULL,
+            "analysisRequestedAt" = now() + make_interval(secs => ${backoffSeconds})
+        WHERE "id" = ${claimed.id}`;
+      return;
+    }
     await this.prisma.agent.updateMany({
       where: { id: claimed.id },
       data:
         changedMeanwhile > 0
           ? { analysisStatus: 'PENDING', analysisLockedUntil: null }
-          : retry
-            ? {
-                analysisStatus: 'PENDING',
-                analysisLockedUntil: null,
-                analysisRequestedAt: new Date(Date.now() + backoff),
-              }
-            : {
-                analysisStatus: 'FAILED',
-                analysisLockedUntil: null,
-                analysisFailureCode: code,
-              },
+          : {
+              analysisStatus: 'FAILED',
+              analysisLockedUntil: null,
+              analysisFailureCode: code,
+            },
     });
   }
 }

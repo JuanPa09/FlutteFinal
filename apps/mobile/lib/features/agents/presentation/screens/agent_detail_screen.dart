@@ -11,11 +11,14 @@ import '../../data/agents_data_providers.dart';
 import '../../domain/entities/agent.dart';
 import '../../domain/entities/source.dart';
 import '../agent_messages.dart';
+import '../behavior_labels.dart';
 import '../controllers/agent_detail_controller.dart';
 import '../controllers/upload_queue_controller.dart';
 import '../widgets/add_url_dialog.dart';
+import '../widgets/agent_avatar_editor.dart';
 import '../widgets/agent_status_chip.dart';
 import '../widgets/knowledge_section.dart';
+import '../widgets/publication_card.dart';
 import '../widgets/source_tile.dart';
 import '../widgets/upload_item_tile.dart';
 
@@ -51,10 +54,31 @@ class AgentDetailScreen extends ConsumerWidget {
 
 enum _AgentMenu { reprocess, delete }
 
-class _AgentDetailView extends ConsumerWidget {
+class _AgentDetailView extends ConsumerStatefulWidget {
   const _AgentDetailView({required this.agent});
 
   final AgentDetail agent;
+
+  @override
+  ConsumerState<_AgentDetailView> createState() => _AgentDetailViewState();
+}
+
+class _AgentDetailViewState extends ConsumerState<_AgentDetailView> {
+  /// Spec 004: "Ver fuentes" desplaza el detalle hasta esta sección.
+  final _sourcesKey = GlobalKey();
+
+  AgentDetail get agent => widget.agent;
+
+  void _showSources() {
+    final target = _sourcesKey.currentContext;
+    if (target != null) {
+      Scrollable.ensureVisible(
+        target,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
 
   AgentDetailController _controller(WidgetRef ref) =>
       ref.read(agentDetailProvider(agent.id).notifier);
@@ -102,12 +126,20 @@ class _AgentDetailView extends ConsumerWidget {
     }
   }
 
-  /// CA-20
+  /// CA-20; spec 004 CA-20: la última fuente Lista de un Publicado no se quita
+  /// (el servidor también lo valida).
   Future<void> _deleteSource(
     BuildContext context,
     WidgetRef ref,
     Source source,
   ) async {
+    if (agent.isLastReadySource(source)) {
+      _showMessage(
+        context,
+        'Despublica el agente para quitar su última fuente',
+      );
+      return;
+    }
     final confirmed = await showConfirmDialog(
       context,
       title: '¿Quitar esta fuente?',
@@ -145,8 +177,12 @@ class _AgentDetailView extends ConsumerWidget {
     }
   }
 
-  /// CA-9
+  /// CA-9; spec 004 CA-18: un Publicado no se elimina (el servidor también lo valida).
   Future<void> _deleteAgent(BuildContext context, WidgetRef ref) async {
+    if (agent.isPublished) {
+      _showMessage(context, 'Despublica el agente antes de eliminarlo');
+      return;
+    }
     final confirmed = await showConfirmDialog(
       context,
       title: '¿Eliminar "${agent.name}"?',
@@ -166,7 +202,7 @@ class _AgentDetailView extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final uploads = ref.watch(uploadQueueProvider(agent.id));
     final uploadQueue = ref.read(uploadQueueProvider(agent.id).notifier);
@@ -211,96 +247,128 @@ class _AgentDetailView extends ConsumerWidget {
       ),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(agentDetailProvider(agent.id).future),
-        child: ListView(
+        // No es un ListView perezoso: "Ver fuentes" (spec 004) necesita que la sección
+        // de fuentes exista aunque esté fuera de la pantalla. Son 20 fuentes como máximo.
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 96),
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      AgentStatusChip(status: agent.status),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Creado el ${formatDate(agent.createdAt)}',
-                          style: theme.textTheme.bodySmall,
-                          overflow: TextOverflow.ellipsis,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        AgentAvatarEditor(agent: agent), // spec 004
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              AgentStatusChip(status: agent.status),
+                              const SizedBox(height: 6),
+                              Text(
+                                'Creado el ${formatDate(agent.createdAt)}',
+                                style: theme.textTheme.bodySmall,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
                         ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      agent.description ?? 'Sin descripción',
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: agent.description == null
+                            ? theme.colorScheme.onSurfaceVariant
+                            : null,
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    agent.description ?? 'Sin descripción',
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: agent.description == null
-                          ? theme.colorScheme.onSurfaceVariant
-                          : null,
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
+              // Spec 004
+              PublicationCard(agent: agent, onShowSources: _showSources),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.tune),
+                title: const Text('Comportamiento'),
+                subtitle: Text(behaviorSummary(agent.config)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(AppRoutes.agentBehavior(agent.id)),
+              ),
+              ListTile(
+                leading: const Icon(Icons.visibility_outlined),
+                title: const Text('Vista previa'),
+                subtitle: const Text('Cómo lo verán los consumidores'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(AppRoutes.agentPreview(agent.id)),
+              ),
+              const Divider(height: 1),
+              KnowledgeSection(agent: agent), // spec 003
+              const Divider(height: 1),
+              Padding(
+                key: _sourcesKey,
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Fuentes (${agent.sources.length})',
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        FilledButton.tonalIcon(
+                          onPressed: () => _uploadFiles(context, ref),
+                          icon: const Icon(Icons.upload_file),
+                          label: const Text('Subir archivo'),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () => _addUrl(context),
+                          icon: const Icon(Icons.add_link),
+                          label: const Text('Agregar URL'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              for (final item in uploads)
+                UploadItemTile(
+                  item: item,
+                  onRetry: () => uploadQueue.retry(item.id),
+                  onDismiss: () => uploadQueue.dismiss(item.id),
+                ),
+              if (agent.sources.isEmpty && uploads.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    'Agrega archivos o URLs para que tu agente aprenda de ellos.',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                ],
-              ),
-            ),
-            const Divider(height: 1),
-            KnowledgeSection(agent: agent), // spec 003
-            const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Fuentes (${agent.sources.length})',
-                    style: theme.textTheme.titleMedium,
+                )
+              else
+                for (final source in agent.sources)
+                  SourceTile(
+                    source: source,
+                    onDelete: () => _deleteSource(context, ref, source),
+                    onRetry: () => _retrySource(context, ref, source),
                   ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      FilledButton.tonalIcon(
-                        onPressed: () => _uploadFiles(context, ref),
-                        icon: const Icon(Icons.upload_file),
-                        label: const Text('Subir archivo'),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: () => _addUrl(context),
-                        icon: const Icon(Icons.add_link),
-                        label: const Text('Agregar URL'),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            for (final item in uploads)
-              UploadItemTile(
-                item: item,
-                onRetry: () => uploadQueue.retry(item.id),
-                onDismiss: () => uploadQueue.dismiss(item.id),
-              ),
-            if (agent.sources.isEmpty && uploads.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  'Agrega archivos o URLs para que tu agente aprenda de ellos.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              )
-            else
-              for (final source in agent.sources)
-                SourceTile(
-                  source: source,
-                  onDelete: () => _deleteSource(context, ref, source),
-                  onRetry: () => _retrySource(context, ref, source),
-                ),
-          ],
+            ],
+          ),
         ),
       ),
     );

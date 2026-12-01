@@ -79,7 +79,7 @@ void main() {
 
   /// Pantalla alta: la sección completa entra sin hacer scroll.
   Future<void> openDetail(WidgetTester tester, {bool settle = true}) async {
-    tester.view.physicalSize = const Size(1170, 4000);
+    tester.view.physicalSize = const Size(1170, 7200);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await pumpApp(tester, auth, agentsRepository: agents);
@@ -96,6 +96,13 @@ void main() {
       detail(
         sources: sources ?? [fileSource],
       ).copyWith(analysis: analysis, effectiveType: analysis.effectiveType);
+
+  /// Desde la spec 004 la app vuelve a pedir el detalle después de cambiar el tipo o
+  /// la moneda: el servidor simulado ya debe devolver el estado nuevo.
+  Future<AgentAnalysis> serveAfter(AgentAnalysis analysis) async {
+    serve(withAnalysis(analysis));
+    return analysis;
+  }
 
   group('estados (CA-9, CA-16, CA-18, CA-19)', () {
     testWidgets('CA-18: sin fuentes legibles pide agregar una', (tester) async {
@@ -262,12 +269,12 @@ void main() {
   group('tipo (CA-12, CA-13)', () {
     testWidgets('pasar a Informativo y volver a la sugerencia', (tester) async {
       serve(withAnalysis(salesAnalysis()));
-      when(
-        () => agents.setType('a1', AgentTypeChoice.informative),
-      ).thenAnswer((_) async => salesAnalysis(override: AgentType.informative));
+      when(() => agents.setType('a1', AgentTypeChoice.informative)).thenAnswer(
+        (_) => serveAfter(salesAnalysis(override: AgentType.informative)),
+      );
       when(
         () => agents.setType('a1', AgentTypeChoice.suggested),
-      ).thenAnswer((_) async => salesAnalysis());
+      ).thenAnswer((_) => serveAfter(salesAnalysis()));
       await openDetail(tester);
 
       await tester.tap(find.text('Informativo'));
@@ -289,9 +296,9 @@ void main() {
           salesAnalysis(currency: null, detected: null, currencyRequired: true),
         ),
       );
-      when(
-        () => agents.setCurrency('a1', 'USD'),
-      ).thenAnswer((_) async => salesAnalysis(currency: 'USD', detected: null));
+      when(() => agents.setCurrency('a1', 'USD')).thenAnswer(
+        (_) => serveAfter(salesAnalysis(currency: 'USD', detected: null)),
+      );
       await openDetail(tester);
 
       expect(find.textContaining('no indica la moneda'), findsOneWidget);
@@ -309,7 +316,7 @@ void main() {
       serve(withAnalysis(salesAnalysis()));
       when(
         () => agents.setCurrency('a1', 'MXN'),
-      ).thenAnswer((_) async => salesAnalysis(currency: 'MXN'));
+      ).thenAnswer((_) => serveAfter(salesAnalysis(currency: 'MXN')));
       await openDetail(tester);
 
       await tester.tap(find.text('Cambiar'));
@@ -318,6 +325,7 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(() => agents.setCurrency('a1', 'MXN')).called(1);
+      expect(find.text('MXN'), findsOneWidget);
     });
   });
 

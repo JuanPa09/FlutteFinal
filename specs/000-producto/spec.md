@@ -1,7 +1,7 @@
 # Spec 000 — Visión del producto
 
 - **Estado:** Aprobada
-- **Última actualización:** 2026-11-19
+- **Última actualización:** 2026-12-01
 
 > Spec raíz. Define el producto completo a alto nivel y lo divide en features. Cada feature tendrá su propia spec detallada.
 
@@ -52,9 +52,9 @@ Orden sugerido de implementación (cada fila tendrá su carpeta `specs/NNN-*`):
 | 001 | Autenticación y registro | Todos | Login usuario/contraseña, registro con rol, sesión persistente | — |
 | 002 | Gestión de agentes | Admin | Crear/listar/editar/eliminar agentes; cargar archivos y URLs | 001 |
 | 003 | Ingesta y clasificación | Admin | Procesar la documentación, extraer conocimiento, sugerir tipo, detectar MCP | 002 |
-| 004 | Configuración y publicación | Admin | Definir comportamiento del agente, previsualizar, publicar/despublicar | 003 |
+| 004 | Configuración y publicación | Admin | Definir comportamiento e imagen del agente, previsualizar (tarjeta e inicio del chat), publicar/despublicar | 003 |
 | 005 | Catálogo y favoritos | Consumidor | Ver agentes publicados, buscar, marcar favoritos | 004 |
-| 006 | Chat con agente | Consumidor | Conversación en tiempo real basada en la documentación, historial | 005 |
+| 006 | Chat con agente | Consumidor | Conversación en tiempo real basada en la documentación, historial; conversación de prueba del admin | 005 |
 | 007 | MCP interno | Sistema | Servidor MCP propio con herramientas de catálogo y pedidos | 006 |
 | 008 | Pedidos (consumidor) | Consumidor | Crear pedido desde el chat con confirmación; historial y detalle con estado | 007 |
 | 009 | Pedidos (admin) | Admin | Ver pedidos de sus agentes y avanzar estados | 008 |
@@ -96,3 +96,4 @@ Resueltas en la revisión del 2026-11-19. Las specs de cada feature deben respet
 |---|---|
 | 2026-11-17 | Creación a partir de la idea inicial |
 | 2026-11-19 | Preguntas abiertas resueltas y convertidas en reglas RN-0.6 a RN-0.14. Spec aprobada. |
+| 2026-12-01 | Mapa: la conversación de prueba del admin pasa de la 004 a la 006 (decisión de la spec 004). |

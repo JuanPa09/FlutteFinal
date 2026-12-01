@@ -23,7 +23,12 @@ void main() {
   });
 
   Future<void> openDetail(WidgetTester tester) async {
-    await pumpApp(tester, auth, agentsRepository: agents);
+    await pumpApp(
+      tester,
+      auth,
+      agentsRepository: agents,
+      screenSize: tallScreen,
+    );
     unawaited(appRouter(tester).push(AppRoutes.agentDetail('a1')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));

@@ -28,6 +28,14 @@ String? _rejectedMessage(String code, Map<String, Object?> details) {
     'EMPTY_FILE' => 'El archivo está vacío',
     'URL_NOT_ALLOWED' => 'Esta dirección no está permitida',
     'URL_ALREADY_ADDED' => 'Esta URL ya está agregada',
+    // Spec 004
+    'IMAGE_TOO_LARGE' => 'La imagen supera el máximo de ${maxMb ?? 5} MB',
+    'UNSUPPORTED_IMAGE_TYPE' => 'Formato no permitido. Usa JPG, PNG o WebP',
+    'IMAGE_UNREADABLE' => 'No pudimos leer esta imagen',
+    'IMAGE_PICKER_UNAVAILABLE' =>
+      'No pudimos abrir tus fotos. Revisa que DocAgents tenga permiso para verlas',
+    'AGENT_NOT_PUBLISHABLE' => 'Todavía faltan requisitos para publicar',
+    'LAST_READY_SOURCE' => 'Despublica el agente para quitar su última fuente',
     _ => null,
   };
 }

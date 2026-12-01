@@ -4,6 +4,7 @@ import 'package:docagents/features/agents/data/agents_data_providers.dart';
 import 'package:docagents/features/agents/domain/repositories/agents_repository.dart';
 import 'package:docagents/features/auth/data/auth_data_providers.dart';
 import 'package:docagents/features/auth/domain/repositories/auth_repository.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,7 +21,16 @@ Future<void> pumpApp(
   AgentsRepository? agentsRepository,
   List<Override> overrides = const [],
   bool settle = true,
+
+  /// Tamaño lógico de la pantalla. Las pantallas largas (detalle del agente) usan
+  /// [tallScreen]: sus listas son perezosas y no construyen lo que queda fuera.
+  Size? screenSize,
 }) async {
+  if (screenSize != null) {
+    tester.view.physicalSize = screenSize;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -35,6 +45,9 @@ Future<void> pumpApp(
   );
   if (settle) await tester.pumpAndSettle();
 }
+
+/// Teléfono alto: todo el detalle de un agente cabe sin desplazarse.
+const tallScreen = Size(800, 2400);
 
 MockAgentsRepository emptyAgentsRepository() {
   final repository = MockAgentsRepository();

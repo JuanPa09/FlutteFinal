@@ -299,7 +299,7 @@ as String?,
 /// @nodoc
 mixin _$AgentSummaryDto {
 
- String get id; String get name; String get status; int get sourceCount; DateTime get updatedAt; String? get description; String? get effectiveType; bool get processing;
+ String get id; String get name; String get status; int get sourceCount; DateTime get updatedAt; String? get description; String? get effectiveType; bool get processing; String? get avatarVersion; List<String> get attention;
 /// Create a copy of AgentSummaryDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -312,16 +312,16 @@ $AgentSummaryDtoCopyWith<AgentSummaryDto> get copyWith => _$AgentSummaryDtoCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentSummaryDto&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.status, status) || other.status == status)&&(identical(other.sourceCount, sourceCount) || other.sourceCount == sourceCount)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.description, description) || other.description == description)&&(identical(other.effectiveType, effectiveType) || other.effectiveType == effectiveType)&&(identical(other.processing, processing) || other.processing == processing));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentSummaryDto&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.status, status) || other.status == status)&&(identical(other.sourceCount, sourceCount) || other.sourceCount == sourceCount)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.description, description) || other.description == description)&&(identical(other.effectiveType, effectiveType) || other.effectiveType == effectiveType)&&(identical(other.processing, processing) || other.processing == processing)&&(identical(other.avatarVersion, avatarVersion) || other.avatarVersion == avatarVersion)&&const DeepCollectionEquality().equals(other.attention, attention));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,status,sourceCount,updatedAt,description,effectiveType,processing);
+int get hashCode => Object.hash(runtimeType,id,name,status,sourceCount,updatedAt,description,effectiveType,processing,avatarVersion,const DeepCollectionEquality().hash(attention));
 
 @override
 String toString() {
-  return 'AgentSummaryDto(id: $id, name: $name, status: $status, sourceCount: $sourceCount, updatedAt: $updatedAt, description: $description, effectiveType: $effectiveType, processing: $processing)';
+  return 'AgentSummaryDto(id: $id, name: $name, status: $status, sourceCount: $sourceCount, updatedAt: $updatedAt, description: $description, effectiveType: $effectiveType, processing: $processing, avatarVersion: $avatarVersion, attention: $attention)';
 }
 
 
@@ -332,7 +332,7 @@ abstract mixin class $AgentSummaryDtoCopyWith<$Res>  {
   factory $AgentSummaryDtoCopyWith(AgentSummaryDto value, $Res Function(AgentSummaryDto) _then) = _$AgentSummaryDtoCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String status, int sourceCount, DateTime updatedAt, String? description, String? effectiveType, bool processing
+ String id, String name, String status, int sourceCount, DateTime updatedAt, String? description, String? effectiveType, bool processing, String? avatarVersion, List<String> attention
 });
 
 
@@ -349,7 +349,7 @@ class _$AgentSummaryDtoCopyWithImpl<$Res>
 
 /// Create a copy of AgentSummaryDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? status = null,Object? sourceCount = null,Object? updatedAt = null,Object? description = freezed,Object? effectiveType = freezed,Object? processing = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? status = null,Object? sourceCount = null,Object? updatedAt = null,Object? description = freezed,Object? effectiveType = freezed,Object? processing = null,Object? avatarVersion = freezed,Object? attention = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -359,7 +359,9 @@ as int,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cas
 as DateTime,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,effectiveType: freezed == effectiveType ? _self.effectiveType : effectiveType // ignore: cast_nullable_to_non_nullable
 as String?,processing: null == processing ? _self.processing : processing // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,avatarVersion: freezed == avatarVersion ? _self.avatarVersion : avatarVersion // ignore: cast_nullable_to_non_nullable
+as String?,attention: null == attention ? _self.attention : attention // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 
@@ -444,10 +446,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String status,  int sourceCount,  DateTime updatedAt,  String? description,  String? effectiveType,  bool processing)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String status,  int sourceCount,  DateTime updatedAt,  String? description,  String? effectiveType,  bool processing,  String? avatarVersion,  List<String> attention)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AgentSummaryDto() when $default != null:
-return $default(_that.id,_that.name,_that.status,_that.sourceCount,_that.updatedAt,_that.description,_that.effectiveType,_that.processing);case _:
+return $default(_that.id,_that.name,_that.status,_that.sourceCount,_that.updatedAt,_that.description,_that.effectiveType,_that.processing,_that.avatarVersion,_that.attention);case _:
   return orElse();
 
 }
@@ -465,10 +467,10 @@ return $default(_that.id,_that.name,_that.status,_that.sourceCount,_that.updated
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String status,  int sourceCount,  DateTime updatedAt,  String? description,  String? effectiveType,  bool processing)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String status,  int sourceCount,  DateTime updatedAt,  String? description,  String? effectiveType,  bool processing,  String? avatarVersion,  List<String> attention)  $default,) {final _that = this;
 switch (_that) {
 case _AgentSummaryDto():
-return $default(_that.id,_that.name,_that.status,_that.sourceCount,_that.updatedAt,_that.description,_that.effectiveType,_that.processing);case _:
+return $default(_that.id,_that.name,_that.status,_that.sourceCount,_that.updatedAt,_that.description,_that.effectiveType,_that.processing,_that.avatarVersion,_that.attention);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -485,10 +487,10 @@ return $default(_that.id,_that.name,_that.status,_that.sourceCount,_that.updated
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String status,  int sourceCount,  DateTime updatedAt,  String? description,  String? effectiveType,  bool processing)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String status,  int sourceCount,  DateTime updatedAt,  String? description,  String? effectiveType,  bool processing,  String? avatarVersion,  List<String> attention)?  $default,) {final _that = this;
 switch (_that) {
 case _AgentSummaryDto() when $default != null:
-return $default(_that.id,_that.name,_that.status,_that.sourceCount,_that.updatedAt,_that.description,_that.effectiveType,_that.processing);case _:
+return $default(_that.id,_that.name,_that.status,_that.sourceCount,_that.updatedAt,_that.description,_that.effectiveType,_that.processing,_that.avatarVersion,_that.attention);case _:
   return null;
 
 }
@@ -500,7 +502,7 @@ return $default(_that.id,_that.name,_that.status,_that.sourceCount,_that.updated
 @JsonSerializable()
 
 class _AgentSummaryDto extends AgentSummaryDto {
-  const _AgentSummaryDto({required this.id, required this.name, required this.status, required this.sourceCount, required this.updatedAt, this.description, this.effectiveType, this.processing = false}): super._();
+  const _AgentSummaryDto({required this.id, required this.name, required this.status, required this.sourceCount, required this.updatedAt, this.description, this.effectiveType, this.processing = false, this.avatarVersion, final  List<String> attention = const []}): _attention = attention,super._();
   factory _AgentSummaryDto.fromJson(Map<String, dynamic> json) => _$AgentSummaryDtoFromJson(json);
 
 @override final  String id;
@@ -511,6 +513,14 @@ class _AgentSummaryDto extends AgentSummaryDto {
 @override final  String? description;
 @override final  String? effectiveType;
 @override@JsonKey() final  bool processing;
+@override final  String? avatarVersion;
+ final  List<String> _attention;
+@override@JsonKey() List<String> get attention {
+  if (_attention is EqualUnmodifiableListView) return _attention;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_attention);
+}
+
 
 /// Create a copy of AgentSummaryDto
 /// with the given fields replaced by the non-null parameter values.
@@ -525,16 +535,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgentSummaryDto&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.status, status) || other.status == status)&&(identical(other.sourceCount, sourceCount) || other.sourceCount == sourceCount)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.description, description) || other.description == description)&&(identical(other.effectiveType, effectiveType) || other.effectiveType == effectiveType)&&(identical(other.processing, processing) || other.processing == processing));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgentSummaryDto&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.status, status) || other.status == status)&&(identical(other.sourceCount, sourceCount) || other.sourceCount == sourceCount)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.description, description) || other.description == description)&&(identical(other.effectiveType, effectiveType) || other.effectiveType == effectiveType)&&(identical(other.processing, processing) || other.processing == processing)&&(identical(other.avatarVersion, avatarVersion) || other.avatarVersion == avatarVersion)&&const DeepCollectionEquality().equals(other._attention, _attention));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,status,sourceCount,updatedAt,description,effectiveType,processing);
+int get hashCode => Object.hash(runtimeType,id,name,status,sourceCount,updatedAt,description,effectiveType,processing,avatarVersion,const DeepCollectionEquality().hash(_attention));
 
 @override
 String toString() {
-  return 'AgentSummaryDto(id: $id, name: $name, status: $status, sourceCount: $sourceCount, updatedAt: $updatedAt, description: $description, effectiveType: $effectiveType, processing: $processing)';
+  return 'AgentSummaryDto(id: $id, name: $name, status: $status, sourceCount: $sourceCount, updatedAt: $updatedAt, description: $description, effectiveType: $effectiveType, processing: $processing, avatarVersion: $avatarVersion, attention: $attention)';
 }
 
 
@@ -545,7 +555,7 @@ abstract mixin class _$AgentSummaryDtoCopyWith<$Res> implements $AgentSummaryDto
   factory _$AgentSummaryDtoCopyWith(_AgentSummaryDto value, $Res Function(_AgentSummaryDto) _then) = __$AgentSummaryDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String status, int sourceCount, DateTime updatedAt, String? description, String? effectiveType, bool processing
+ String id, String name, String status, int sourceCount, DateTime updatedAt, String? description, String? effectiveType, bool processing, String? avatarVersion, List<String> attention
 });
 
 
@@ -562,7 +572,7 @@ class __$AgentSummaryDtoCopyWithImpl<$Res>
 
 /// Create a copy of AgentSummaryDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? status = null,Object? sourceCount = null,Object? updatedAt = null,Object? description = freezed,Object? effectiveType = freezed,Object? processing = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? status = null,Object? sourceCount = null,Object? updatedAt = null,Object? description = freezed,Object? effectiveType = freezed,Object? processing = null,Object? avatarVersion = freezed,Object? attention = null,}) {
   return _then(_AgentSummaryDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -572,7 +582,9 @@ as int,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cas
 as DateTime,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,effectiveType: freezed == effectiveType ? _self.effectiveType : effectiveType // ignore: cast_nullable_to_non_nullable
 as String?,processing: null == processing ? _self.processing : processing // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,avatarVersion: freezed == avatarVersion ? _self.avatarVersion : avatarVersion // ignore: cast_nullable_to_non_nullable
+as String?,attention: null == attention ? _self._attention : attention // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 
@@ -583,7 +595,7 @@ as bool,
 /// @nodoc
 mixin _$AgentDetailDto {
 
- String get id; String get name; String get status; DateTime get createdAt; DateTime get updatedAt; List<SourceDto> get sources; String? get description; String? get effectiveType; bool get processing; AnalysisDto? get analysis;
+ String get id; String get name; String get status; DateTime get createdAt; DateTime get updatedAt; List<SourceDto> get sources; String? get description; String? get effectiveType; bool get processing; AnalysisDto? get analysis; String? get avatarVersion; List<String> get attention; AgentConfigDto? get config; PublicationDto? get publication;
 /// Create a copy of AgentDetailDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -596,16 +608,16 @@ $AgentDetailDtoCopyWith<AgentDetailDto> get copyWith => _$AgentDetailDtoCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentDetailDto&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other.sources, sources)&&(identical(other.description, description) || other.description == description)&&(identical(other.effectiveType, effectiveType) || other.effectiveType == effectiveType)&&(identical(other.processing, processing) || other.processing == processing)&&(identical(other.analysis, analysis) || other.analysis == analysis));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentDetailDto&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other.sources, sources)&&(identical(other.description, description) || other.description == description)&&(identical(other.effectiveType, effectiveType) || other.effectiveType == effectiveType)&&(identical(other.processing, processing) || other.processing == processing)&&(identical(other.analysis, analysis) || other.analysis == analysis)&&(identical(other.avatarVersion, avatarVersion) || other.avatarVersion == avatarVersion)&&const DeepCollectionEquality().equals(other.attention, attention)&&(identical(other.config, config) || other.config == config)&&(identical(other.publication, publication) || other.publication == publication));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,status,createdAt,updatedAt,const DeepCollectionEquality().hash(sources),description,effectiveType,processing,analysis);
+int get hashCode => Object.hash(runtimeType,id,name,status,createdAt,updatedAt,const DeepCollectionEquality().hash(sources),description,effectiveType,processing,analysis,avatarVersion,const DeepCollectionEquality().hash(attention),config,publication);
 
 @override
 String toString() {
-  return 'AgentDetailDto(id: $id, name: $name, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, sources: $sources, description: $description, effectiveType: $effectiveType, processing: $processing, analysis: $analysis)';
+  return 'AgentDetailDto(id: $id, name: $name, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, sources: $sources, description: $description, effectiveType: $effectiveType, processing: $processing, analysis: $analysis, avatarVersion: $avatarVersion, attention: $attention, config: $config, publication: $publication)';
 }
 
 
@@ -616,11 +628,11 @@ abstract mixin class $AgentDetailDtoCopyWith<$Res>  {
   factory $AgentDetailDtoCopyWith(AgentDetailDto value, $Res Function(AgentDetailDto) _then) = _$AgentDetailDtoCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String status, DateTime createdAt, DateTime updatedAt, List<SourceDto> sources, String? description, String? effectiveType, bool processing, AnalysisDto? analysis
+ String id, String name, String status, DateTime createdAt, DateTime updatedAt, List<SourceDto> sources, String? description, String? effectiveType, bool processing, AnalysisDto? analysis, String? avatarVersion, List<String> attention, AgentConfigDto? config, PublicationDto? publication
 });
 
 
-$AnalysisDtoCopyWith<$Res>? get analysis;
+$AnalysisDtoCopyWith<$Res>? get analysis;$AgentConfigDtoCopyWith<$Res>? get config;$PublicationDtoCopyWith<$Res>? get publication;
 
 }
 /// @nodoc
@@ -633,7 +645,7 @@ class _$AgentDetailDtoCopyWithImpl<$Res>
 
 /// Create a copy of AgentDetailDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? status = null,Object? createdAt = null,Object? updatedAt = null,Object? sources = null,Object? description = freezed,Object? effectiveType = freezed,Object? processing = null,Object? analysis = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? status = null,Object? createdAt = null,Object? updatedAt = null,Object? sources = null,Object? description = freezed,Object? effectiveType = freezed,Object? processing = null,Object? analysis = freezed,Object? avatarVersion = freezed,Object? attention = null,Object? config = freezed,Object? publication = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -645,7 +657,11 @@ as List<SourceDto>,description: freezed == description ? _self.description : des
 as String?,effectiveType: freezed == effectiveType ? _self.effectiveType : effectiveType // ignore: cast_nullable_to_non_nullable
 as String?,processing: null == processing ? _self.processing : processing // ignore: cast_nullable_to_non_nullable
 as bool,analysis: freezed == analysis ? _self.analysis : analysis // ignore: cast_nullable_to_non_nullable
-as AnalysisDto?,
+as AnalysisDto?,avatarVersion: freezed == avatarVersion ? _self.avatarVersion : avatarVersion // ignore: cast_nullable_to_non_nullable
+as String?,attention: null == attention ? _self.attention : attention // ignore: cast_nullable_to_non_nullable
+as List<String>,config: freezed == config ? _self.config : config // ignore: cast_nullable_to_non_nullable
+as AgentConfigDto?,publication: freezed == publication ? _self.publication : publication // ignore: cast_nullable_to_non_nullable
+as PublicationDto?,
   ));
 }
 /// Create a copy of AgentDetailDto
@@ -659,6 +675,30 @@ $AnalysisDtoCopyWith<$Res>? get analysis {
 
   return $AnalysisDtoCopyWith<$Res>(_self.analysis!, (value) {
     return _then(_self.copyWith(analysis: value));
+  });
+}/// Create a copy of AgentDetailDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AgentConfigDtoCopyWith<$Res>? get config {
+    if (_self.config == null) {
+    return null;
+  }
+
+  return $AgentConfigDtoCopyWith<$Res>(_self.config!, (value) {
+    return _then(_self.copyWith(config: value));
+  });
+}/// Create a copy of AgentDetailDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PublicationDtoCopyWith<$Res>? get publication {
+    if (_self.publication == null) {
+    return null;
+  }
+
+  return $PublicationDtoCopyWith<$Res>(_self.publication!, (value) {
+    return _then(_self.copyWith(publication: value));
   });
 }
 }
@@ -742,10 +782,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String status,  DateTime createdAt,  DateTime updatedAt,  List<SourceDto> sources,  String? description,  String? effectiveType,  bool processing,  AnalysisDto? analysis)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String status,  DateTime createdAt,  DateTime updatedAt,  List<SourceDto> sources,  String? description,  String? effectiveType,  bool processing,  AnalysisDto? analysis,  String? avatarVersion,  List<String> attention,  AgentConfigDto? config,  PublicationDto? publication)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AgentDetailDto() when $default != null:
-return $default(_that.id,_that.name,_that.status,_that.createdAt,_that.updatedAt,_that.sources,_that.description,_that.effectiveType,_that.processing,_that.analysis);case _:
+return $default(_that.id,_that.name,_that.status,_that.createdAt,_that.updatedAt,_that.sources,_that.description,_that.effectiveType,_that.processing,_that.analysis,_that.avatarVersion,_that.attention,_that.config,_that.publication);case _:
   return orElse();
 
 }
@@ -763,10 +803,10 @@ return $default(_that.id,_that.name,_that.status,_that.createdAt,_that.updatedAt
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String status,  DateTime createdAt,  DateTime updatedAt,  List<SourceDto> sources,  String? description,  String? effectiveType,  bool processing,  AnalysisDto? analysis)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String status,  DateTime createdAt,  DateTime updatedAt,  List<SourceDto> sources,  String? description,  String? effectiveType,  bool processing,  AnalysisDto? analysis,  String? avatarVersion,  List<String> attention,  AgentConfigDto? config,  PublicationDto? publication)  $default,) {final _that = this;
 switch (_that) {
 case _AgentDetailDto():
-return $default(_that.id,_that.name,_that.status,_that.createdAt,_that.updatedAt,_that.sources,_that.description,_that.effectiveType,_that.processing,_that.analysis);case _:
+return $default(_that.id,_that.name,_that.status,_that.createdAt,_that.updatedAt,_that.sources,_that.description,_that.effectiveType,_that.processing,_that.analysis,_that.avatarVersion,_that.attention,_that.config,_that.publication);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -783,10 +823,10 @@ return $default(_that.id,_that.name,_that.status,_that.createdAt,_that.updatedAt
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String status,  DateTime createdAt,  DateTime updatedAt,  List<SourceDto> sources,  String? description,  String? effectiveType,  bool processing,  AnalysisDto? analysis)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String status,  DateTime createdAt,  DateTime updatedAt,  List<SourceDto> sources,  String? description,  String? effectiveType,  bool processing,  AnalysisDto? analysis,  String? avatarVersion,  List<String> attention,  AgentConfigDto? config,  PublicationDto? publication)?  $default,) {final _that = this;
 switch (_that) {
 case _AgentDetailDto() when $default != null:
-return $default(_that.id,_that.name,_that.status,_that.createdAt,_that.updatedAt,_that.sources,_that.description,_that.effectiveType,_that.processing,_that.analysis);case _:
+return $default(_that.id,_that.name,_that.status,_that.createdAt,_that.updatedAt,_that.sources,_that.description,_that.effectiveType,_that.processing,_that.analysis,_that.avatarVersion,_that.attention,_that.config,_that.publication);case _:
   return null;
 
 }
@@ -798,7 +838,7 @@ return $default(_that.id,_that.name,_that.status,_that.createdAt,_that.updatedAt
 @JsonSerializable()
 
 class _AgentDetailDto extends AgentDetailDto {
-  const _AgentDetailDto({required this.id, required this.name, required this.status, required this.createdAt, required this.updatedAt, required final  List<SourceDto> sources, this.description, this.effectiveType, this.processing = false, this.analysis}): _sources = sources,super._();
+  const _AgentDetailDto({required this.id, required this.name, required this.status, required this.createdAt, required this.updatedAt, required final  List<SourceDto> sources, this.description, this.effectiveType, this.processing = false, this.analysis, this.avatarVersion, final  List<String> attention = const [], this.config, this.publication}): _sources = sources,_attention = attention,super._();
   factory _AgentDetailDto.fromJson(Map<String, dynamic> json) => _$AgentDetailDtoFromJson(json);
 
 @override final  String id;
@@ -817,6 +857,16 @@ class _AgentDetailDto extends AgentDetailDto {
 @override final  String? effectiveType;
 @override@JsonKey() final  bool processing;
 @override final  AnalysisDto? analysis;
+@override final  String? avatarVersion;
+ final  List<String> _attention;
+@override@JsonKey() List<String> get attention {
+  if (_attention is EqualUnmodifiableListView) return _attention;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_attention);
+}
+
+@override final  AgentConfigDto? config;
+@override final  PublicationDto? publication;
 
 /// Create a copy of AgentDetailDto
 /// with the given fields replaced by the non-null parameter values.
@@ -831,16 +881,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgentDetailDto&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other._sources, _sources)&&(identical(other.description, description) || other.description == description)&&(identical(other.effectiveType, effectiveType) || other.effectiveType == effectiveType)&&(identical(other.processing, processing) || other.processing == processing)&&(identical(other.analysis, analysis) || other.analysis == analysis));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgentDetailDto&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other._sources, _sources)&&(identical(other.description, description) || other.description == description)&&(identical(other.effectiveType, effectiveType) || other.effectiveType == effectiveType)&&(identical(other.processing, processing) || other.processing == processing)&&(identical(other.analysis, analysis) || other.analysis == analysis)&&(identical(other.avatarVersion, avatarVersion) || other.avatarVersion == avatarVersion)&&const DeepCollectionEquality().equals(other._attention, _attention)&&(identical(other.config, config) || other.config == config)&&(identical(other.publication, publication) || other.publication == publication));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,status,createdAt,updatedAt,const DeepCollectionEquality().hash(_sources),description,effectiveType,processing,analysis);
+int get hashCode => Object.hash(runtimeType,id,name,status,createdAt,updatedAt,const DeepCollectionEquality().hash(_sources),description,effectiveType,processing,analysis,avatarVersion,const DeepCollectionEquality().hash(_attention),config,publication);
 
 @override
 String toString() {
-  return 'AgentDetailDto(id: $id, name: $name, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, sources: $sources, description: $description, effectiveType: $effectiveType, processing: $processing, analysis: $analysis)';
+  return 'AgentDetailDto(id: $id, name: $name, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, sources: $sources, description: $description, effectiveType: $effectiveType, processing: $processing, analysis: $analysis, avatarVersion: $avatarVersion, attention: $attention, config: $config, publication: $publication)';
 }
 
 
@@ -851,11 +901,11 @@ abstract mixin class _$AgentDetailDtoCopyWith<$Res> implements $AgentDetailDtoCo
   factory _$AgentDetailDtoCopyWith(_AgentDetailDto value, $Res Function(_AgentDetailDto) _then) = __$AgentDetailDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String status, DateTime createdAt, DateTime updatedAt, List<SourceDto> sources, String? description, String? effectiveType, bool processing, AnalysisDto? analysis
+ String id, String name, String status, DateTime createdAt, DateTime updatedAt, List<SourceDto> sources, String? description, String? effectiveType, bool processing, AnalysisDto? analysis, String? avatarVersion, List<String> attention, AgentConfigDto? config, PublicationDto? publication
 });
 
 
-@override $AnalysisDtoCopyWith<$Res>? get analysis;
+@override $AnalysisDtoCopyWith<$Res>? get analysis;@override $AgentConfigDtoCopyWith<$Res>? get config;@override $PublicationDtoCopyWith<$Res>? get publication;
 
 }
 /// @nodoc
@@ -868,7 +918,7 @@ class __$AgentDetailDtoCopyWithImpl<$Res>
 
 /// Create a copy of AgentDetailDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? status = null,Object? createdAt = null,Object? updatedAt = null,Object? sources = null,Object? description = freezed,Object? effectiveType = freezed,Object? processing = null,Object? analysis = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? status = null,Object? createdAt = null,Object? updatedAt = null,Object? sources = null,Object? description = freezed,Object? effectiveType = freezed,Object? processing = null,Object? analysis = freezed,Object? avatarVersion = freezed,Object? attention = null,Object? config = freezed,Object? publication = freezed,}) {
   return _then(_AgentDetailDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -880,7 +930,11 @@ as List<SourceDto>,description: freezed == description ? _self.description : des
 as String?,effectiveType: freezed == effectiveType ? _self.effectiveType : effectiveType // ignore: cast_nullable_to_non_nullable
 as String?,processing: null == processing ? _self.processing : processing // ignore: cast_nullable_to_non_nullable
 as bool,analysis: freezed == analysis ? _self.analysis : analysis // ignore: cast_nullable_to_non_nullable
-as AnalysisDto?,
+as AnalysisDto?,avatarVersion: freezed == avatarVersion ? _self.avatarVersion : avatarVersion // ignore: cast_nullable_to_non_nullable
+as String?,attention: null == attention ? _self._attention : attention // ignore: cast_nullable_to_non_nullable
+as List<String>,config: freezed == config ? _self.config : config // ignore: cast_nullable_to_non_nullable
+as AgentConfigDto?,publication: freezed == publication ? _self.publication : publication // ignore: cast_nullable_to_non_nullable
+as PublicationDto?,
   ));
 }
 
@@ -895,6 +949,30 @@ $AnalysisDtoCopyWith<$Res>? get analysis {
 
   return $AnalysisDtoCopyWith<$Res>(_self.analysis!, (value) {
     return _then(_self.copyWith(analysis: value));
+  });
+}/// Create a copy of AgentDetailDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AgentConfigDtoCopyWith<$Res>? get config {
+    if (_self.config == null) {
+    return null;
+  }
+
+  return $AgentConfigDtoCopyWith<$Res>(_self.config!, (value) {
+    return _then(_self.copyWith(config: value));
+  });
+}/// Create a copy of AgentDetailDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PublicationDtoCopyWith<$Res>? get publication {
+    if (_self.publication == null) {
+    return null;
+  }
+
+  return $PublicationDtoCopyWith<$Res>(_self.publication!, (value) {
+    return _then(_self.copyWith(publication: value));
   });
 }
 }
@@ -2042,6 +2120,1130 @@ as String?,
 }
 
 
+}
+
+
+/// @nodoc
+mixin _$AgentConfigDto {
+
+ String get defaultWelcomeMessage; String get tone; String? get welcomeMessage; String? get extraInstructions; List<String> get suggestedQuestions; String? get fallbackContact;
+/// Create a copy of AgentConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AgentConfigDtoCopyWith<AgentConfigDto> get copyWith => _$AgentConfigDtoCopyWithImpl<AgentConfigDto>(this as AgentConfigDto, _$identity);
+
+  /// Serializes this AgentConfigDto to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentConfigDto&&(identical(other.defaultWelcomeMessage, defaultWelcomeMessage) || other.defaultWelcomeMessage == defaultWelcomeMessage)&&(identical(other.tone, tone) || other.tone == tone)&&(identical(other.welcomeMessage, welcomeMessage) || other.welcomeMessage == welcomeMessage)&&(identical(other.extraInstructions, extraInstructions) || other.extraInstructions == extraInstructions)&&const DeepCollectionEquality().equals(other.suggestedQuestions, suggestedQuestions)&&(identical(other.fallbackContact, fallbackContact) || other.fallbackContact == fallbackContact));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,defaultWelcomeMessage,tone,welcomeMessage,extraInstructions,const DeepCollectionEquality().hash(suggestedQuestions),fallbackContact);
+
+@override
+String toString() {
+  return 'AgentConfigDto(defaultWelcomeMessage: $defaultWelcomeMessage, tone: $tone, welcomeMessage: $welcomeMessage, extraInstructions: $extraInstructions, suggestedQuestions: $suggestedQuestions, fallbackContact: $fallbackContact)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AgentConfigDtoCopyWith<$Res>  {
+  factory $AgentConfigDtoCopyWith(AgentConfigDto value, $Res Function(AgentConfigDto) _then) = _$AgentConfigDtoCopyWithImpl;
+@useResult
+$Res call({
+ String defaultWelcomeMessage, String tone, String? welcomeMessage, String? extraInstructions, List<String> suggestedQuestions, String? fallbackContact
+});
+
+
+
+
+}
+/// @nodoc
+class _$AgentConfigDtoCopyWithImpl<$Res>
+    implements $AgentConfigDtoCopyWith<$Res> {
+  _$AgentConfigDtoCopyWithImpl(this._self, this._then);
+
+  final AgentConfigDto _self;
+  final $Res Function(AgentConfigDto) _then;
+
+/// Create a copy of AgentConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? defaultWelcomeMessage = null,Object? tone = null,Object? welcomeMessage = freezed,Object? extraInstructions = freezed,Object? suggestedQuestions = null,Object? fallbackContact = freezed,}) {
+  return _then(_self.copyWith(
+defaultWelcomeMessage: null == defaultWelcomeMessage ? _self.defaultWelcomeMessage : defaultWelcomeMessage // ignore: cast_nullable_to_non_nullable
+as String,tone: null == tone ? _self.tone : tone // ignore: cast_nullable_to_non_nullable
+as String,welcomeMessage: freezed == welcomeMessage ? _self.welcomeMessage : welcomeMessage // ignore: cast_nullable_to_non_nullable
+as String?,extraInstructions: freezed == extraInstructions ? _self.extraInstructions : extraInstructions // ignore: cast_nullable_to_non_nullable
+as String?,suggestedQuestions: null == suggestedQuestions ? _self.suggestedQuestions : suggestedQuestions // ignore: cast_nullable_to_non_nullable
+as List<String>,fallbackContact: freezed == fallbackContact ? _self.fallbackContact : fallbackContact // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [AgentConfigDto].
+extension AgentConfigDtoPatterns on AgentConfigDto {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AgentConfigDto value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AgentConfigDto() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AgentConfigDto value)  $default,){
+final _that = this;
+switch (_that) {
+case _AgentConfigDto():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AgentConfigDto value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AgentConfigDto() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String defaultWelcomeMessage,  String tone,  String? welcomeMessage,  String? extraInstructions,  List<String> suggestedQuestions,  String? fallbackContact)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AgentConfigDto() when $default != null:
+return $default(_that.defaultWelcomeMessage,_that.tone,_that.welcomeMessage,_that.extraInstructions,_that.suggestedQuestions,_that.fallbackContact);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String defaultWelcomeMessage,  String tone,  String? welcomeMessage,  String? extraInstructions,  List<String> suggestedQuestions,  String? fallbackContact)  $default,) {final _that = this;
+switch (_that) {
+case _AgentConfigDto():
+return $default(_that.defaultWelcomeMessage,_that.tone,_that.welcomeMessage,_that.extraInstructions,_that.suggestedQuestions,_that.fallbackContact);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String defaultWelcomeMessage,  String tone,  String? welcomeMessage,  String? extraInstructions,  List<String> suggestedQuestions,  String? fallbackContact)?  $default,) {final _that = this;
+switch (_that) {
+case _AgentConfigDto() when $default != null:
+return $default(_that.defaultWelcomeMessage,_that.tone,_that.welcomeMessage,_that.extraInstructions,_that.suggestedQuestions,_that.fallbackContact);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _AgentConfigDto extends AgentConfigDto {
+  const _AgentConfigDto({required this.defaultWelcomeMessage, required this.tone, this.welcomeMessage, this.extraInstructions, final  List<String> suggestedQuestions = const [], this.fallbackContact}): _suggestedQuestions = suggestedQuestions,super._();
+  factory _AgentConfigDto.fromJson(Map<String, dynamic> json) => _$AgentConfigDtoFromJson(json);
+
+@override final  String defaultWelcomeMessage;
+@override final  String tone;
+@override final  String? welcomeMessage;
+@override final  String? extraInstructions;
+ final  List<String> _suggestedQuestions;
+@override@JsonKey() List<String> get suggestedQuestions {
+  if (_suggestedQuestions is EqualUnmodifiableListView) return _suggestedQuestions;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_suggestedQuestions);
+}
+
+@override final  String? fallbackContact;
+
+/// Create a copy of AgentConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AgentConfigDtoCopyWith<_AgentConfigDto> get copyWith => __$AgentConfigDtoCopyWithImpl<_AgentConfigDto>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$AgentConfigDtoToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgentConfigDto&&(identical(other.defaultWelcomeMessage, defaultWelcomeMessage) || other.defaultWelcomeMessage == defaultWelcomeMessage)&&(identical(other.tone, tone) || other.tone == tone)&&(identical(other.welcomeMessage, welcomeMessage) || other.welcomeMessage == welcomeMessage)&&(identical(other.extraInstructions, extraInstructions) || other.extraInstructions == extraInstructions)&&const DeepCollectionEquality().equals(other._suggestedQuestions, _suggestedQuestions)&&(identical(other.fallbackContact, fallbackContact) || other.fallbackContact == fallbackContact));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,defaultWelcomeMessage,tone,welcomeMessage,extraInstructions,const DeepCollectionEquality().hash(_suggestedQuestions),fallbackContact);
+
+@override
+String toString() {
+  return 'AgentConfigDto(defaultWelcomeMessage: $defaultWelcomeMessage, tone: $tone, welcomeMessage: $welcomeMessage, extraInstructions: $extraInstructions, suggestedQuestions: $suggestedQuestions, fallbackContact: $fallbackContact)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AgentConfigDtoCopyWith<$Res> implements $AgentConfigDtoCopyWith<$Res> {
+  factory _$AgentConfigDtoCopyWith(_AgentConfigDto value, $Res Function(_AgentConfigDto) _then) = __$AgentConfigDtoCopyWithImpl;
+@override @useResult
+$Res call({
+ String defaultWelcomeMessage, String tone, String? welcomeMessage, String? extraInstructions, List<String> suggestedQuestions, String? fallbackContact
+});
+
+
+
+
+}
+/// @nodoc
+class __$AgentConfigDtoCopyWithImpl<$Res>
+    implements _$AgentConfigDtoCopyWith<$Res> {
+  __$AgentConfigDtoCopyWithImpl(this._self, this._then);
+
+  final _AgentConfigDto _self;
+  final $Res Function(_AgentConfigDto) _then;
+
+/// Create a copy of AgentConfigDto
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? defaultWelcomeMessage = null,Object? tone = null,Object? welcomeMessage = freezed,Object? extraInstructions = freezed,Object? suggestedQuestions = null,Object? fallbackContact = freezed,}) {
+  return _then(_AgentConfigDto(
+defaultWelcomeMessage: null == defaultWelcomeMessage ? _self.defaultWelcomeMessage : defaultWelcomeMessage // ignore: cast_nullable_to_non_nullable
+as String,tone: null == tone ? _self.tone : tone // ignore: cast_nullable_to_non_nullable
+as String,welcomeMessage: freezed == welcomeMessage ? _self.welcomeMessage : welcomeMessage // ignore: cast_nullable_to_non_nullable
+as String?,extraInstructions: freezed == extraInstructions ? _self.extraInstructions : extraInstructions // ignore: cast_nullable_to_non_nullable
+as String?,suggestedQuestions: null == suggestedQuestions ? _self._suggestedQuestions : suggestedQuestions // ignore: cast_nullable_to_non_nullable
+as List<String>,fallbackContact: freezed == fallbackContact ? _self.fallbackContact : fallbackContact // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$RequirementDto {
+
+ String get key; bool get met; String? get reason;
+/// Create a copy of RequirementDto
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RequirementDtoCopyWith<RequirementDto> get copyWith => _$RequirementDtoCopyWithImpl<RequirementDto>(this as RequirementDto, _$identity);
+
+  /// Serializes this RequirementDto to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RequirementDto&&(identical(other.key, key) || other.key == key)&&(identical(other.met, met) || other.met == met)&&(identical(other.reason, reason) || other.reason == reason));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,key,met,reason);
+
+@override
+String toString() {
+  return 'RequirementDto(key: $key, met: $met, reason: $reason)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RequirementDtoCopyWith<$Res>  {
+  factory $RequirementDtoCopyWith(RequirementDto value, $Res Function(RequirementDto) _then) = _$RequirementDtoCopyWithImpl;
+@useResult
+$Res call({
+ String key, bool met, String? reason
+});
+
+
+
+
+}
+/// @nodoc
+class _$RequirementDtoCopyWithImpl<$Res>
+    implements $RequirementDtoCopyWith<$Res> {
+  _$RequirementDtoCopyWithImpl(this._self, this._then);
+
+  final RequirementDto _self;
+  final $Res Function(RequirementDto) _then;
+
+/// Create a copy of RequirementDto
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? key = null,Object? met = null,Object? reason = freezed,}) {
+  return _then(_self.copyWith(
+key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
+as String,met: null == met ? _self.met : met // ignore: cast_nullable_to_non_nullable
+as bool,reason: freezed == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [RequirementDto].
+extension RequirementDtoPatterns on RequirementDto {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _RequirementDto value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _RequirementDto() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _RequirementDto value)  $default,){
+final _that = this;
+switch (_that) {
+case _RequirementDto():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _RequirementDto value)?  $default,){
+final _that = this;
+switch (_that) {
+case _RequirementDto() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String key,  bool met,  String? reason)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _RequirementDto() when $default != null:
+return $default(_that.key,_that.met,_that.reason);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String key,  bool met,  String? reason)  $default,) {final _that = this;
+switch (_that) {
+case _RequirementDto():
+return $default(_that.key,_that.met,_that.reason);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String key,  bool met,  String? reason)?  $default,) {final _that = this;
+switch (_that) {
+case _RequirementDto() when $default != null:
+return $default(_that.key,_that.met,_that.reason);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _RequirementDto extends RequirementDto {
+  const _RequirementDto({required this.key, required this.met, this.reason}): super._();
+  factory _RequirementDto.fromJson(Map<String, dynamic> json) => _$RequirementDtoFromJson(json);
+
+@override final  String key;
+@override final  bool met;
+@override final  String? reason;
+
+/// Create a copy of RequirementDto
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$RequirementDtoCopyWith<_RequirementDto> get copyWith => __$RequirementDtoCopyWithImpl<_RequirementDto>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$RequirementDtoToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RequirementDto&&(identical(other.key, key) || other.key == key)&&(identical(other.met, met) || other.met == met)&&(identical(other.reason, reason) || other.reason == reason));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,key,met,reason);
+
+@override
+String toString() {
+  return 'RequirementDto(key: $key, met: $met, reason: $reason)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$RequirementDtoCopyWith<$Res> implements $RequirementDtoCopyWith<$Res> {
+  factory _$RequirementDtoCopyWith(_RequirementDto value, $Res Function(_RequirementDto) _then) = __$RequirementDtoCopyWithImpl;
+@override @useResult
+$Res call({
+ String key, bool met, String? reason
+});
+
+
+
+
+}
+/// @nodoc
+class __$RequirementDtoCopyWithImpl<$Res>
+    implements _$RequirementDtoCopyWith<$Res> {
+  __$RequirementDtoCopyWithImpl(this._self, this._then);
+
+  final _RequirementDto _self;
+  final $Res Function(_RequirementDto) _then;
+
+/// Create a copy of RequirementDto
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? key = null,Object? met = null,Object? reason = freezed,}) {
+  return _then(_RequirementDto(
+key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
+as String,met: null == met ? _self.met : met // ignore: cast_nullable_to_non_nullable
+as bool,reason: freezed == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$PublicationWarningsDto {
+
+ int get failedSources; int get pendingMcpServers;
+/// Create a copy of PublicationWarningsDto
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PublicationWarningsDtoCopyWith<PublicationWarningsDto> get copyWith => _$PublicationWarningsDtoCopyWithImpl<PublicationWarningsDto>(this as PublicationWarningsDto, _$identity);
+
+  /// Serializes this PublicationWarningsDto to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PublicationWarningsDto&&(identical(other.failedSources, failedSources) || other.failedSources == failedSources)&&(identical(other.pendingMcpServers, pendingMcpServers) || other.pendingMcpServers == pendingMcpServers));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,failedSources,pendingMcpServers);
+
+@override
+String toString() {
+  return 'PublicationWarningsDto(failedSources: $failedSources, pendingMcpServers: $pendingMcpServers)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PublicationWarningsDtoCopyWith<$Res>  {
+  factory $PublicationWarningsDtoCopyWith(PublicationWarningsDto value, $Res Function(PublicationWarningsDto) _then) = _$PublicationWarningsDtoCopyWithImpl;
+@useResult
+$Res call({
+ int failedSources, int pendingMcpServers
+});
+
+
+
+
+}
+/// @nodoc
+class _$PublicationWarningsDtoCopyWithImpl<$Res>
+    implements $PublicationWarningsDtoCopyWith<$Res> {
+  _$PublicationWarningsDtoCopyWithImpl(this._self, this._then);
+
+  final PublicationWarningsDto _self;
+  final $Res Function(PublicationWarningsDto) _then;
+
+/// Create a copy of PublicationWarningsDto
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? failedSources = null,Object? pendingMcpServers = null,}) {
+  return _then(_self.copyWith(
+failedSources: null == failedSources ? _self.failedSources : failedSources // ignore: cast_nullable_to_non_nullable
+as int,pendingMcpServers: null == pendingMcpServers ? _self.pendingMcpServers : pendingMcpServers // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [PublicationWarningsDto].
+extension PublicationWarningsDtoPatterns on PublicationWarningsDto {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PublicationWarningsDto value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _PublicationWarningsDto() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PublicationWarningsDto value)  $default,){
+final _that = this;
+switch (_that) {
+case _PublicationWarningsDto():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PublicationWarningsDto value)?  $default,){
+final _that = this;
+switch (_that) {
+case _PublicationWarningsDto() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int failedSources,  int pendingMcpServers)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _PublicationWarningsDto() when $default != null:
+return $default(_that.failedSources,_that.pendingMcpServers);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int failedSources,  int pendingMcpServers)  $default,) {final _that = this;
+switch (_that) {
+case _PublicationWarningsDto():
+return $default(_that.failedSources,_that.pendingMcpServers);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int failedSources,  int pendingMcpServers)?  $default,) {final _that = this;
+switch (_that) {
+case _PublicationWarningsDto() when $default != null:
+return $default(_that.failedSources,_that.pendingMcpServers);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _PublicationWarningsDto implements PublicationWarningsDto {
+  const _PublicationWarningsDto({this.failedSources = 0, this.pendingMcpServers = 0});
+  factory _PublicationWarningsDto.fromJson(Map<String, dynamic> json) => _$PublicationWarningsDtoFromJson(json);
+
+@override@JsonKey() final  int failedSources;
+@override@JsonKey() final  int pendingMcpServers;
+
+/// Create a copy of PublicationWarningsDto
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$PublicationWarningsDtoCopyWith<_PublicationWarningsDto> get copyWith => __$PublicationWarningsDtoCopyWithImpl<_PublicationWarningsDto>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$PublicationWarningsDtoToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PublicationWarningsDto&&(identical(other.failedSources, failedSources) || other.failedSources == failedSources)&&(identical(other.pendingMcpServers, pendingMcpServers) || other.pendingMcpServers == pendingMcpServers));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,failedSources,pendingMcpServers);
+
+@override
+String toString() {
+  return 'PublicationWarningsDto(failedSources: $failedSources, pendingMcpServers: $pendingMcpServers)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$PublicationWarningsDtoCopyWith<$Res> implements $PublicationWarningsDtoCopyWith<$Res> {
+  factory _$PublicationWarningsDtoCopyWith(_PublicationWarningsDto value, $Res Function(_PublicationWarningsDto) _then) = __$PublicationWarningsDtoCopyWithImpl;
+@override @useResult
+$Res call({
+ int failedSources, int pendingMcpServers
+});
+
+
+
+
+}
+/// @nodoc
+class __$PublicationWarningsDtoCopyWithImpl<$Res>
+    implements _$PublicationWarningsDtoCopyWith<$Res> {
+  __$PublicationWarningsDtoCopyWithImpl(this._self, this._then);
+
+  final _PublicationWarningsDto _self;
+  final $Res Function(_PublicationWarningsDto) _then;
+
+/// Create a copy of PublicationWarningsDto
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? failedSources = null,Object? pendingMcpServers = null,}) {
+  return _then(_PublicationWarningsDto(
+failedSources: null == failedSources ? _self.failedSources : failedSources // ignore: cast_nullable_to_non_nullable
+as int,pendingMcpServers: null == pendingMcpServers ? _self.pendingMcpServers : pendingMcpServers // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$PublicationDto {
+
+ bool get canPublish; List<RequirementDto> get requirements; PublicationWarningsDto get warnings; DateTime? get publishedAt; List<String> get attention;
+/// Create a copy of PublicationDto
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PublicationDtoCopyWith<PublicationDto> get copyWith => _$PublicationDtoCopyWithImpl<PublicationDto>(this as PublicationDto, _$identity);
+
+  /// Serializes this PublicationDto to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PublicationDto&&(identical(other.canPublish, canPublish) || other.canPublish == canPublish)&&const DeepCollectionEquality().equals(other.requirements, requirements)&&(identical(other.warnings, warnings) || other.warnings == warnings)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&const DeepCollectionEquality().equals(other.attention, attention));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,canPublish,const DeepCollectionEquality().hash(requirements),warnings,publishedAt,const DeepCollectionEquality().hash(attention));
+
+@override
+String toString() {
+  return 'PublicationDto(canPublish: $canPublish, requirements: $requirements, warnings: $warnings, publishedAt: $publishedAt, attention: $attention)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PublicationDtoCopyWith<$Res>  {
+  factory $PublicationDtoCopyWith(PublicationDto value, $Res Function(PublicationDto) _then) = _$PublicationDtoCopyWithImpl;
+@useResult
+$Res call({
+ bool canPublish, List<RequirementDto> requirements, PublicationWarningsDto warnings, DateTime? publishedAt, List<String> attention
+});
+
+
+$PublicationWarningsDtoCopyWith<$Res> get warnings;
+
+}
+/// @nodoc
+class _$PublicationDtoCopyWithImpl<$Res>
+    implements $PublicationDtoCopyWith<$Res> {
+  _$PublicationDtoCopyWithImpl(this._self, this._then);
+
+  final PublicationDto _self;
+  final $Res Function(PublicationDto) _then;
+
+/// Create a copy of PublicationDto
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? canPublish = null,Object? requirements = null,Object? warnings = null,Object? publishedAt = freezed,Object? attention = null,}) {
+  return _then(_self.copyWith(
+canPublish: null == canPublish ? _self.canPublish : canPublish // ignore: cast_nullable_to_non_nullable
+as bool,requirements: null == requirements ? _self.requirements : requirements // ignore: cast_nullable_to_non_nullable
+as List<RequirementDto>,warnings: null == warnings ? _self.warnings : warnings // ignore: cast_nullable_to_non_nullable
+as PublicationWarningsDto,publishedAt: freezed == publishedAt ? _self.publishedAt : publishedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,attention: null == attention ? _self.attention : attention // ignore: cast_nullable_to_non_nullable
+as List<String>,
+  ));
+}
+/// Create a copy of PublicationDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PublicationWarningsDtoCopyWith<$Res> get warnings {
+  
+  return $PublicationWarningsDtoCopyWith<$Res>(_self.warnings, (value) {
+    return _then(_self.copyWith(warnings: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [PublicationDto].
+extension PublicationDtoPatterns on PublicationDto {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PublicationDto value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _PublicationDto() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PublicationDto value)  $default,){
+final _that = this;
+switch (_that) {
+case _PublicationDto():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PublicationDto value)?  $default,){
+final _that = this;
+switch (_that) {
+case _PublicationDto() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool canPublish,  List<RequirementDto> requirements,  PublicationWarningsDto warnings,  DateTime? publishedAt,  List<String> attention)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _PublicationDto() when $default != null:
+return $default(_that.canPublish,_that.requirements,_that.warnings,_that.publishedAt,_that.attention);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool canPublish,  List<RequirementDto> requirements,  PublicationWarningsDto warnings,  DateTime? publishedAt,  List<String> attention)  $default,) {final _that = this;
+switch (_that) {
+case _PublicationDto():
+return $default(_that.canPublish,_that.requirements,_that.warnings,_that.publishedAt,_that.attention);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool canPublish,  List<RequirementDto> requirements,  PublicationWarningsDto warnings,  DateTime? publishedAt,  List<String> attention)?  $default,) {final _that = this;
+switch (_that) {
+case _PublicationDto() when $default != null:
+return $default(_that.canPublish,_that.requirements,_that.warnings,_that.publishedAt,_that.attention);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _PublicationDto extends PublicationDto {
+  const _PublicationDto({required this.canPublish, final  List<RequirementDto> requirements = const [], this.warnings = const PublicationWarningsDto(), this.publishedAt, final  List<String> attention = const []}): _requirements = requirements,_attention = attention,super._();
+  factory _PublicationDto.fromJson(Map<String, dynamic> json) => _$PublicationDtoFromJson(json);
+
+@override final  bool canPublish;
+ final  List<RequirementDto> _requirements;
+@override@JsonKey() List<RequirementDto> get requirements {
+  if (_requirements is EqualUnmodifiableListView) return _requirements;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_requirements);
+}
+
+@override@JsonKey() final  PublicationWarningsDto warnings;
+@override final  DateTime? publishedAt;
+ final  List<String> _attention;
+@override@JsonKey() List<String> get attention {
+  if (_attention is EqualUnmodifiableListView) return _attention;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_attention);
+}
+
+
+/// Create a copy of PublicationDto
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$PublicationDtoCopyWith<_PublicationDto> get copyWith => __$PublicationDtoCopyWithImpl<_PublicationDto>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$PublicationDtoToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PublicationDto&&(identical(other.canPublish, canPublish) || other.canPublish == canPublish)&&const DeepCollectionEquality().equals(other._requirements, _requirements)&&(identical(other.warnings, warnings) || other.warnings == warnings)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&const DeepCollectionEquality().equals(other._attention, _attention));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,canPublish,const DeepCollectionEquality().hash(_requirements),warnings,publishedAt,const DeepCollectionEquality().hash(_attention));
+
+@override
+String toString() {
+  return 'PublicationDto(canPublish: $canPublish, requirements: $requirements, warnings: $warnings, publishedAt: $publishedAt, attention: $attention)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$PublicationDtoCopyWith<$Res> implements $PublicationDtoCopyWith<$Res> {
+  factory _$PublicationDtoCopyWith(_PublicationDto value, $Res Function(_PublicationDto) _then) = __$PublicationDtoCopyWithImpl;
+@override @useResult
+$Res call({
+ bool canPublish, List<RequirementDto> requirements, PublicationWarningsDto warnings, DateTime? publishedAt, List<String> attention
+});
+
+
+@override $PublicationWarningsDtoCopyWith<$Res> get warnings;
+
+}
+/// @nodoc
+class __$PublicationDtoCopyWithImpl<$Res>
+    implements _$PublicationDtoCopyWith<$Res> {
+  __$PublicationDtoCopyWithImpl(this._self, this._then);
+
+  final _PublicationDto _self;
+  final $Res Function(_PublicationDto) _then;
+
+/// Create a copy of PublicationDto
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? canPublish = null,Object? requirements = null,Object? warnings = null,Object? publishedAt = freezed,Object? attention = null,}) {
+  return _then(_PublicationDto(
+canPublish: null == canPublish ? _self.canPublish : canPublish // ignore: cast_nullable_to_non_nullable
+as bool,requirements: null == requirements ? _self._requirements : requirements // ignore: cast_nullable_to_non_nullable
+as List<RequirementDto>,warnings: null == warnings ? _self.warnings : warnings // ignore: cast_nullable_to_non_nullable
+as PublicationWarningsDto,publishedAt: freezed == publishedAt ? _self.publishedAt : publishedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,attention: null == attention ? _self._attention : attention // ignore: cast_nullable_to_non_nullable
+as List<String>,
+  ));
+}
+
+/// Create a copy of PublicationDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PublicationWarningsDtoCopyWith<$Res> get warnings {
+  
+  return $PublicationWarningsDtoCopyWith<$Res>(_self.warnings, (value) {
+    return _then(_self.copyWith(warnings: value));
+  });
+}
 }
 
 // dart format on
