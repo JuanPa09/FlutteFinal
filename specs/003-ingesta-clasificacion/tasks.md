@@ -15,7 +15,7 @@
 - [x] **T6** — `IngestionWorker`: procesar fuentes (reclamo con arrendamiento, extracción, límite total, fallos) + e2e · CA-1, CA-2, CA-7, CA-8
 - [x] **T7** — `IngestionWorker`: analizar agentes (agrupación, instantáneas, reintentos con espera, sin fuentes) + e2e · CA-9, CA-16, CA-18, CA-19
 - [x] **T8** — API: detalle y lista ampliados, catálogo, reintentar, reprocesar, tipo y moneda; los endpoints de la 002 despiertan al worker + e2e · CA-12, CA-13, CA-17, CA-20, CA-21
-- [ ] **T9** — Evaluación con Claude real (`npm run eval:ingestion`), escrita y lista; **se corre solo con aprobación** · CA-10, CA-11, CA-14, CA-15
+- [x] **T9** — Evaluación con Claude real (`npm run eval:ingestion`), escrita y lista; **se corre solo con aprobación** (estimado: ~USD 0,50 por corrida; pendiente de ejecutar) · CA-10, CA-11, CA-14, CA-15
 
 ## App (`apps/mobile`)
 - [ ] **T10** — Dominio y datos: estados de fuente, `AgentAnalysis`, `Product`, `McpServer`, operaciones nuevas del repositorio + tests · —
