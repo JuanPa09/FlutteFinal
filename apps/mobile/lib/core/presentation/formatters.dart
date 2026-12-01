@@ -26,3 +26,20 @@ String formatSourceCount(int count) => switch (count) {
   1 => '1 fuente',
   _ => '$count fuentes',
 };
+
+/// Tamaño de archivo legible con coma decimal: "512 B", "2,0 KB", "1,5 MB".
+String formatBytes(int bytes) {
+  if (bytes < 1024) return '$bytes B';
+  final kb = bytes / 1024;
+  if (kb < 1024) return '${_decimal(kb)} KB';
+  return '${_decimal(kb / 1024)} MB';
+}
+
+String _decimal(double value) => value.toStringAsFixed(1).replaceAll('.', ',');
+
+/// Fecha completa: "30/11/2026".
+String formatDate(DateTime date) {
+  final local = date.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(local.day)}/${two(local.month)}/${local.year}';
+}

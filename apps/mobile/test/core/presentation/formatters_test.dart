@@ -34,4 +34,14 @@ void main() {
     expect(formatSourceCount(1), '1 fuente');
     expect(formatSourceCount(7), '7 fuentes');
   });
+
+  test('formatBytes usa coma decimal', () {
+    expect(formatBytes(512), '512 B');
+    expect(formatBytes(2048), '2,0 KB');
+    expect(formatBytes(1536 * 1024), '1,5 MB');
+  });
+
+  test('formatDate', () {
+    expect(formatDate(DateTime(2026, 1, 5)), '05/01/2026');
+  });
 }
