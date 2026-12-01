@@ -394,22 +394,29 @@ export class IngestionWorker implements OnModuleInit, OnModuleDestroy {
       },
     });
 
+    if (retry && changedMeanwhile === 0) {
+      // El reintento se programa con el reloj de Postgres, el mismo con el que se reclama
+      // (claimAnalysis): mezclar el de Node con el de la base hacía que un reintento sin
+      // espera (tests) pudiera quedar "en el futuro" por unos milisegundos.
+      const backoffSeconds = backoff / 1000;
+      await this.prisma.$executeRaw`
+        UPDATE "agents"
+        SET "analysisStatus" = 'PENDING'::"AnalysisStatus",
+            "analysisLockedUntil" = NULL,
+            "analysisRequestedAt" = now() + make_interval(secs => ${backoffSeconds})
+        WHERE "id" = ${claimed.id}`;
+      return;
+    }
     await this.prisma.agent.updateMany({
       where: { id: claimed.id },
       data:
         changedMeanwhile > 0
           ? { analysisStatus: 'PENDING', analysisLockedUntil: null }
-          : retry
-            ? {
-                analysisStatus: 'PENDING',
-                analysisLockedUntil: null,
-                analysisRequestedAt: new Date(Date.now() + backoff),
-              }
-            : {
-                analysisStatus: 'FAILED',
-                analysisLockedUntil: null,
-                analysisFailureCode: code,
-              },
+          : {
+              analysisStatus: 'FAILED',
+              analysisLockedUntil: null,
+              analysisFailureCode: code,
+            },
     });
   }
 }
