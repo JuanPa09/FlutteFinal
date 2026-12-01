@@ -5,17 +5,26 @@ import '../presentation/failure_messages.dart';
 
 /// Error de carga de una pantalla con botón "Reintentar".
 class ErrorView extends StatelessWidget {
-  const ErrorView({required this.error, required this.onRetry, super.key});
+  const ErrorView({
+    required this.error,
+    required this.onRetry,
+    this.describe = failureMessage,
+    super.key,
+  });
 
   final Object error;
   final VoidCallback onRetry;
 
+  /// Traduce el [Failure] a texto; cada feature puede pasar el suyo.
+  final String Function(Failure) describe;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final message = error is Failure
-        ? failureMessage(error as Failure)
-        : 'Ocurrió un error inesperado. Inténtalo de nuevo';
+    final message = switch (error) {
+      final Failure failure => describe(failure),
+      _ => 'Ocurrió un error inesperado. Inténtalo de nuevo',
+    };
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),

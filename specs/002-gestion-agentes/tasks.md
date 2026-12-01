@@ -19,7 +19,7 @@
 - [x] **T9** — Datos: DTOs, `AgentsRemoteDataSource` (multipart con progreso y cancelación), `AgentsRepositoryImpl` + tests · CA-22, 23
 - [x] **T10** — Casos de uso, providers y controllers de lista/detalle + tests · CA-1, 2, 19
 - [x] **T11** — `AgentsListScreen` (reemplaza el home del admin), estado vacío, menú con "Cerrar sesión", rutas + widget tests · CA-1–4
-- [ ] **T12** — `AgentFormScreen` (crear/editar) + widget tests · CA-5–8, 10, 23
+- [x] **T12** — `AgentFormScreen` (crear/editar) + widget tests · CA-5–8, 10, 23
 - [ ] **T13** — `AgentDetailScreen`: fuentes, eliminar agente y fuentes, diálogo de URL + widget tests · CA-9, 16–20, 22
 - [ ] **T14** — `FilePickerService`, `UploadQueueController` y UI de subida + tests · CA-11–15, 21
 

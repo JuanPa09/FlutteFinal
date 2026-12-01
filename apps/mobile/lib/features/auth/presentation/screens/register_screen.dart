@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/errors/failure.dart';
 import '../../../../core/presentation/failure_messages.dart';
+import '../../../../core/presentation/submit_state.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/loading_button.dart';
 import '../../../../core/widgets/message_banner.dart';
@@ -12,7 +13,6 @@ import '../../domain/entities/registration_data.dart';
 import '../../domain/entities/role.dart';
 import '../../domain/validators/auth_validators.dart';
 import '../controllers/register_controller.dart';
-import '../controllers/submit_state.dart';
 import '../widgets/role_selector.dart';
 
 /// Registro con elección de rol (spec 001: CA-1 a CA-6, CA-16).
