@@ -29,6 +29,18 @@ sealed class Failure with _$Failure implements Exception {
     @Default({}) Map<String, List<String>> fieldErrors,
   }) = ValidationFailure;
 
+  /// El recurso no existe o no es del usuario (spec 002, CA-22).
+  const factory Failure.notFound() = NotFoundFailure;
+
+  /// El servidor rechazó la operación por una regla de negocio identificada por [code]
+  /// (p. ej. `AGENT_NAME_TAKEN`). Cada feature traduce sus códigos a mensajes;
+  /// [message] es el texto del servidor, que sirve de respaldo.
+  const factory Failure.rejected({
+    required String code,
+    String? message,
+    @Default({}) Map<String, Object?> details,
+  }) = RejectedFailure;
+
   /// Cualquier otro error. `message` es solo informativo.
   const factory Failure.unknown({String? message}) = UnknownFailure;
 }

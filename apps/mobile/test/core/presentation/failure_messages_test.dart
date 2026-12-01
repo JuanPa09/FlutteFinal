@@ -45,4 +45,29 @@ void main() {
       );
     });
   });
+
+  test(
+    'rejected usa el texto del servidor y un mensaje propio para el 429',
+    () {
+      expect(
+        failureMessage(
+          const Failure.rejected(code: 'X', message: 'Texto del servidor'),
+        ),
+        'Texto del servidor',
+      );
+      expect(
+        failureMessage(const Failure.rejected(code: 'X')),
+        'Ocurrió un error inesperado. Inténtalo de nuevo',
+      );
+      expect(
+        failureMessage(
+          const Failure.rejected(
+            code: 'TOO_MANY_REQUESTS',
+            message: 'Throttler',
+          ),
+        ),
+        'Demasiados intentos. Espera un momento e inténtalo de nuevo',
+      );
+    },
+  );
 }

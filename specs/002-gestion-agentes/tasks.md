@@ -15,7 +15,7 @@
 - [x] **T7** — `POST /agents/:id/sources/files` y `DELETE /agents/:id/sources/:sourceId` + e2e · CA-11–14, 19, 20, 21, 22
 
 ## App (`apps/mobile`)
-- [ ] **T8** — `Failure.notFound` / `Failure.rejected` + mapper; dominio de `agents` (entidades, contrato, validadores, reglas de archivo) + tests · CA-5, 12, 13, 16, 17
+- [x] **T8** — `Failure.notFound` / `Failure.rejected` + mapper; dominio de `agents` (entidades, contrato, validadores, reglas de archivo) + tests · CA-5, 12, 13, 16, 17
 - [ ] **T9** — Datos: DTOs, `AgentsRemoteDataSource` (multipart con progreso y cancelación), `AgentsRepositoryImpl` + tests · CA-22, 23
 - [ ] **T10** — Casos de uso, providers y controllers de lista/detalle + tests · CA-1, 2, 19
 - [ ] **T11** — `AgentsListScreen` (reemplaza el home del admin), estado vacío, menú con "Cerrar sesión", rutas + widget tests · CA-1–4

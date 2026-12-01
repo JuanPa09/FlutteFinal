@@ -1,9 +1,10 @@
 import '../errors/failure.dart';
 
-/// Textos que ve el usuario para cada [Failure] (textos exactos de la spec 001).
+/// Textos que ve el usuario para cada [Failure] (textos exactos de las specs).
 ///
 /// El `switch` es exhaustivo: si se agrega un tipo de Failure, esto no compila
-/// hasta darle un mensaje.
+/// hasta darle un mensaje. Los `RejectedFailure` propios de una feature se traducen
+/// en su capa de presentación; aquí el texto del servidor sirve de respaldo.
 String failureMessage(Failure failure) => switch (failure) {
   NetworkFailure() =>
     'No pudimos conectarnos. Revisa tu conexión e inténtalo de nuevo',
@@ -14,8 +15,14 @@ String failureMessage(Failure failure) => switch (failure) {
         '${formatWaitTime(retryAfter)}',
   SessionExpiredFailure() => sessionExpiredMessage,
   ValidationFailure() => 'Revisa los campos marcados',
-  UnknownFailure() => 'Ocurrió un error inesperado. Inténtalo de nuevo',
+  NotFoundFailure() => 'No encontramos lo que buscabas',
+  RejectedFailure(code: 'TOO_MANY_REQUESTS') =>
+    'Demasiados intentos. Espera un momento e inténtalo de nuevo',
+  RejectedFailure(:final message) => message ?? _genericMessage,
+  UnknownFailure() => _genericMessage,
 };
+
+const _genericMessage = 'Ocurrió un error inesperado. Inténtalo de nuevo';
 
 /// CA-12
 const sessionExpiredMessage = 'Tu sesión expiró, vuelve a iniciar sesión';
