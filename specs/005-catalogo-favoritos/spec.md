@@ -1,6 +1,6 @@
 # Spec 005 — Catálogo y favoritos
 
-- **Estado:** En revisión
+- **Estado:** Aprobada
 - **Depende de:** 000 (Aprobada), 001 (Implementada), 004 (Implementada)
 - **Última actualización:** 2026-12-01
 
@@ -44,7 +44,7 @@ Conversar con un agente es la spec 006: aquí el consumidor encuentra el agente 
 
 ### Ficha del agente
 - **CA-9:** CUANDO el consumidor toca un agente, EL SISTEMA DEBE abrir su **ficha**: imagen, nombre, negocio, descripción, "Toma pedidos" si es de Ventas, su mensaje de bienvenida, sus preguntas sugeridas y la opción de favorito.
-- **CA-10:** La ficha DEBE tener el botón **"Conversar"**, que abre el chat a partir de la spec 006 (ver la pregunta abierta sobre qué hace mientras tanto).
+- **CA-10:** La ficha DEBE tener el botón **"Conversar"**. Hasta la spec 006 se muestra **deshabilitado** con la nota "Disponible pronto" (como las pantallas provisionales de 001, RN-1.9); en la 006 abre el chat. Las preguntas sugeridas tampoco se pueden enviar todavía.
 - **CA-11:** SI el agente dejó de estar Publicado (o se eliminó) mientras el consumidor lo tenía abierto o guardado, ENTONCES EL SISTEMA DEBE mostrar "Este agente no está disponible por ahora" en lugar de la ficha (RN-4.7).
 
 ### Favoritos
@@ -85,14 +85,17 @@ Conversar con un agente es la spec 006: aquí el consumidor encuentra el agente 
 - Compartir un agente por enlace o abrirlo desde un enlace externo.
 - Notificaciones cuando un favorito cambia.
 
-## 8. Preguntas abiertas
-- [NECESITA ACLARACIÓN] **"Conversar" antes de la spec 006** (CA-10): ¿qué hace el botón mientras no existe el chat? — *Propuesta:* se muestra deshabilitado con "Disponible pronto", igual que las pantallas provisionales de la 001 (RN-1.9). En la 006 se activa.
-- [NECESITA ACLARACIÓN] **Nombre del negocio** (CA-2): la spec 001 acordó mostrarlo junto a los agentes, pero la tarjeta de la 004 no lo incluye. — *Propuesta:* se agrega a la tarjeta compartida ("de Tienda Natural"), así también aparece en la vista previa del admin. Se anota en el historial de la 004.
-- [NECESITA ACLARACIÓN] **Orden de Explorar** (RN-5.2). — *Propuesta:* los publicados más recientemente primero; así lo nuevo se descubre. La alternativa es orden alfabético.
-- [NECESITA ACLARACIÓN] **Ficha con bienvenida y preguntas** (CA-9): ¿la ficha muestra ya la bienvenida y las preguntas sugeridas, o solo la información del agente? — *Propuesta:* sí, con la vista de inicio del chat de la 004, sin poder enviarlas todavía. En la 006, tocar una pregunta abrirá el chat con esa pregunta.
-- [NECESITA ACLARACIÓN] **Filtro** (CA-7): ¿basta con "Toman pedidos", o quieres también "Informativos"? — *Propuesta:* solo "Toman pedidos". Es la distinción que le importa al consumidor que quiere comprar.
+## 8. Decisiones de la revisión
+Todas las propuestas se aceptaron y ya están incorporadas en la spec:
+- **"Conversar"** se ve deshabilitado con "Disponible pronto" hasta la spec 006 → CA-10.
+- El **nombre del negocio** se agrega a la tarjeta compartida ("de Tienda Natural"): aparece en Explorar, en
+  Favoritos y en la vista previa del admin → CA-2. Se anotó en el historial de la spec 004.
+- **Orden de Explorar:** los publicados más recientemente primero → RN-5.2.
+- La **ficha** muestra la bienvenida y las preguntas sugeridas (sin poder enviarlas todavía) → CA-9, CA-10.
+- Un solo **filtro**, "Toman pedidos" → CA-7.
 
 ## 9. Historial
 | Fecha | Cambio |
 |---|---|
 | 2026-12-01 | Creación |
+| 2026-12-01 | Preguntas resueltas e incorporadas. Spec aprobada. |
