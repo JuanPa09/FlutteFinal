@@ -2,6 +2,7 @@ import {
   Agent,
   AgentAnalysis,
   AgentStatus,
+  AgentTone,
   AgentType,
   AnalysisStatus,
   DetectedMcpServer,
@@ -12,6 +13,14 @@ import {
   SourceType,
 } from '../generated/prisma/client.js';
 import { typeReason } from '../ingestion/analysis/analysis.postprocessor.js';
+import {
+  AttentionReason,
+  defaultWelcomeMessage,
+  isProcessing,
+  PublicationInput,
+  PublicationView,
+  publicationView,
+} from './publication.rules.js';
 
 export interface SourceView {
   id: string;
@@ -36,6 +45,21 @@ export interface AgentSummary {
   effectiveType: AgentType | null;
   /** Spec 003: hay fuentes o un análisis en curso (la app consulta mientras sea true). */
   processing: boolean;
+  /** Spec 004: versión de la imagen (null = iniciales, CA-10). */
+  avatarVersion: string | null;
+  /** Spec 004, RN-4.8: motivos de "Necesita atención" (vacío si no aplica). */
+  attention: AttentionReason[];
+}
+
+/** Spec 004, RN-4.2. Solo la ve su admin (CA-21). */
+export interface AgentConfigView {
+  welcomeMessage: string | null;
+  /** CA-2: la que se usa si `welcomeMessage` es null. */
+  defaultWelcomeMessage: string;
+  tone: AgentTone;
+  extraInstructions: string | null;
+  suggestedQuestions: string[];
+  fallbackContact: string | null;
 }
 
 export interface ProductView {
@@ -82,6 +106,9 @@ export interface AgentDetail extends AgentSummary {
   createdAt: Date;
   sources: SourceView[];
   analysis: AnalysisView;
+  /** Spec 004 */
+  config: AgentConfigView;
+  publication: PublicationView;
 }
 
 export const PREVIEW_PRODUCTS = 3;
@@ -98,14 +125,10 @@ export const detailInclude = {
   },
 } satisfies Prisma.AgentInclude;
 
+/** Hasta 20 fuentes por agente (RN-2.6): leer sus estados es barato (plan 004 §9). */
 export const summaryInclude = {
-  _count: { select: { sources: true } },
-  sources: {
-    where: { status: { in: ['PENDING', 'PROCESSING'] } },
-    select: { id: true },
-    take: 1,
-  },
-  currentAnalysis: { select: { suggestedType: true } },
+  sources: { select: { status: true } },
+  currentAnalysis: { select: { suggestedType: true, detectedCurrency: true } },
 } satisfies Prisma.AgentInclude;
 
 type AgentWithDetail = Agent & {
@@ -120,9 +143,11 @@ type AgentWithDetail = Agent & {
 };
 
 type AgentWithSummary = Agent & {
-  _count: { sources: number };
-  sources: { id: string }[];
-  currentAnalysis: { suggestedType: AgentType } | null;
+  sources: { status: SourceStatus }[];
+  currentAnalysis: {
+    suggestedType: AgentType;
+    detectedCurrency: string | null;
+  } | null;
 };
 
 /** Nunca expone storageKey, mimeType ni el texto extraído (RN-2.7). */
@@ -161,27 +186,58 @@ export function effectiveTypeOf(
   return override === 'INFORMATIVE' ? 'INFORMATIVE' : suggested;
 }
 
-function isProcessing(agent: Agent, hasPendingSources: boolean): boolean {
-  return (
-    hasPendingSources ||
-    agent.analysisStatus === 'PENDING' ||
-    agent.analysisStatus === 'RUNNING'
-  );
+/** Moneda efectiva: la elegida por el admin o la detectada (CA-21 de la 003). */
+function currencyOf(
+  agent: Agent,
+  current: { detectedCurrency: string | null } | null,
+): string | null {
+  return agent.currencyOverride ?? current?.detectedCurrency ?? null;
+}
+
+function publicationInputOf(
+  agent: AgentWithSummary | AgentWithDetail,
+  allowedMcpServers: number,
+): PublicationInput {
+  return {
+    status: agent.status,
+    description: agent.description,
+    sourceStatuses: agent.sources.map((s) => s.status),
+    analysisStatus: agent.analysisStatus,
+    hasSnapshot: agent.currentAnalysis !== null,
+    effectiveType: effectiveTypeOf(
+      agent.currentAnalysis?.suggestedType,
+      agent.typeOverride,
+    ),
+    currency: currencyOf(agent, agent.currentAnalysis),
+    allowedMcpServers,
+    publishedAt: agent.publishedAt,
+  };
 }
 
 export function toSummary(agent: AgentWithSummary): AgentSummary {
+  const input = publicationInputOf(agent, 0);
   return {
     id: agent.id,
     name: agent.name,
     description: agent.description,
     status: agent.status,
-    sourceCount: agent._count.sources,
+    sourceCount: agent.sources.length,
     updatedAt: agent.updatedAt,
-    effectiveType: effectiveTypeOf(
-      agent.currentAnalysis?.suggestedType,
-      agent.typeOverride,
-    ),
-    processing: isProcessing(agent, agent.sources.length > 0),
+    effectiveType: input.effectiveType,
+    processing: isProcessing(input),
+    avatarVersion: agent.avatarVersion,
+    attention: publicationView(input).attention,
+  };
+}
+
+export function toConfigView(agent: Agent): AgentConfigView {
+  return {
+    welcomeMessage: agent.welcomeMessage,
+    defaultWelcomeMessage: defaultWelcomeMessage(agent.name),
+    tone: agent.tone,
+    extraInstructions: agent.extraInstructions,
+    suggestedQuestions: agent.suggestedQuestions,
+    fallbackContact: agent.fallbackContact,
   };
 }
 
@@ -193,7 +249,7 @@ export function toAnalysisView(agent: AgentWithDetail): AnalysisView {
     current?.suggestedType,
     agent.typeOverride,
   );
-  const currency = agent.currencyOverride ?? current?.detectedCurrency ?? null;
+  const currency = currencyOf(agent, current);
   const productCount = current?._count.products ?? 0;
 
   return {
@@ -224,9 +280,10 @@ export function toAnalysisView(agent: AgentWithDetail): AnalysisView {
 }
 
 export function toDetail(agent: AgentWithDetail): AgentDetail {
-  const pending = agent.sources.some(
-    (s) => s.status === 'PENDING' || s.status === 'PROCESSING',
-  );
+  const allowedMcpServers =
+    agent.currentAnalysis?.mcpServers.filter((m) => m.allowed).length ?? 0;
+  const input = publicationInputOf(agent, allowedMcpServers);
+  const publication = publicationView(input);
   return {
     id: agent.id,
     name: agent.name,
@@ -234,14 +291,15 @@ export function toDetail(agent: AgentWithDetail): AgentDetail {
     status: agent.status,
     sourceCount: agent.sources.length,
     updatedAt: agent.updatedAt,
-    effectiveType: effectiveTypeOf(
-      agent.currentAnalysis?.suggestedType,
-      agent.typeOverride,
-    ),
-    processing: isProcessing(agent, pending),
+    effectiveType: input.effectiveType,
+    processing: isProcessing(input),
+    avatarVersion: agent.avatarVersion,
+    attention: publication.attention,
     createdAt: agent.createdAt,
     sources: agent.sources.map(toSourceView),
     analysis: toAnalysisView(agent),
+    config: toConfigView(agent),
+    publication,
   };
 }
 
