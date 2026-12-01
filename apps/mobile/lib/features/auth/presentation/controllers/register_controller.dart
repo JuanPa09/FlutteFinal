@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/failure.dart';
+import '../../../../core/presentation/submit_state.dart';
 import '../../domain/entities/registration_data.dart';
 import 'session_controller.dart';
-import 'submit_state.dart';
 
 final registerControllerProvider =
     NotifierProvider.autoDispose<RegisterController, SubmitState>(

@@ -2,7 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/admin_home/presentation/admin_home_screen.dart';
+import '../../features/agents/presentation/screens/agent_detail_screen.dart';
+import '../../features/agents/presentation/screens/agent_form_screen.dart';
+import '../../features/agents/presentation/screens/agents_list_screen.dart';
 import '../../features/auth/presentation/controllers/session_controller.dart';
 import '../../features/auth/presentation/controllers/session_state.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
@@ -36,7 +38,26 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.admin,
-        builder: (_, _) => const AdminHomeScreen(),
+        builder: (_, _) => const AgentsListScreen(),
+        routes: [
+          // Spec 002. "new" se declara antes que ":id" para que no lo capture.
+          GoRoute(
+            path: 'agents/new',
+            builder: (_, _) => const AgentFormScreen(),
+          ),
+          GoRoute(
+            path: 'agents/:id',
+            builder: (_, state) =>
+                AgentDetailScreen(agentId: state.pathParameters['id']!),
+            routes: [
+              GoRoute(
+                path: 'edit',
+                builder: (_, state) =>
+                    AgentFormScreen(agentId: state.pathParameters['id']),
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.consumer,

@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/failure.dart';
+import '../../../../core/presentation/submit_state.dart';
 import 'session_controller.dart';
-import 'submit_state.dart';
 
 final loginControllerProvider =
     NotifierProvider.autoDispose<LoginController, SubmitState>(

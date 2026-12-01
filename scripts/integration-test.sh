@@ -2,6 +2,7 @@
 # Prueba de integración de punta a punta: app real (simulador/emulador) + backend real.
 #
 # Uso: scripts/integration-test.sh <id-del-dispositivo>
+#      KEEP_STORAGE=1 scripts/integration-test.sh <id>   (conserva los archivos subidos)
 #   (lista de dispositivos: flutter devices)
 #
 # Usa la base docagents_test y un backend temporal en el puerto 3001,
@@ -26,16 +27,27 @@ docker compose -f "$ROOT/docker-compose.yml" up -d --wait postgres
 echo "▶ Base de pruebas limpia y migrada"
 (cd "$ROOT/apps/backend" && DATABASE_URL="$TEST_DB_URL" npx prisma migrate deploy >/dev/null)
 docker exec docagents-postgres psql -U docagents -d docagents_test -q \
-  -c 'TRUNCATE "refresh_tokens", "users" CASCADE'
+  -c 'TRUNCATE "sources", "agents", "refresh_tokens", "users" CASCADE'
 
 echo "▶ Backend de pruebas en :$PORT"
 (cd "$ROOT/apps/backend" && npm run build >/dev/null)
 BACKEND_LOG="${TMPDIR:-/tmp}/docagents-integration-backend.log"
 # Se lanza desde apps/backend para que Nest encuentre su .env; `exec` deja el PID de node.
+# Archivos de la prueba en una carpeta temporal propia: no toca apps/backend/storage.
+STORAGE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/docagents-integration-storage.XXXXXX")"
 (cd "$ROOT/apps/backend" && DATABASE_URL="$TEST_DB_URL" PORT=$PORT AUTH_THROTTLE_LIMIT=1000 \
-  exec node dist/main.js) >"$BACKEND_LOG" 2>&1 &
+  STORAGE_DIR="$STORAGE_DIR" exec node dist/main.js) >"$BACKEND_LOG" 2>&1 &
 BACKEND_PID=$!
-trap 'kill $BACKEND_PID 2>/dev/null || true' EXIT
+# KEEP_STORAGE=1 conserva los archivos subidos para inspeccionarlos.
+cleanup() {
+  kill "$BACKEND_PID" 2>/dev/null || true
+  if [ -n "${KEEP_STORAGE:-}" ]; then
+    echo "▶ Archivos del backend de pruebas en: $STORAGE_DIR"
+  else
+    rm -rf "$STORAGE_DIR"
+  fi
+}
+trap cleanup EXIT
 
 for _ in $(seq 1 30); do
   curl -s -o /dev/null "http://localhost:$PORT/auth/me" && break

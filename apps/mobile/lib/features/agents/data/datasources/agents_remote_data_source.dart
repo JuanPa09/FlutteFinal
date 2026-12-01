@@ -1,0 +1,126 @@
+import 'package:dio/dio.dart';
+
+import '../../../../core/errors/failure.dart';
+import '../../../../core/network/api_error_mapper.dart';
+import '../../domain/entities/picked_file.dart';
+import '../../domain/entities/upload_cancellation.dart';
+import '../../domain/repositories/agents_repository.dart';
+import '../models/agent_dtos.dart';
+
+/// Llamadas HTTP a `/agents/*` (plan 002 §4). Convierte los errores en [Failure];
+/// una subida cancelada lanza [UploadCancelled].
+class AgentsRemoteDataSource {
+  AgentsRemoteDataSource(this._dio);
+
+  final Dio _dio;
+
+  Future<List<AgentSummaryDto>> listAgents() => _guard(() async {
+    final response = await _dio.get<List<dynamic>>('/agents');
+    return (response.data ?? const [])
+        .cast<Map<String, dynamic>>()
+        .map(AgentSummaryDto.fromJson)
+        .toList();
+  });
+
+  Future<AgentDetailDto> getAgent(String id) =>
+      _detail(() => _dio.get<Map<String, dynamic>>(_agentPath(id)));
+
+  Future<AgentDetailDto> createAgent({
+    required String name,
+    String? description,
+  }) => _detail(
+    () => _dio.post<Map<String, dynamic>>(
+      '/agents',
+      data: {'name': name.trim(), 'description': ?_clean(description)},
+    ),
+  );
+
+  /// Envía siempre `description`: una cadena vacía la borra (CA-8).
+  Future<AgentDetailDto> updateAgent(
+    String id, {
+    required String name,
+    String? description,
+  }) => _detail(
+    () => _dio.patch<Map<String, dynamic>>(
+      _agentPath(id),
+      data: {'name': name.trim(), 'description': description?.trim() ?? ''},
+    ),
+  );
+
+  Future<void> deleteAgent(String id) =>
+      _guard(() => _dio.delete<void>(_agentPath(id)));
+
+  Future<SourceDto> addUrl(String agentId, String url) => _source(
+    () => _dio.post<Map<String, dynamic>>(
+      '${_agentPath(agentId)}/sources/urls',
+      data: {'url': url.trim()},
+    ),
+  );
+
+  /// multipart/form-data con el campo `file`, un archivo por petición (CA-15).
+  Future<SourceDto> uploadFile(
+    String agentId,
+    PickedFile file, {
+    UploadProgress? onProgress,
+    UploadCancellation? cancellation,
+  }) async {
+    final cancelToken = CancelToken();
+    cancellation?.onCancel(cancelToken.cancel);
+    try {
+      return await _source(
+        () async => _dio.post<Map<String, dynamic>>(
+          '${_agentPath(agentId)}/sources/files',
+          data: FormData.fromMap({
+            'file': await MultipartFile.fromFile(
+              file.path,
+              filename: file.name,
+            ),
+          }),
+          onSendProgress: onProgress,
+          cancelToken: cancelToken,
+        ),
+      );
+    } on Failure {
+      if (cancelToken.isCancelled) throw const UploadCancelled();
+      rethrow;
+    }
+  }
+
+  Future<void> deleteSource(String agentId, String sourceId) => _guard(
+    () => _dio.delete<void>(
+      '${_agentPath(agentId)}/sources/${Uri.encodeComponent(sourceId)}',
+    ),
+  );
+
+  String _agentPath(String id) => '/agents/${Uri.encodeComponent(id)}';
+
+  static String? _clean(String? value) {
+    final text = value?.trim();
+    return text == null || text.isEmpty ? null : text;
+  }
+
+  Future<AgentDetailDto> _detail(
+    Future<Response<Map<String, dynamic>>> Function() request,
+  ) => _guard(() async => AgentDetailDto.fromJson(_body(await request())));
+
+  Future<SourceDto> _source(
+    Future<Response<Map<String, dynamic>>> Function() request,
+  ) => _guard(() async => SourceDto.fromJson(_body(await request())));
+
+  static Map<String, dynamic> _body(Response<Map<String, dynamic>> response) =>
+      response.data ??
+      (throw const Failure.unknown(message: 'Respuesta vacía del servidor'));
+
+  Future<T> _guard<T>(Future<T> Function() request) async {
+    try {
+      return await request();
+    } on DioException catch (e) {
+      throw mapDioException(e);
+    } on Failure {
+      rethrow;
+    } on Object catch (e) {
+      // Respuesta con forma inesperada (JSON distinto al contrato).
+      throw Failure.unknown(message: 'Respuesta inválida: $e');
+    }
+  }
+}

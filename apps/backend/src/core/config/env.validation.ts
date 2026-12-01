@@ -50,6 +50,24 @@ export class EnvironmentVariables {
   @Min(1)
   AUTH_THROTTLE_LIMIT: number = 10;
 
+  /** Carpeta de archivos subidos (spec 002). Relativa a apps/backend. */
+  @IsString()
+  @IsNotEmpty()
+  STORAGE_DIR: string = './storage';
+
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  MAX_UPLOAD_MB: number = 20;
+
+  @IsInt()
+  @Min(1)
+  MAX_AGENTS_PER_ADMIN: number = 20;
+
+  @IsInt()
+  @Min(1)
+  MAX_SOURCES_PER_AGENT: number = 20;
+
   @IsOptional()
   @IsInt()
   PORT: number = 3000;

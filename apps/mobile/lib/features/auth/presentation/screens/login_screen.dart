@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/presentation/failure_messages.dart';
+import '../../../../core/presentation/submit_state.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/loading_button.dart';
 import '../../../../core/widgets/message_banner.dart';
@@ -11,7 +12,6 @@ import '../../domain/validators/auth_validators.dart';
 import '../controllers/login_controller.dart';
 import '../controllers/session_controller.dart';
 import '../controllers/session_state.dart';
-import '../controllers/submit_state.dart';
 
 /// Inicio de sesión (spec 001: CA-7 a CA-10, CA-12, CA-16).
 class LoginScreen extends ConsumerStatefulWidget {

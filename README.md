@@ -14,12 +14,13 @@ El proyecto se desarrolla con **Spec-Driven Development**. Empieza por:
 | Spec | Feature | Estado |
 |---|---|---|
 | [001](specs/001-autenticacion/) | Autenticación y registro | ✅ Implementada y validada ([validación](specs/001-autenticacion/validation.md)) |
-| 002–010 | Ver [mapa de features](specs/000-producto/spec.md#7-mapa-de-features) | Pendientes |
+| [002](specs/002-gestion-agentes/) | Gestión de agentes | ✅ Implementada y validada ([validación](specs/002-gestion-agentes/validation.md)) |
+| 003–010 | Ver [mapa de features](specs/000-producto/spec.md#7-mapa-de-features) | Pendientes |
 
 ## Estructura
 
 ```
-apps/backend   API NestJS 12 (auth; luego agentes, chat, MCP interno)
+apps/backend   API NestJS 12 (auth, agentes y fuentes; luego chat y MCP interno)
 apps/mobile    App Flutter (Android + iOS)
 specs/         Specs, planes, tareas y validación por feature
 docs/adr/      Decisiones de arquitectura
@@ -52,6 +53,8 @@ npx prisma migrate dev        # aplica las migraciones a la base de desarrollo
 npm run start:dev             # http://localhost:3000
 ```
 
+Los archivos que suben los admins se guardan en `STORAGE_DIR` (por defecto `apps/backend/storage/`, fuera de git).
+
 ### 3. App
 
 ```bash
@@ -78,7 +81,8 @@ en el emulador de Android. Para otro backend: `flutter run --dart-define=API_BAS
 | **Integración de punta a punta** | `scripts/integration-test.sh <id-dispositivo>` | Postgres + simulador abierto |
 
 La prueba de integración maneja la app real en el simulador o emulador contra un backend real temporal
-(puerto 3001, base `docagents_test`), así que no toca tus datos de desarrollo. El id del dispositivo se obtiene con `flutter devices`.
+(puerto 3001, base `docagents_test` y una carpeta de archivos temporal), así que no toca tus datos de desarrollo.
+El id del dispositivo se obtiene con `flutter devices`. Con `KEEP_STORAGE=1` se conservan los archivos subidos para inspeccionarlos.
 
 Los e2e del backend y la prueba de integración usan la base `docagents_test`, que se vacía en cada ejecución.
 

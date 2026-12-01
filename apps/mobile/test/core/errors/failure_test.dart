@@ -10,6 +10,8 @@ String describe(Failure failure) => switch (failure) {
   AccountLockedFailure(:final retryAfter) => 'locked ${retryAfter.inMinutes}',
   SessionExpiredFailure() => 'sessionExpired',
   ValidationFailure(:final fieldErrors) => 'validation ${fieldErrors.keys}',
+  NotFoundFailure() => 'notFound',
+  RejectedFailure(:final code) => 'rejected $code',
   UnknownFailure() => 'unknown',
 };
 

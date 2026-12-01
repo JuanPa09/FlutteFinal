@@ -55,7 +55,7 @@ extension FailurePatterns on Failure {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( NetworkFailure value)?  network,TResult Function( InvalidCredentialsFailure value)?  invalidCredentials,TResult Function( EmailTakenFailure value)?  emailTaken,TResult Function( AccountLockedFailure value)?  accountLocked,TResult Function( SessionExpiredFailure value)?  sessionExpired,TResult Function( ValidationFailure value)?  validation,TResult Function( UnknownFailure value)?  unknown,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( NetworkFailure value)?  network,TResult Function( InvalidCredentialsFailure value)?  invalidCredentials,TResult Function( EmailTakenFailure value)?  emailTaken,TResult Function( AccountLockedFailure value)?  accountLocked,TResult Function( SessionExpiredFailure value)?  sessionExpired,TResult Function( ValidationFailure value)?  validation,TResult Function( NotFoundFailure value)?  notFound,TResult Function( RejectedFailure value)?  rejected,TResult Function( UnknownFailure value)?  unknown,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case NetworkFailure() when network != null:
@@ -64,7 +64,9 @@ return invalidCredentials(_that);case EmailTakenFailure() when emailTaken != nul
 return emailTaken(_that);case AccountLockedFailure() when accountLocked != null:
 return accountLocked(_that);case SessionExpiredFailure() when sessionExpired != null:
 return sessionExpired(_that);case ValidationFailure() when validation != null:
-return validation(_that);case UnknownFailure() when unknown != null:
+return validation(_that);case NotFoundFailure() when notFound != null:
+return notFound(_that);case RejectedFailure() when rejected != null:
+return rejected(_that);case UnknownFailure() when unknown != null:
 return unknown(_that);case _:
   return orElse();
 
@@ -83,7 +85,7 @@ return unknown(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( NetworkFailure value)  network,required TResult Function( InvalidCredentialsFailure value)  invalidCredentials,required TResult Function( EmailTakenFailure value)  emailTaken,required TResult Function( AccountLockedFailure value)  accountLocked,required TResult Function( SessionExpiredFailure value)  sessionExpired,required TResult Function( ValidationFailure value)  validation,required TResult Function( UnknownFailure value)  unknown,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( NetworkFailure value)  network,required TResult Function( InvalidCredentialsFailure value)  invalidCredentials,required TResult Function( EmailTakenFailure value)  emailTaken,required TResult Function( AccountLockedFailure value)  accountLocked,required TResult Function( SessionExpiredFailure value)  sessionExpired,required TResult Function( ValidationFailure value)  validation,required TResult Function( NotFoundFailure value)  notFound,required TResult Function( RejectedFailure value)  rejected,required TResult Function( UnknownFailure value)  unknown,}){
 final _that = this;
 switch (_that) {
 case NetworkFailure():
@@ -92,7 +94,9 @@ return invalidCredentials(_that);case EmailTakenFailure():
 return emailTaken(_that);case AccountLockedFailure():
 return accountLocked(_that);case SessionExpiredFailure():
 return sessionExpired(_that);case ValidationFailure():
-return validation(_that);case UnknownFailure():
+return validation(_that);case NotFoundFailure():
+return notFound(_that);case RejectedFailure():
+return rejected(_that);case UnknownFailure():
 return unknown(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -107,7 +111,7 @@ return unknown(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( NetworkFailure value)?  network,TResult? Function( InvalidCredentialsFailure value)?  invalidCredentials,TResult? Function( EmailTakenFailure value)?  emailTaken,TResult? Function( AccountLockedFailure value)?  accountLocked,TResult? Function( SessionExpiredFailure value)?  sessionExpired,TResult? Function( ValidationFailure value)?  validation,TResult? Function( UnknownFailure value)?  unknown,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( NetworkFailure value)?  network,TResult? Function( InvalidCredentialsFailure value)?  invalidCredentials,TResult? Function( EmailTakenFailure value)?  emailTaken,TResult? Function( AccountLockedFailure value)?  accountLocked,TResult? Function( SessionExpiredFailure value)?  sessionExpired,TResult? Function( ValidationFailure value)?  validation,TResult? Function( NotFoundFailure value)?  notFound,TResult? Function( RejectedFailure value)?  rejected,TResult? Function( UnknownFailure value)?  unknown,}){
 final _that = this;
 switch (_that) {
 case NetworkFailure() when network != null:
@@ -116,7 +120,9 @@ return invalidCredentials(_that);case EmailTakenFailure() when emailTaken != nul
 return emailTaken(_that);case AccountLockedFailure() when accountLocked != null:
 return accountLocked(_that);case SessionExpiredFailure() when sessionExpired != null:
 return sessionExpired(_that);case ValidationFailure() when validation != null:
-return validation(_that);case UnknownFailure() when unknown != null:
+return validation(_that);case NotFoundFailure() when notFound != null:
+return notFound(_that);case RejectedFailure() when rejected != null:
+return rejected(_that);case UnknownFailure() when unknown != null:
 return unknown(_that);case _:
   return null;
 
@@ -134,7 +140,7 @@ return unknown(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  network,TResult Function()?  invalidCredentials,TResult Function()?  emailTaken,TResult Function( Duration retryAfter)?  accountLocked,TResult Function()?  sessionExpired,TResult Function( Map<String, List<String>> fieldErrors)?  validation,TResult Function( String? message)?  unknown,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  network,TResult Function()?  invalidCredentials,TResult Function()?  emailTaken,TResult Function( Duration retryAfter)?  accountLocked,TResult Function()?  sessionExpired,TResult Function( Map<String, List<String>> fieldErrors)?  validation,TResult Function()?  notFound,TResult Function( String code,  String? message,  Map<String, Object?> details)?  rejected,TResult Function( String? message)?  unknown,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case NetworkFailure() when network != null:
 return network();case InvalidCredentialsFailure() when invalidCredentials != null:
@@ -142,7 +148,9 @@ return invalidCredentials();case EmailTakenFailure() when emailTaken != null:
 return emailTaken();case AccountLockedFailure() when accountLocked != null:
 return accountLocked(_that.retryAfter);case SessionExpiredFailure() when sessionExpired != null:
 return sessionExpired();case ValidationFailure() when validation != null:
-return validation(_that.fieldErrors);case UnknownFailure() when unknown != null:
+return validation(_that.fieldErrors);case NotFoundFailure() when notFound != null:
+return notFound();case RejectedFailure() when rejected != null:
+return rejected(_that.code,_that.message,_that.details);case UnknownFailure() when unknown != null:
 return unknown(_that.message);case _:
   return orElse();
 
@@ -161,7 +169,7 @@ return unknown(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  network,required TResult Function()  invalidCredentials,required TResult Function()  emailTaken,required TResult Function( Duration retryAfter)  accountLocked,required TResult Function()  sessionExpired,required TResult Function( Map<String, List<String>> fieldErrors)  validation,required TResult Function( String? message)  unknown,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  network,required TResult Function()  invalidCredentials,required TResult Function()  emailTaken,required TResult Function( Duration retryAfter)  accountLocked,required TResult Function()  sessionExpired,required TResult Function( Map<String, List<String>> fieldErrors)  validation,required TResult Function()  notFound,required TResult Function( String code,  String? message,  Map<String, Object?> details)  rejected,required TResult Function( String? message)  unknown,}) {final _that = this;
 switch (_that) {
 case NetworkFailure():
 return network();case InvalidCredentialsFailure():
@@ -169,7 +177,9 @@ return invalidCredentials();case EmailTakenFailure():
 return emailTaken();case AccountLockedFailure():
 return accountLocked(_that.retryAfter);case SessionExpiredFailure():
 return sessionExpired();case ValidationFailure():
-return validation(_that.fieldErrors);case UnknownFailure():
+return validation(_that.fieldErrors);case NotFoundFailure():
+return notFound();case RejectedFailure():
+return rejected(_that.code,_that.message,_that.details);case UnknownFailure():
 return unknown(_that.message);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -184,7 +194,7 @@ return unknown(_that.message);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  network,TResult? Function()?  invalidCredentials,TResult? Function()?  emailTaken,TResult? Function( Duration retryAfter)?  accountLocked,TResult? Function()?  sessionExpired,TResult? Function( Map<String, List<String>> fieldErrors)?  validation,TResult? Function( String? message)?  unknown,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  network,TResult? Function()?  invalidCredentials,TResult? Function()?  emailTaken,TResult? Function( Duration retryAfter)?  accountLocked,TResult? Function()?  sessionExpired,TResult? Function( Map<String, List<String>> fieldErrors)?  validation,TResult? Function()?  notFound,TResult? Function( String code,  String? message,  Map<String, Object?> details)?  rejected,TResult? Function( String? message)?  unknown,}) {final _that = this;
 switch (_that) {
 case NetworkFailure() when network != null:
 return network();case InvalidCredentialsFailure() when invalidCredentials != null:
@@ -192,7 +202,9 @@ return invalidCredentials();case EmailTakenFailure() when emailTaken != null:
 return emailTaken();case AccountLockedFailure() when accountLocked != null:
 return accountLocked(_that.retryAfter);case SessionExpiredFailure() when sessionExpired != null:
 return sessionExpired();case ValidationFailure() when validation != null:
-return validation(_that.fieldErrors);case UnknownFailure() when unknown != null:
+return validation(_that.fieldErrors);case NotFoundFailure() when notFound != null:
+return notFound();case RejectedFailure() when rejected != null:
+return rejected(_that.code,_that.message,_that.details);case UnknownFailure() when unknown != null:
 return unknown(_that.message);case _:
   return null;
 
@@ -461,6 +473,114 @@ class _$ValidationFailureCopyWithImpl<$Res>
   return _then(ValidationFailure(
 fieldErrors: null == fieldErrors ? _self._fieldErrors : fieldErrors // ignore: cast_nullable_to_non_nullable
 as Map<String, List<String>>,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class NotFoundFailure implements Failure {
+  const NotFoundFailure();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotFoundFailure);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'Failure.notFound()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class RejectedFailure implements Failure {
+  const RejectedFailure({required this.code, this.message, final  Map<String, Object?> details = const {}}): _details = details;
+  
+
+ final  String code;
+ final  String? message;
+ final  Map<String, Object?> _details;
+@JsonKey() Map<String, Object?> get details {
+  if (_details is EqualUnmodifiableMapView) return _details;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_details);
+}
+
+
+/// Create a copy of Failure
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RejectedFailureCopyWith<RejectedFailure> get copyWith => _$RejectedFailureCopyWithImpl<RejectedFailure>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RejectedFailure&&(identical(other.code, code) || other.code == code)&&(identical(other.message, message) || other.message == message)&&const DeepCollectionEquality().equals(other._details, _details));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,code,message,const DeepCollectionEquality().hash(_details));
+
+@override
+String toString() {
+  return 'Failure.rejected(code: $code, message: $message, details: $details)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RejectedFailureCopyWith<$Res> implements $FailureCopyWith<$Res> {
+  factory $RejectedFailureCopyWith(RejectedFailure value, $Res Function(RejectedFailure) _then) = _$RejectedFailureCopyWithImpl;
+@useResult
+$Res call({
+ String code, String? message, Map<String, Object?> details
+});
+
+
+
+
+}
+/// @nodoc
+class _$RejectedFailureCopyWithImpl<$Res>
+    implements $RejectedFailureCopyWith<$Res> {
+  _$RejectedFailureCopyWithImpl(this._self, this._then);
+
+  final RejectedFailure _self;
+  final $Res Function(RejectedFailure) _then;
+
+/// Create a copy of Failure
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? code = null,Object? message = freezed,Object? details = null,}) {
+  return _then(RejectedFailure(
+code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,details: null == details ? _self._details : details // ignore: cast_nullable_to_non_nullable
+as Map<String, Object?>,
   ));
 }
 

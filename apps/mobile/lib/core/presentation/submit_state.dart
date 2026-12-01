@@ -1,4 +1,4 @@
-import '../../../../core/errors/failure.dart';
+import '../errors/failure.dart';
 
 /// Estado del envío de un formulario (login, registro).
 sealed class SubmitState {

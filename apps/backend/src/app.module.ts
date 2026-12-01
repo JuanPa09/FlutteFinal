@@ -2,7 +2,10 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { validateEnv } from './core/config/env.validation.js';
 import { PrismaModule } from './core/prisma/prisma.module.js';
+import { StorageModule } from './core/storage/storage.module.js';
+import { SecurityModule } from './core/security/security.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { AgentsModule } from './agents/agents.module.js';
 
 @Module({
   imports: [
@@ -12,7 +15,10 @@ import { AuthModule } from './auth/auth.module.js';
       validate: validateEnv,
     }),
     PrismaModule,
+    StorageModule,
+    SecurityModule,
     AuthModule,
+    AgentsModule,
   ],
 })
 export class AppModule {}

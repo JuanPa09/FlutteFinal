@@ -55,6 +55,13 @@ Failure _fromResponse(Response<Object?>? response) {
     'VALIDATION_ERROR' => Failure.validation(
       fieldErrors: _fieldErrors(detailsMap['fields']),
     ),
+    'NOT_FOUND' => const Failure.notFound(),
+    final String code when status != null && status >= 400 && status < 500 =>
+      Failure.rejected(
+        code: code,
+        message: body['message'] as String?,
+        details: detailsMap,
+      ),
     _ => Failure.unknown(message: body['message'] as String?),
   };
 }

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:docagents/features/admin_home/presentation/admin_home_screen.dart';
+import 'package:docagents/features/agents/presentation/screens/agents_list_screen.dart';
 import 'package:docagents/features/auth/domain/entities/user.dart';
 import 'package:docagents/features/auth/presentation/screens/login_screen.dart';
 import 'package:docagents/features/consumer_home/presentation/consumer_home_screen.dart';
@@ -11,7 +11,10 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/auth_fixtures.dart';
 import '../../../helpers/pump_app.dart';
 
-final _logoutButton = find.widgetWithText(OutlinedButton, 'Cerrar sesión');
+final _consumerLogoutButton = find.widgetWithText(
+  OutlinedButton,
+  'Cerrar sesión',
+);
 final _confirmButton = find.widgetWithText(FilledButton, 'Cerrar sesión');
 
 void main() {
@@ -28,19 +31,45 @@ void main() {
     await pumpApp(tester, repository);
   }
 
-  testWidgets('RN-1.9: ambos homes muestran "Cerrar sesión"', (tester) async {
-    await signedInAs(tester, adminUser);
-    expect(find.byType(AdminHomeScreen), findsOneWidget);
-    expect(_logoutButton, findsOneWidget);
+  /// Consumidor: botón en su home (RN-1.9). Admin: menú de cuenta en "Mis agentes" (spec 002, CA-4).
+  Future<void> startLogout(WidgetTester tester, User user) async {
+    if (user.isAdmin) {
+      await tester.tap(find.byTooltip('Cuenta'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cerrar sesión'));
+    } else {
+      await tester.tap(_consumerLogoutButton);
+    }
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('RN-1.9: el home del consumidor muestra "Cerrar sesión"', (
+    tester,
+  ) async {
+    await signedInAs(tester, consumerUser);
+    expect(_consumerLogoutButton, findsOneWidget);
   });
+
+  testWidgets(
+    'spec 002 CA-4: "Mis agentes" ofrece cerrar sesión en el menú de cuenta',
+    (tester) async {
+      await signedInAs(tester, adminUser);
+      expect(find.byType(AgentsListScreen), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Cuenta'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Carlos Ruiz'), findsOneWidget);
+      expect(find.text('carlos@tienda.com'), findsOneWidget);
+      expect(find.text('Cerrar sesión'), findsOneWidget);
+    },
+  );
 
   testWidgets('CA-15: pide confirmación antes de cerrar sesión', (
     tester,
   ) async {
     await signedInAs(tester, consumerUser);
-
-    await tester.tap(_logoutButton);
-    await tester.pumpAndSettle();
+    await startLogout(tester, consumerUser);
 
     expect(find.text('¿Cerrar sesión?'), findsOneWidget);
     expect(
@@ -54,9 +83,8 @@ void main() {
 
   testWidgets('cancelar no cierra la sesión', (tester) async {
     await signedInAs(tester, consumerUser);
+    await startLogout(tester, consumerUser);
 
-    await tester.tap(_logoutButton);
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
 
@@ -71,9 +99,8 @@ void main() {
   ]) {
     testWidgets('CA-15: el $role confirma y vuelve al login', (tester) async {
       await signedInAs(tester, user);
+      await startLogout(tester, user);
 
-      await tester.tap(_logoutButton);
-      await tester.pumpAndSettle();
       await tester.tap(_confirmButton);
       await tester.pumpAndSettle();
 
@@ -95,8 +122,7 @@ void main() {
     when(() => repository.logout()).thenAnswer((_) => pending.future);
     await signedInAs(tester, consumerUser);
 
-    await tester.tap(_logoutButton);
-    await tester.pumpAndSettle();
+    await startLogout(tester, consumerUser);
     await tester.tap(_confirmButton);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));

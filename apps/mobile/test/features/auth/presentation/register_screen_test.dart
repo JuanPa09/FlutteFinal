@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:docagents/core/errors/failure.dart';
 import 'package:docagents/core/router/app_routes.dart';
-import 'package:docagents/features/admin_home/presentation/admin_home_screen.dart';
+import 'package:docagents/features/agents/presentation/screens/agents_list_screen.dart';
 import 'package:docagents/features/auth/domain/entities/registration_data.dart';
 import 'package:docagents/features/auth/domain/entities/role.dart';
 import 'package:docagents/features/auth/domain/entities/user.dart';
@@ -150,7 +150,7 @@ void main() {
         verify(() => repository.register(captureAny())).captured.single
             as RegistrationData;
     expect(sent.businessName, 'Tienda Natural');
-    expect(find.byType(AdminHomeScreen), findsOneWidget);
+    expect(find.byType(AgentsListScreen), findsOneWidget);
     expect(find.text('Tienda Natural'), findsOneWidget);
   });
 

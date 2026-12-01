@@ -97,7 +97,35 @@ void main() {
       );
     });
 
-    test('códigos desconocidos o cuerpos inválidos → unknown', () {
+    test('NOT_FOUND → notFound (spec 002, CA-22)', () {
+      expect(
+        mapDioException(badResponse(404, errorBody('NOT_FOUND'))),
+        const Failure.notFound(),
+      );
+    });
+
+    test('otros códigos 4xx → rejected con código, mensaje y detalles', () {
+      expect(
+        mapDioException(
+          badResponse(409, errorBody('AGENT_LIMIT_REACHED', {'max': 20})),
+        ),
+        const Failure.rejected(
+          code: 'AGENT_LIMIT_REACHED',
+          message: 'msg',
+          details: {'max': 20},
+        ),
+      );
+      expect(
+        mapDioException(badResponse(429, errorBody('TOO_MANY_REQUESTS'))),
+        isA<RejectedFailure>().having(
+          (f) => f.code,
+          'code',
+          'TOO_MANY_REQUESTS',
+        ),
+      );
+    });
+
+    test('errores 5xx o cuerpos inválidos → unknown', () {
       expect(
         mapDioException(badResponse(500, errorBody('INTERNAL_ERROR'))),
         isA<UnknownFailure>(),
@@ -107,7 +135,7 @@ void main() {
         isA<UnknownFailure>(),
       );
       expect(
-        mapDioException(badResponse(429, errorBody('TOO_MANY_REQUESTS'))),
+        mapDioException(badResponse(400, {'sin': 'code'})),
         isA<UnknownFailure>(),
       );
     });

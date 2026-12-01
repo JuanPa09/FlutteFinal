@@ -3,3 +3,6 @@ node_modules
 .env
 
 /src/generated/prisma
+
+# Archivos subidos por los admins (spec 002)
+/storage

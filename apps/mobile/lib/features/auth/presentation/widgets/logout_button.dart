@@ -18,30 +18,12 @@ class _LogoutButtonState extends ConsumerState<LogoutButton> {
   bool _loggingOut = false;
 
   Future<void> _onPressed() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        icon: const Icon(Icons.logout),
-        title: const Text('¿Cerrar sesión?'),
-        content: const Text(
-          'Tendrás que ingresar tu correo y contraseña para volver a entrar.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Cerrar sesión'),
-          ),
-        ],
-      ),
+    // El indicador aparece solo después de confirmar, nunca detrás del diálogo.
+    await confirmAndLogout(
+      context,
+      ref,
+      onConfirmed: () => setState(() => _loggingOut = true),
     );
-    if (confirmed != true || !mounted) return;
-
-    setState(() => _loggingOut = true);
-    await ref.read(sessionControllerProvider.notifier).logout();
     if (mounted) setState(() => _loggingOut = false);
   }
 
@@ -58,4 +40,36 @@ class _LogoutButtonState extends ConsumerState<LogoutButton> {
       label: const Text('Cerrar sesión'),
     );
   }
+}
+
+/// Pide confirmación y, si el usuario acepta, cierra la sesión (CA-15).
+/// La usan el botón del consumidor y el menú de cuenta del admin (spec 002, CA-4).
+Future<void> confirmAndLogout(
+  BuildContext context,
+  WidgetRef ref, {
+  VoidCallback? onConfirmed,
+}) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      icon: const Icon(Icons.logout),
+      title: const Text('¿Cerrar sesión?'),
+      content: const Text(
+        'Tendrás que ingresar tu correo y contraseña para volver a entrar.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: const Text('Cerrar sesión'),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return;
+  onConfirmed?.call();
+  await ref.read(sessionControllerProvider.notifier).logout();
 }
