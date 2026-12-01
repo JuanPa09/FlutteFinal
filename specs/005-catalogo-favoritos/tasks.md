@@ -12,7 +12,7 @@
 - [x] **T4** — Imagen: `GET /agents/:id/avatar` para consumidores si el agente está Publicado + e2e · RN-5.5
 
 ## App (`apps/mobile`)
-- [ ] **T5** — Feature `catalog`: dominio, datos, repositorio y casos de uso + tests · —
+- [x] **T5** — Feature `catalog`: dominio, datos, repositorio y casos de uso + tests · —
 - [ ] **T6** — `AgentPublicCard` con negocio y `trailing`; la vista previa del admin muestra el negocio + tests · CA-2
 - [ ] **T7** — Área del consumidor: `StatefulShellRoute` con Explorar y Favoritos, menú "Cuenta"; se quita la pantalla provisional + tests · CA-17
 - [ ] **T8** — Explorar: búsqueda con espera, filtro, carga progresiva, actualizar, vacío, sin resultados y errores + tests · CA-1 a CA-8, CA-18
