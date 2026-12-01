@@ -14,7 +14,9 @@ Una única política, `UrlSafetyPolicy` (módulo `core/security` del backend), q
 
 1. **Al registrar la URL** (spec 002). Se rechaza si:
    - el esquema no es `http` o `https`, o la URL trae credenciales (`user:pass@`);
-   - el host es `localhost`, termina en `.localhost`, `.local` o `.internal`, o es una IP literal no pública;
+   - el host es `localhost`, termina en `.localhost`, `.local`, `.internal`, `.lan` o `.home.arpa`, es un nombre de una sola
+     palabra sin punto (como `intranet`), o es una IP literal no pública (incluidas formas como `2130706433` o `0x7f.1`,
+     que el parser de URL convierte a `127.0.0.1`);
    - el host resuelve por DNS a alguna IP no pública. Si el DNS falla, se acepta: la existencia de la página se comprueba en la spec 003.
 2. **Al descargar** (spec 003) y **al conectar** (spec 010). Se vuelve a resolver y validar el destino **en ese momento**,
    y en cada redirección. Esto cubre el *DNS rebinding*: un dominio que al registrarse apuntaba a una IP pública y después cambia a una privada.
