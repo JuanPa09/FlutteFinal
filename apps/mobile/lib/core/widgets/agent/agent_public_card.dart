@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
-/// Tarjeta del agente en el catálogo de los consumidores (spec 004, CA-11; la usa la 005).
+/// Tarjeta del agente en el catálogo de los consumidores (spec 004, CA-11; spec 005, CA-2).
 class AgentPublicCard extends StatelessWidget {
   const AgentPublicCard({
     required this.avatar,
     required this.name,
     required this.takesOrders,
+    this.businessName,
     this.description,
+    this.trailing,
     this.onTap,
     super.key,
   });
@@ -14,7 +16,13 @@ class AgentPublicCard extends StatelessWidget {
   /// Normalmente un `AgentAvatar` de 56 px.
   final Widget avatar;
   final String name;
+
+  /// Spec 005, CA-2 (acordado en la 001): "de Tienda Natural".
+  final String? businessName;
   final String? description;
+
+  /// Spec 005: p. ej. el botón de favorito, arriba a la derecha.
+  final Widget? trailing;
 
   /// Agente de Ventas: muestra la etiqueta "Toma pedidos".
   final bool takesOrders;
@@ -45,6 +53,16 @@ class AgentPublicCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    if (businessName case final business?
+                        when business.isNotEmpty)
+                      Text(
+                        'de $business',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
                     if (description case final description?) ...[
                       const SizedBox(height: 4),
                       Text(
@@ -63,6 +81,10 @@ class AgentPublicCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (trailing case final trailing?) ...[
+                const SizedBox(width: 4),
+                trailing,
+              ],
             ],
           ),
         ),

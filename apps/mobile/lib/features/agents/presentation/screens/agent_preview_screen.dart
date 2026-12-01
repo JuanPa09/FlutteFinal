@@ -5,6 +5,7 @@ import '../../../../core/widgets/agent/agent_public_card.dart';
 import '../../../../core/widgets/agent/chat_welcome_view.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/message_banner.dart';
+import '../../../auth/presentation/controllers/current_user.dart';
 import '../../domain/entities/agent.dart';
 import '../../domain/entities/agent_analysis.dart';
 import '../agent_messages.dart';
@@ -46,7 +47,7 @@ class AgentPreviewScreen extends ConsumerWidget {
   }
 }
 
-class _PreviewView extends StatelessWidget {
+class _PreviewView extends ConsumerWidget {
   const _PreviewView({required this.agent});
 
   final AgentDetail agent;
@@ -59,8 +60,9 @@ class _PreviewView extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final businessName = ref.watch(currentUserProvider)?.businessName;
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -96,6 +98,8 @@ class _PreviewView extends StatelessWidget {
                       AgentPublicCard(
                         avatar: _avatar(56),
                         name: agent.name,
+                        // Spec 005, CA-2: el negocio del admin, como lo verán.
+                        businessName: businessName,
                         description: agent.description,
                         takesOrders: agent.effectiveType == AgentType.sales,
                       ),
