@@ -6,7 +6,7 @@
 > y se hace un commit `feat|test|chore(agents): … [spec-002]`.
 
 ## Backend (`apps/backend`)
-- [ ] **T1** — Prisma: `Agent`, `Source` y enums + migración; variables `STORAGE_DIR`, `MAX_*` validadas; `storage/` en `.gitignore` · —
+- [x] **T1** — Prisma: `Agent`, `Source` y enums + migración; variables `STORAGE_DIR`, `MAX_*` validadas; `storage/` en `.gitignore` · —
 - [ ] **T2** — `FileStorage` + `LocalFileStorage` (protección de *path traversal*) + unit tests · RN-2.7, RN-2.8
 - [ ] **T3** — `UrlNormalizer` + `UrlSafetyPolicy` (ADR-0005) en `core/security` + unit tests · CA-16, CA-17, CA-18
 - [ ] **T4** — `FileInspector` (extensión + contenido) + unit tests · CA-12, CA-13, CA-14

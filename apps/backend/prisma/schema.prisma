@@ -33,6 +33,7 @@ model User {
   createdAt           DateTime       @default(now())
   updatedAt           DateTime       @updatedAt
   refreshTokens       RefreshToken[]
+  agents              Agent[]
 
   @@map("users")
 }
@@ -50,4 +51,62 @@ model RefreshToken {
 
   @@index([userId])
   @@map("refresh_tokens")
+}
+
+// --- Spec 002: Gestión de agentes ---
+
+enum AgentStatus {
+  DRAFT
+  /// Se usa a partir de la spec 004
+  PUBLISHED
+}
+
+enum SourceType {
+  FILE
+  URL
+}
+
+enum SourceStatus {
+  /// La spec 003 agrega PROCESSING, READY y FAILED
+  PENDING
+}
+
+model Agent {
+  id          String      @id @default(uuid())
+  ownerId     String
+  owner       User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name        String
+  /// name.trim().toLowerCase(): unicidad sin distinguir mayúsculas (RN-2.3)
+  nameKey     String
+  description String?
+  status      AgentStatus @default(DRAFT)
+  createdAt   DateTime    @default(now())
+  /// También se actualiza al agregar o quitar fuentes (CA-2)
+  updatedAt   DateTime    @updatedAt
+  sources     Source[]
+
+  @@unique([ownerId, nameKey])
+  @@index([ownerId, updatedAt])
+  @@map("agents")
+}
+
+model Source {
+  id         String       @id @default(uuid())
+  agentId    String
+  agent      Agent        @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  type       SourceType
+  status     SourceStatus @default(PENDING)
+  /// FILE: nombre mostrado (nunca se usa como ruta)
+  fileName   String?
+  mimeType   String?
+  sizeBytes  Int?
+  /// FILE: agents/{agentId}/{sourceId}; nunca se expone (RN-2.7)
+  storageKey String?
+  /// URL normalizada (CA-18)
+  url        String?
+  createdAt  DateTime     @default(now())
+
+  @@unique([agentId, url])
+  @@index([agentId])
+  @@map("sources")
 }
