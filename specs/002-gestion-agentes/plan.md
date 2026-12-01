@@ -1,7 +1,7 @@
 # Plan 002 — Gestión de agentes
 
 - **Spec:** [spec.md](./spec.md) (Aprobada)
-- **Estado:** En revisión
+- **Estado:** Aprobado (2026-11-30)
 
 ## 1. Resumen técnico
 **Backend:** se agrega el módulo `agents` con CRUD de agentes y sus fuentes. Cada consulta se filtra por `ownerId`, así un admin
