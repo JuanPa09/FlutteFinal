@@ -77,6 +77,7 @@ class AgentDetailController extends AsyncNotifier<AgentDetail> {
         effectiveType: analysis.effectiveType,
       ),
     );
+    await _reloadQuietly(); // spec 004: cambian los requisitos y la atención
   }
 
   /// CA-21
@@ -86,6 +87,17 @@ class AgentDetailController extends AsyncNotifier<AgentDetail> {
       currency,
     );
     _update((agent) => agent.copyWith(analysis: analysis));
+    await _reloadQuietly(); // spec 004: cambian los requisitos y la atención
+  }
+
+  /// La acción ya se aplicó: si la recarga falla, la corrige el próximo ciclo o la
+  /// próxima vez que se abra el detalle.
+  Future<void> _reloadQuietly() async {
+    try {
+      await reload();
+    } on Failure {
+      // Se conserva lo que se ve.
+    }
   }
 
   /// Vuelve a pedir el detalle sin indicador de carga (también lo usa el polling).
@@ -151,6 +163,9 @@ class AgentDetailController extends AsyncNotifier<AgentDetail> {
         updatedAt: DateTime.now(),
       ),
     );
+    // El servidor vuelve a analizar el agente: se trae el estado nuevo (y así se
+    // reanuda la consulta periódica y se actualizan los requisitos para publicar).
+    await _reloadQuietly();
   }
 
   /// CA-9. Cancela antes las subidas en curso de este agente (caso borde §6).
@@ -160,6 +175,16 @@ class AgentDetailController extends AsyncNotifier<AgentDetail> {
     }
     await ref.read(deleteAgentProvider)(agentId);
     ref.invalidate(agentsListProvider);
+  }
+
+  /// Spec 004, CA-14, CA-16
+  Future<void> publish() async {
+    replace(await ref.read(publishAgentProvider)(agentId));
+  }
+
+  /// Spec 004, CA-17
+  Future<void> unpublish() async {
+    replace(await ref.read(unpublishAgentProvider)(agentId));
   }
 
   /// Spec 004, CA-8: la versión nueva hace que la imagen se descargue otra vez.

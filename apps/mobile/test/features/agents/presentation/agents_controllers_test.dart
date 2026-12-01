@@ -130,11 +130,31 @@ void main() {
     test('CA-20: quitar una fuente la saca del detalle', () async {
       when(() => repository.deleteSource('a1', 's2')).thenAnswer((_) async {});
       final c = await loaded();
+      when(() => repository.getAgent('a1')).thenAnswer((_) async => detail());
 
       await c.read(agentDetailProvider('a1').notifier).deleteSource('s2');
 
       expect(c.read(agentDetailProvider('a1')).value!.sources, isEmpty);
+      // Spec 004: vuelve a pedir el detalle (requisitos y análisis nuevos).
+      verify(() => repository.getAgent('a1')).called(2);
     });
+
+    test(
+      'spec 004: si la recarga falla, la fuente igual sale del detalle',
+      () async {
+        when(
+          () => repository.deleteSource('a1', 's2'),
+        ).thenAnswer((_) async {});
+        final c = await loaded();
+        when(
+          () => repository.getAgent('a1'),
+        ).thenThrow(const Failure.network());
+
+        await c.read(agentDetailProvider('a1').notifier).deleteSource('s2');
+
+        expect(c.read(agentDetailProvider('a1')).value!.sources, isEmpty);
+      },
+    );
 
     test('CA-9: eliminar el agente invalida la lista', () async {
       when(() => repository.deleteAgent('a1')).thenAnswer((_) async {});

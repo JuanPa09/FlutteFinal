@@ -209,7 +209,12 @@ void main() {
 
   group('quitar fuente (CA-20)', () {
     testWidgets('pide confirmación y la quita', (tester) async {
-      when(() => agents.deleteSource('a1', 's2')).thenAnswer((_) async {});
+      when(() => agents.deleteSource('a1', 's2')).thenAnswer((_) async {
+        // Spec 004: después de quitarla la app vuelve a pedir el detalle.
+        when(
+          () => agents.getAgent('a1'),
+        ).thenAnswer((_) async => detail(sources: [urlSource]));
+      });
       await openDetail(tester);
 
       await tester.tap(find.byTooltip('Quitar fuente').first);
