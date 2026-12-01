@@ -1,6 +1,6 @@
 # Spec 005 — Catálogo y favoritos
 
-- **Estado:** Aprobada
+- **Estado:** Aprobada · **Implementada y validada** ([validation.md](./validation.md))
 - **Depende de:** 000 (Aprobada), 001 (Implementada), 004 (Implementada)
 - **Última actualización:** 2026-12-01
 
@@ -99,3 +99,4 @@ Todas las propuestas se aceptaron y ya están incorporadas en la spec:
 |---|---|
 | 2026-12-01 | Creación |
 | 2026-12-01 | Preguntas resueltas e incorporadas. Spec aprobada. |
+| 2026-12-01 | Implementación completa (T1–T11). Los 20 CA validados con pruebas automáticas, incluida la integración en simulador. |

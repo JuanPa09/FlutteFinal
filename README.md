@@ -17,7 +17,8 @@ El proyecto se desarrolla con **Spec-Driven Development**. Empieza por:
 | [002](specs/002-gestion-agentes/) | Gestión de agentes | ✅ Implementada y validada ([validación](specs/002-gestion-agentes/validation.md)) |
 | [003](specs/003-ingesta-clasificacion/) | Ingesta y clasificación | ✅ Implementada y validada ([validación](specs/003-ingesta-clasificacion/validation.md)) · evaluación con Claude real pendiente |
 | [004](specs/004-configuracion-publicacion/) | Configuración y publicación | ✅ Implementada y validada ([validación](specs/004-configuracion-publicacion/validation.md)) |
-| 005–010 | Ver [mapa de features](specs/000-producto/spec.md#7-mapa-de-features) | Pendientes |
+| [005](specs/005-catalogo-favoritos/) | Catálogo y favoritos | ✅ Implementada y validada ([validación](specs/005-catalogo-favoritos/validation.md)) |
+| 006–010 | Ver [mapa de features](specs/000-producto/spec.md#7-mapa-de-features) | Pendientes |
 
 ## Estructura
 
@@ -65,6 +66,9 @@ pero el análisis queda como "servicio de IA no configurado". Para desarrollar s
 **Imágenes de los agentes (spec 004).** El backend re-codifica toda imagen subida con `sharp` (WebP de 512×512, sin
 metadatos como la ubicación GPS) y la sirve por su propio endpoint ([ADR-0007](docs/adr/0007-imagenes-de-agentes.md)).
 `sharp` instala sus binarios con `npm install`; no hace falta compilar nada.
+
+**Búsqueda del catálogo (spec 005).** La búsqueda sin tildes usa la extensión `unaccent` de Postgres; la activa la
+migración y viene incluida en la imagen oficial de Postgres de `docker-compose.yml`.
 
 ### 3. App
 

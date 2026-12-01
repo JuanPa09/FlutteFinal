@@ -1,8 +1,13 @@
-// Utilidades compartidas por las pruebas de integración (specs 001 a 004).
+// Utilidades compartidas por las pruebas de integración (specs 001 a 005).
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:docagents/app.dart';
 import 'package:docagents/composition_root.dart';
+import 'package:docagents/core/config/env.dart';
+import 'package:docagents/core/network/dio_client.dart';
 import 'package:docagents/features/agents/domain/entities/picked_file.dart';
 import 'package:docagents/features/agents/domain/entities/picked_image.dart';
 import 'package:docagents/features/agents/domain/repositories/file_picker_service.dart';
@@ -136,4 +141,79 @@ class FixedImagePicker implements ImagePickerService {
 
   @override
   Future<PickedImage?> pickSquareImage() async => next;
+}
+
+/// Spec 005: prepara datos llamando directamente al backend (sin pasar por la app),
+/// para no repetir en pantalla los flujos que ya prueban las specs 002 a 004.
+class ApiSeeder {
+  ApiSeeder() : _dio = createDio(baseUrl: Env.apiBaseUrl);
+
+  final Dio _dio;
+  String? _token;
+
+  Options get _auth => Options(headers: {'Authorization': 'Bearer $_token'});
+
+  Future<void> registerAdmin(String email, {required String business}) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/auth/register',
+      data: {
+        'fullName': 'Admin de $business',
+        'email': email,
+        'password': password,
+        'role': 'ADMIN',
+        'businessName': business,
+      },
+    );
+    _token = response.data!['accessToken'] as String;
+  }
+
+  /// Crea el agente, sube [document], espera el análisis (worker + IA falsa) y lo publica.
+  Future<String> publishAgent({
+    required String name,
+    required String description,
+    required String document,
+  }) async {
+    final created = await _dio.post<Map<String, dynamic>>(
+      '/agents',
+      data: {'name': name, 'description': description},
+      options: _auth,
+    );
+    final id = created.data!['id'] as String;
+    await _dio.post<void>(
+      '/agents/$id/sources/files',
+      data: FormData.fromMap({
+        'file': MultipartFile.fromBytes(
+          utf8.encode(document),
+          filename: 'documento.txt',
+        ),
+      }),
+      options: _auth,
+    );
+    final end = DateTime.now().add(const Duration(seconds: 40));
+    while (true) {
+      final detail = await _dio.get<Map<String, dynamic>>(
+        '/agents/$id',
+        options: _auth,
+      );
+      final publication = detail.data!['publication'] as Map<String, dynamic>;
+      if (publication['canPublish'] == true) break;
+      if (DateTime.now().isAfter(end)) {
+        throw TestFailure('El agente $name no quedó listo para publicar');
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+    await _dio.post<void>('/agents/$id/publish', options: _auth);
+    return id;
+  }
+
+  Future<void> uploadAvatar(String agentId, Uint8List image) => _dio.put<void>(
+    '/agents/$agentId/avatar',
+    data: FormData.fromMap({
+      'image': MultipartFile.fromBytes(image, filename: 'logo.png'),
+    }),
+    options: _auth,
+  );
+
+  Future<void> unpublish(String agentId) =>
+      _dio.post<void>('/agents/$agentId/unpublish', options: _auth);
 }

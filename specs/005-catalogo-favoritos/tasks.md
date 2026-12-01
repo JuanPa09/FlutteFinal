@@ -20,4 +20,4 @@
 - [x] **T10** — Ficha del agente: encabezado, bienvenida y preguntas sin poder enviar, "Conversar" deshabilitado, no disponible + tests · CA-9 a CA-12
 
 ## Validación
-- [ ] **T11** — Integración en simulador (preparación por HTTP), README, `validation.md`, todas las suites · todos
+- [x] **T11** — Integración en simulador (preparación por HTTP), README, `validation.md`, todas las suites · todos
