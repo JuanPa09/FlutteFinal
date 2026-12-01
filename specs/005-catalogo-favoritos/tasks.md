@@ -6,7 +6,7 @@
 > y se hace un commit `feat|test|chore(catalog|mobile): … [spec-005]`. Esta spec no llama al LLM: no hay evaluación con costo.
 
 ## Backend (`apps/backend`)
-- [ ] **T1** — Prisma: `Favorite` e índice `(status, publishedAt)` + migración con la extensión `unaccent` · —
+- [x] **T1** — Prisma: `Favorite` e índice `(status, publishedAt)` + migración con la extensión `unaccent` · —
 - [ ] **T2** — Módulo `catalog`: búsqueda normalizada, cursor y consulta paginada; `GET /catalog/agents` y `GET /catalog/agents/:id` con vistas de campos explícitos + tests · CA-1 a CA-11, CA-19, CA-20, RN-5.1 a RN-5.3
 - [ ] **T3** — Favoritos: `GET/PUT/DELETE /catalog/favorites` (idempotentes, despublicados disponibles para quitar) + e2e · CA-12 a CA-16, CA-20, RN-5.4
 - [ ] **T4** — Imagen: `GET /agents/:id/avatar` para consumidores si el agente está Publicado + e2e · RN-5.5
