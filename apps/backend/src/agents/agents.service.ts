@@ -13,6 +13,7 @@ import {
   toDetail,
   toSummary,
 } from './agents.types.js';
+import { UpdateAgentConfigDto } from './dto/agent-config.dto.js';
 import { CreateAgentDto, UpdateAgentDto } from './dto/agent.dto.js';
 
 const isUniqueViolation = (error: unknown) =>
@@ -101,6 +102,27 @@ export class AgentsService {
       if (isUniqueViolation(error)) throw AgentErrors.nameTaken();
       throw error;
     }
+  }
+
+  /** Spec 004, CA-1 a CA-7: reemplaza toda la configuración y se aplica de inmediato (RN-4.6). */
+  async updateConfig(
+    ownerId: string,
+    id: string,
+    dto: UpdateAgentConfigDto,
+  ): Promise<AgentDetail> {
+    await this.assertOwned(ownerId, id);
+    const agent = await this.prisma.agent.update({
+      where: { id },
+      data: {
+        welcomeMessage: dto.welcomeMessage ?? null,
+        tone: dto.tone,
+        extraInstructions: dto.extraInstructions ?? null,
+        suggestedQuestions: dto.suggestedQuestions,
+        fallbackContact: dto.fallbackContact ?? null,
+      },
+      include: detailInclude,
+    });
+    return toDetail(agent);
   }
 
   /** CA-9, RN-2.8, RN-2.9 */

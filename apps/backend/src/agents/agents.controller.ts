@@ -8,12 +8,14 @@ import {
   Param,
   Patch,
   Post,
+  Put,
 } from '@nestjs/common';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import type { AuthenticatedUser } from '../auth/decorators/current-user.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { AgentsService } from './agents.service.js';
 import { AgentDetail, AgentSummary } from './agents.types.js';
+import { UpdateAgentConfigDto } from './dto/agent-config.dto.js';
 import { CreateAgentDto, UpdateAgentDto } from './dto/agent.dto.js';
 
 @Roles('ADMIN')
@@ -50,6 +52,16 @@ export class AgentsController {
     @Body() dto: UpdateAgentDto,
   ): Promise<AgentDetail> {
     return this.agents.update(user.id, id, dto);
+  }
+
+  /** Spec 004, CA-1 a CA-7 */
+  @Put(':id/config')
+  updateConfig(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+    @Body() dto: UpdateAgentConfigDto,
+  ): Promise<AgentDetail> {
+    return this.agents.updateConfig(user.id, id, dto);
   }
 
   @Delete(':id')
