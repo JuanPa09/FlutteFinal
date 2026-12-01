@@ -70,6 +70,12 @@ export class EnvironmentVariables {
   @Min(1)
   MAX_SOURCES_PER_AGENT: number = 20;
 
+  /** Spec 004: tamaño máximo de la imagen del agente (RN-4.2). */
+  @IsInt()
+  @Min(1)
+  @Max(20)
+  MAX_AVATAR_MB: number = 5;
+
   // --- Spec 003: ingesta y análisis ---
 
   /** Opcional: sin credenciales el análisis queda en AI_NOT_CONFIGURED. */

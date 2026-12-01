@@ -57,8 +57,14 @@ model RefreshToken {
 
 enum AgentStatus {
   DRAFT
-  /// Se usa a partir de la spec 004
   PUBLISHED
+}
+
+/// Spec 004, CA-3: Profesional, Cercano, Breve y directo
+enum AgentTone {
+  PROFESSIONAL
+  FRIENDLY
+  CONCISE
 }
 
 enum SourceType {
@@ -105,6 +111,26 @@ model Agent {
   typeOverride        AgentType?
   /// ISO 4217 elegido por el admin (CA-21)
   currencyOverride    String?
+
+  // --- Spec 004: comportamiento (RN-4.2) ---
+  /// null = se usa la bienvenida predeterminada, calculada con el nombre (CA-2)
+  welcomeMessage      String?
+  tone                AgentTone       @default(PROFESSIONAL)
+  /// Nunca se envía a los consumidores (CA-21)
+  extraInstructions   String?
+  /// Hasta 4, en el orden que eligió el admin
+  suggestedQuestions  String[]        @default([])
+  fallbackContact     String?
+
+  // --- Spec 004: imagen (ADR-0007) ---
+  /// Clave en FileStorage: agents/{id}/avatar.webp
+  avatarKey           String?
+  /// 16 hex del sha256 del WebP: ETag y clave de caché de la app
+  avatarVersion       String?
+
+  // --- Spec 004: publicación ---
+  /// Última publicación (CA-16); se conserva al despublicar
+  publishedAt         DateTime?
 
   @@unique([ownerId, nameKey])
   @@index([ownerId, updatedAt])
