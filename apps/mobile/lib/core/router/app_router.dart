@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/agents/presentation/screens/agent_behavior_screen.dart';
 import '../../features/agents/presentation/screens/agent_detail_screen.dart';
 import '../../features/agents/presentation/screens/agent_form_screen.dart';
 import '../../features/agents/presentation/screens/agents_list_screen.dart';
@@ -60,6 +61,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: 'catalog',
                 builder: (_, state) =>
                     CatalogScreen(agentId: state.pathParameters['id']!),
+              ),
+              GoRoute(
+                path: 'behavior',
+                builder: (_, state) =>
+                    AgentBehaviorScreen(agentId: state.pathParameters['id']!),
               ),
             ],
           ),

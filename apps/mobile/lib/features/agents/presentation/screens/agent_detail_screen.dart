@@ -11,6 +11,7 @@ import '../../data/agents_data_providers.dart';
 import '../../domain/entities/agent.dart';
 import '../../domain/entities/source.dart';
 import '../agent_messages.dart';
+import '../behavior_labels.dart';
 import '../controllers/agent_detail_controller.dart';
 import '../controllers/upload_queue_controller.dart';
 import '../widgets/add_url_dialog.dart';
@@ -243,6 +244,15 @@ class _AgentDetailView extends ConsumerWidget {
                   ),
                 ],
               ),
+            ),
+            const Divider(height: 1),
+            // Spec 004
+            ListTile(
+              leading: const Icon(Icons.tune),
+              title: const Text('Comportamiento'),
+              subtitle: Text(behaviorSummary(agent.config)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(AppRoutes.agentBehavior(agent.id)),
             ),
             const Divider(height: 1),
             KnowledgeSection(agent: agent), // spec 003

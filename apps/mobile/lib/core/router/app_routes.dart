@@ -15,4 +15,7 @@ abstract final class AppRoutes {
 
   // Spec 003
   static String agentCatalog(String id) => '/admin/agents/$id/catalog';
+
+  // Spec 004
+  static String agentBehavior(String id) => '/admin/agents/$id/behavior';
 }

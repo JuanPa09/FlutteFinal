@@ -6,6 +6,8 @@ import 'package:docagents/features/agents/data/agents_data_providers.dart';
 import 'package:docagents/features/agents/domain/entities/picked_file.dart';
 import 'package:docagents/features/agents/domain/entities/source.dart';
 import 'package:docagents/features/agents/domain/repositories/file_picker_service.dart';
+import 'package:docagents/features/agents/presentation/widgets/source_tile.dart';
+import 'package:docagents/features/agents/presentation/widgets/upload_item_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -212,6 +214,7 @@ void main() {
     await openDetail(tester);
     await tester.tap(find.text('Subir archivo'));
     await tester.pumpAndSettle();
-    expect(find.byType(ListTile), findsNothing);
+    expect(find.byType(UploadItemTile), findsNothing);
+    expect(find.byType(SourceTile), findsNothing);
   });
 }
