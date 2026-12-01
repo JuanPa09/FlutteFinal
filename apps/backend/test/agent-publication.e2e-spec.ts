@@ -426,4 +426,135 @@ describe('Publicación (spec 004)', () => {
       await unpublish(consumer).expect(403);
     });
   });
+
+  describe('agente Publicado que cambia (CA-19, RN-4.8)', () => {
+    /** Simula que la fuente falló al volver a procesarla y el worker reanaliza. */
+    const failAllSourcesAndReanalyze = async () => {
+      await ctx.prisma.source.updateMany({
+        where: { agentId },
+        data: { status: 'FAILED', failureCode: 'FETCH_FAILED' },
+      });
+      await worker.requestAnalysis(agentId);
+      await worker.runUntilIdle();
+    };
+
+    it('un Publicado sin fuentes Listas conserva su último conocimiento y necesita atención', async () => {
+      await publishable();
+      await publish().expect(200);
+      const before = (await detail()).analysis;
+
+      await failAllSourcesAndReanalyze();
+
+      const body = await detail();
+      expect(body.status).toBe('PUBLISHED');
+      expect(body.analysis).toMatchObject({
+        status: 'READY',
+        summary: before.summary,
+        productCount: 2,
+        analyzedAt: before.analyzedAt,
+      });
+      expect(body.attention).toEqual(['NO_READY_SOURCES']);
+      expect(await ctx.prisma.agentAnalysis.count({ where: { agentId } })).toBe(
+        1,
+      );
+    });
+
+    it('un Borrador en la misma situación sí pierde el análisis (003 CA-18)', async () => {
+      await publishable();
+      await failAllSourcesAndReanalyze();
+
+      const body = await detail();
+      expect(body.analysis.status).toBe('NONE');
+      expect(body.attention).toEqual([]);
+      expect(await ctx.prisma.agentAnalysis.count({ where: { agentId } })).toBe(
+        0,
+      );
+    });
+
+    it('cuando una fuente vuelve a estar Lista, el aviso desaparece y el conocimiento se renueva', async () => {
+      await publishable();
+      await publish().expect(200);
+      await failAllSourcesAndReanalyze();
+
+      await uploadAndProcess(catalog, 'nuevo.txt');
+
+      const body = await detail();
+      expect(body.attention).toEqual([]);
+      expect(body.status).toBe('PUBLISHED');
+    });
+
+    it('al despublicarlo sin fuentes Listas se limpia el conocimiento viejo', async () => {
+      await publishable();
+      await publish().expect(200);
+      await failAllSourcesAndReanalyze();
+
+      const { body } = await unpublish().expect(200);
+      expect(body.status).toBe('DRAFT');
+      expect(body.analysis.status).toBe('PENDING'); // la app consulta hasta que termine
+      expect(body.processing).toBe(true);
+
+      await worker.runUntilIdle();
+      const after = await detail();
+      expect(after.analysis.status).toBe('NONE');
+      expect(after.processing).toBe(false);
+    });
+
+    it('despublicar un agente sano no pide un análisis nuevo', async () => {
+      await publishable();
+      await publish().expect(200);
+
+      const { body } = await unpublish().expect(200);
+      expect(body.processing).toBe(false);
+      expect(body.analysis.status).toBe('READY');
+    });
+
+    it('volver a la sugerencia Ventas sin moneda → necesita atención hasta elegirla', async () => {
+      await describeAgent();
+      await uploadAndProcess(catalogWithoutCurrency);
+      await as(admin)
+        .put(`/agents/${agentId}/type`, { type: 'INFORMATIVE' })
+        .expect(200);
+      await publish().expect(200); // Informativo: no exige moneda
+
+      await as(admin)
+        .put(`/agents/${agentId}/type`, { type: 'SUGGESTED' })
+        .expect(200);
+      expect((await detail()).attention).toEqual(['CURRENCY_MISSING']);
+      expect((await listed()).attention).toEqual(['CURRENCY_MISSING']);
+
+      await as(admin)
+        .put(`/agents/${agentId}/currency`, { currency: 'GTQ' })
+        .expect(200);
+      expect((await detail()).attention).toEqual([]);
+    });
+
+    it('un análisis que falla definitivamente → necesita atención, con el conocimiento anterior', async () => {
+      await publishable();
+      await publish().expect(200);
+      await ctx.prisma.agent.update({
+        where: { id: agentId },
+        data: {
+          analysisStatus: 'FAILED',
+          analysisFailureCode: 'AI_UNAVAILABLE',
+        },
+      });
+
+      const body = await detail();
+      expect(body.attention).toEqual(['ANALYSIS_FAILED']);
+      expect(body.analysis.summary).not.toBeNull();
+      expect(body.status).toBe('PUBLISHED');
+    });
+
+    it('no avisa mientras se vuelve a procesar todo', async () => {
+      await publishable();
+      await publish().expect(200);
+
+      await as(admin).post(`/agents/${agentId}/reprocess`).expect(202);
+      expect((await detail()).attention).toEqual([]);
+      await worker.runUntilIdle();
+      const body = await detail();
+      expect(body.attention).toEqual([]);
+      expect(body.status).toBe('PUBLISHED');
+    });
+  });
 });

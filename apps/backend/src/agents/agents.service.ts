@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { AgentStatus, Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../core/prisma/prisma.service.js';
 import { FileStorage } from '../core/storage/file-storage.js';
+import { IngestionWorker } from '../ingestion/ingestion.worker.js';
 import { AgentErrors } from './agent-errors.js';
 import { AgentLimits } from './agent-limits.js';
 import {
@@ -29,6 +30,7 @@ export class AgentsService {
     private readonly prisma: PrismaService,
     private readonly storage: FileStorage,
     private readonly limits: AgentLimits,
+    private readonly worker: IngestionWorker,
   ) {}
 
   /** CA-1, CA-2 */
@@ -172,9 +174,13 @@ export class AgentsService {
     });
   }
 
-  /** Spec 004, CA-17: vuelve a Borrador y conserva todo. Idempotente. */
+  /**
+   * Spec 004, CA-17: vuelve a Borrador y conserva todo. Idempotente.
+   * RN-4.8: si conservaba conocimiento sin fuentes Listas, como Borrador vuelve a aplicar
+   * CA-18 de la 003: se pide un análisis y el worker borra la instantánea.
+   */
   async unpublish(ownerId: string, id: string): Promise<AgentDetail> {
-    return this.prisma.$transaction(async (tx) => {
+    const detail = await this.prisma.$transaction(async (tx) => {
       await this.lockOwned(tx, ownerId, id);
       return toDetail(
         await tx.agent.update({
@@ -184,6 +190,15 @@ export class AgentsService {
         }),
       );
     });
+    const staleKnowledge =
+      detail.analysis.status !== 'NONE' &&
+      !detail.processing &&
+      !detail.sources.some((s) => s.status === 'READY');
+    if (!staleKnowledge) return detail;
+
+    await this.worker.requestAnalysis(id);
+    this.worker.kick();
+    return this.get(ownerId, id);
   }
 
   /**

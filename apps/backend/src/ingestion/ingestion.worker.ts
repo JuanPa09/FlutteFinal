@@ -339,14 +339,22 @@ export class IngestionWorker implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  /**
+   * CA-18 de la 003: sin fuentes listas se borra el análisis. Spec 004, RN-4.8: un agente
+   * Publicado conserva su último conocimiento válido (la app muestra "Necesita atención").
+   * La fila se bloquea para no cruzarse con una publicación o despublicación.
+   */
   private async clearSnapshot(agentId: string): Promise<void> {
-    await this.prisma.$transaction([
-      this.prisma.agent.updateMany({
+    await this.prisma.$transaction(async (tx) => {
+      const rows = await tx.$queryRaw<{ status: string }[]>`
+        SELECT "status" FROM "agents" WHERE "id" = ${agentId} FOR UPDATE`;
+      if (rows.length === 0 || rows[0].status === 'PUBLISHED') return;
+      await tx.agent.update({
         where: { id: agentId },
         data: { currentAnalysisId: null },
-      }),
-      this.prisma.agentAnalysis.deleteMany({ where: { agentId } }),
-    ]);
+      });
+      await tx.agentAnalysis.deleteMany({ where: { agentId } });
+    });
   }
 
   /** Si llegó un pedido nuevo mientras corría (cambiaron las fuentes), se repite; si no, queda al día. */
