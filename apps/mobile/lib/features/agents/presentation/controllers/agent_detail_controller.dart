@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/presentation/no_retry.dart';
 import '../../domain/entities/agent.dart';
+import '../../domain/entities/agent_analysis.dart';
 import '../../domain/entities/source.dart';
 import '../providers/agents_usecase_providers.dart';
 import 'agents_list_controller.dart';
@@ -52,6 +53,38 @@ class AgentDetailController extends AsyncNotifier<AgentDetail> {
         processing: true,
       ),
     );
+  }
+
+  /// CA-17: vuelve a leer todas las fuentes y a analizar el agente.
+  Future<void> reprocess() async {
+    await ref.read(reprocessAgentProvider)(agentId);
+    await reload();
+  }
+
+  /// CA-19
+  Future<void> retryAnalysis() async {
+    await ref.read(retryAnalysisProvider)(agentId);
+    await reload();
+  }
+
+  /// CA-12 / CA-13
+  Future<void> setType(AgentTypeChoice choice) async {
+    final analysis = await ref.read(setAgentTypeProvider)(agentId, choice);
+    _update(
+      (agent) => agent.copyWith(
+        analysis: analysis,
+        effectiveType: analysis.effectiveType,
+      ),
+    );
+  }
+
+  /// CA-21
+  Future<void> setCurrency(String currency) async {
+    final analysis = await ref.read(setAgentCurrencyProvider)(
+      agentId,
+      currency,
+    );
+    _update((agent) => agent.copyWith(analysis: analysis));
   }
 
   /// Vuelve a pedir el detalle sin indicador de carga (también lo usa el polling).

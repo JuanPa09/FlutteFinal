@@ -184,7 +184,7 @@ void main() {
 
       container
           .read(agentDetailProvider('a1').notifier)
-          .sourceAdded(fileSource);
+          .sourceAdded(fileSource.copyWith(status: SourceStatus.pending));
       await _waitCycles(3);
 
       verify(() => repository.getAgent('a1')).called(2);

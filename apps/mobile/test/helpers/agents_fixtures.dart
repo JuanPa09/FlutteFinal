@@ -8,10 +8,12 @@ class MockAgentsRepository extends Mock implements AgentsRepository {}
 
 final created = DateTime.utc(2026, 11, 30, 9);
 
+/// Desde la spec 003 una fuente normalmente ya está Lista (los tests que necesitan
+/// otro estado lo indican con `copyWith(status: …)`).
 final urlSource = Source(
   id: 's1',
   type: SourceType.url,
-  status: SourceStatus.pending,
+  status: SourceStatus.ready,
   createdAt: created,
   url: 'https://docs.ejemplo.com/guia',
 );
@@ -19,7 +21,7 @@ final urlSource = Source(
 final fileSource = Source(
   id: 's2',
   type: SourceType.file,
-  status: SourceStatus.pending,
+  status: SourceStatus.ready,
   createdAt: created,
   fileName: 'catalogo.pdf',
   sizeBytes: 2048,

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/agents/presentation/screens/agent_detail_screen.dart';
 import '../../features/agents/presentation/screens/agent_form_screen.dart';
 import '../../features/agents/presentation/screens/agents_list_screen.dart';
+import '../../features/agents/presentation/screens/catalog_screen.dart';
 import '../../features/auth/presentation/controllers/session_controller.dart';
 import '../../features/auth/presentation/controllers/session_state.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
@@ -54,6 +55,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: 'edit',
                 builder: (_, state) =>
                     AgentFormScreen(agentId: state.pathParameters['id']),
+              ),
+              GoRoute(
+                path: 'catalog',
+                builder: (_, state) =>
+                    CatalogScreen(agentId: state.pathParameters['id']!),
               ),
             ],
           ),

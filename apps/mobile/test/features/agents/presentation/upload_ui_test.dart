@@ -74,10 +74,15 @@ void main() {
     tester,
   ) async {
     final release = Completer<void>();
+    final uploaded = fileSource.copyWith(
+      id: 'nuevo',
+      fileName: 'catalogo-2026.pdf',
+      status: SourceStatus.pending,
+    );
     uploadAnswers((picked, onProgress) async {
       onProgress?.call(450, 1000);
       await release.future;
-      return fileSource.copyWith(id: 'nuevo', fileName: picked.name);
+      return uploaded;
     });
     picker.next = [file('catalogo-2026.pdf')];
     await openDetail(tester);
@@ -90,8 +95,14 @@ void main() {
     expect(find.text('Subiendo… 45 %'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
 
+    // Spec 003: al terminar, la fuente queda Pendiente y la app consulta hasta que está Lista.
+    when(() => agents.getAgent('a1')).thenAnswer(
+      (_) async =>
+          detail(sources: [uploaded.copyWith(status: SourceStatus.ready)]),
+    );
     release.complete();
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump();
 
     expect(find.byType(LinearProgressIndicator), findsNothing);
     expect(
@@ -100,6 +111,10 @@ void main() {
     ); // ahora como fuente guardada
     expect(find.text('Pendiente de procesar'), findsOneWidget);
     expect(find.text('Fuentes (1)'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 3)); // un ciclo de consulta
+    await tester.pumpAndSettle();
+    expect(find.text('Lista'), findsOneWidget);
   });
 
   testWidgets('CA-12/CA-13: muestra el motivo de los archivos rechazados', (
