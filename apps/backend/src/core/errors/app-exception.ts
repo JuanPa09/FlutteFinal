@@ -10,7 +10,18 @@ export type ErrorCode =
   | 'FORBIDDEN'
   | 'NOT_FOUND'
   | 'TOO_MANY_REQUESTS'
-  | 'INTERNAL_ERROR';
+  | 'INTERNAL_ERROR'
+  // Spec 002
+  | 'AGENT_NAME_TAKEN'
+  | 'AGENT_LIMIT_REACHED'
+  | 'AGENT_PUBLISHED'
+  | 'SOURCE_LIMIT_REACHED'
+  | 'FILE_TOO_LARGE'
+  | 'UNSUPPORTED_FILE_TYPE'
+  | 'FILE_CONTENT_MISMATCH'
+  | 'EMPTY_FILE'
+  | 'URL_NOT_ALLOWED'
+  | 'URL_ALREADY_ADDED';
 
 export interface ErrorBody {
   code: ErrorCode;

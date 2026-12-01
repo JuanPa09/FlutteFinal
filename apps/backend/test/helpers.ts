@@ -41,7 +41,7 @@ export async function createTestApp({
 
 export async function resetDatabase(prisma: PrismaService): Promise<void> {
   await prisma.$executeRawUnsafe(
-    'TRUNCATE TABLE "refresh_tokens", "users" RESTART IDENTITY CASCADE',
+    'TRUNCATE TABLE "sources", "agents", "refresh_tokens", "users" RESTART IDENTITY CASCADE',
   );
 }
 
@@ -59,3 +59,20 @@ export const validAdmin = {
   role: 'ADMIN',
   businessName: 'Tienda Natural',
 };
+
+export const secondAdmin = {
+  fullName: 'Beatriz Soto',
+  email: 'beatriz@saas.com',
+  password: 'Secreta123',
+  role: 'ADMIN',
+  businessName: 'SaaS Ágil',
+};
+
+/** Registra un usuario y devuelve su access token. */
+export async function tokenFor(
+  ctx: TestContext,
+  user: object,
+): Promise<string> {
+  const res = await ctx.http().post('/auth/register').send(user).expect(201);
+  return res.body.accessToken as string;
+}

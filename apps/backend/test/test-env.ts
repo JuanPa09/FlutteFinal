@@ -1,3 +1,6 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 /** Variables de entorno de los tests e2e: siempre contra la base aislada docagents_test. */
 export const TEST_ENV = {
   DATABASE_URL:
@@ -10,4 +13,5 @@ export const TEST_ENV = {
   LOGIN_LOCK_MINUTES: '15',
   // Alto para que las suites no choquen con el throttling; auth-guards lo prueba aparte.
   AUTH_THROTTLE_LIMIT: '1000',
+  STORAGE_DIR: join(tmpdir(), 'docagents-e2e-storage'),
 };
