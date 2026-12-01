@@ -8,6 +8,7 @@ import '../../../auth/presentation/widgets/account_menu_button.dart';
 import '../catalog_messages.dart';
 import '../controllers/explore_controller.dart';
 import '../widgets/catalog_card_tile.dart';
+import '../widgets/favorite_button.dart';
 
 /// Explorar (spec 005, CA-1 a CA-8, CA-18).
 class ExploreScreen extends ConsumerStatefulWidget {
@@ -154,7 +155,14 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         if (index < state.items.length) {
-          return CatalogCardTile(card: state.items[index]);
+          final card = state.items[index];
+          return CatalogCardTile(
+            card: card,
+            trailing: FavoriteButton(
+              agentId: card.id,
+              isFavoriteOnServer: card.isFavorite,
+            ),
+          );
         }
         return _Footer(state: state, onRetry: _controller.loadMore);
       },

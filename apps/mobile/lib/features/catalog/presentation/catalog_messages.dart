@@ -22,3 +22,17 @@ String catalogFailureMessage(Failure failure) => switch (failure) {
   NotFoundFailure() => notAvailableMessage,
   _ => failureMessage(failure),
 };
+
+/// CA-15
+const emptyFavoritesMessage = 'Toca ♡ en un agente para guardarlo aquí.';
+
+/// CA-14
+const unavailableLabel = 'No disponible por ahora';
+
+/// CA-18: el favorito no se guardó.
+String favoriteFailureMessage(Failure failure) => switch (failure) {
+  NotFoundFailure() => notAvailableMessage,
+  NetworkFailure() =>
+    'No pudimos guardar el favorito. Revisa tu conexión e inténtalo de nuevo',
+  _ => failureMessage(failure),
+};
