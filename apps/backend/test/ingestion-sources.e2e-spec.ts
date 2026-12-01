@@ -151,6 +151,8 @@ describe('Ingesta: procesamiento de fuentes (spec 003)', () => {
       expect(row.extractedChars).toBe(row.extractedText!.length);
       expect(row.attempts).toBe(1);
       expect(row.lockedUntil).toBeNull();
+      // El siguiente trabajo es el análisis que pidió la fuente (T7); después no queda nada.
+      expect(await worker.runOnce()).toBe(true);
       expect(await worker.runOnce()).toBe(false);
     });
 

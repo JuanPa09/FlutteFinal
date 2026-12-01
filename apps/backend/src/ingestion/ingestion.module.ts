@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { AnalysisPostprocessor } from './analysis/analysis.postprocessor.js';
 import { ClaudeKnowledgeModel } from './analysis/claude-knowledge.model.js';
 import { FakeKnowledgeModel } from './analysis/fake-knowledge.model.js';
 import { KnowledgeModel } from './analysis/knowledge-model.js';
@@ -15,6 +16,7 @@ import { IngestionWorker } from './ingestion.worker.js';
   providers: [
     IngestionSettings,
     IngestionWorker,
+    AnalysisPostprocessor,
     SourceExtractor,
     PdfExtractor,
     WebPageExtractor,
