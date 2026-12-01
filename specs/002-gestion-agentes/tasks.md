@@ -24,4 +24,4 @@
 - [x] **T14** — `FilePickerService`, `UploadQueueController` y UI de subida + tests · CA-11–15, 21
 
 ## Validación
-- [ ] **T15** — Integración en simulador (crear → URL → archivo → eliminar), README, `validation.md`, todas las suites · todos
+- [x] **T15** — Integración en simulador (crear → URL → archivo → eliminar), README, `validation.md`, todas las suites · todos

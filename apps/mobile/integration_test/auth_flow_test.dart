@@ -3,7 +3,6 @@
 // Requiere el backend corriendo (ver README → "Prueba de integración") y se ejecuta con:
 //   flutter test integration_test -d <dispositivo> --dart-define=API_BASE_URL=http://localhost:3001
 import 'package:docagents/app.dart';
-import 'package:docagents/composition_root.dart';
 import 'package:docagents/core/config/env.dart';
 import 'package:docagents/core/network/dio_client.dart';
 import 'package:docagents/core/providers.dart';
@@ -12,117 +11,18 @@ import 'package:docagents/core/router/app_routes.dart';
 import 'package:docagents/core/storage/secure_session_storage.dart';
 import 'package:docagents/features/agents/presentation/screens/agents_list_screen.dart';
 import 'package:docagents/features/auth/presentation/screens/login_screen.dart';
-import 'package:docagents/features/auth/presentation/screens/register_screen.dart';
 import 'package:docagents/features/consumer_home/presentation/consumer_home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
-const _password = 'Secreta123';
-final _runId = DateTime.now().millisecondsSinceEpoch;
-
-String uniqueEmail(String prefix) => '$prefix-$_runId@docagents.test';
-
-Finder field(String label) => find.widgetWithText(TextFormField, label);
+import 'support.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() async => SecureSessionStorage().clear());
-
-  /// Monta la app "desde cero", como si se abriera de nuevo (estado en memoria vacío).
-  Future<void> launchApp(
-    WidgetTester tester, {
-    List<Override> extraOverrides = const [],
-  }) async {
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpWidget(
-      ProviderScope(
-        key: UniqueKey(),
-        overrides: [...appProviderOverrides, ...extraOverrides],
-        child: const DocAgentsApp(),
-      ),
-    );
-  }
-
-  /// Espera (con red real) a que aparezca [finder].
-  Future<void> waitFor(
-    WidgetTester tester,
-    Finder finder, {
-    Duration timeout = const Duration(seconds: 20),
-  }) async {
-    final end = DateTime.now().add(timeout);
-    while (DateTime.now().isBefore(end)) {
-      await tester.pump(const Duration(milliseconds: 100));
-      if (finder.evaluate().isNotEmpty) {
-        // Deja terminar la animación de transición: al acabar, la pantalla
-        // anterior queda "offstage" y los finders dejan de verla.
-        for (var i = 0; i < 8; i++) {
-          await tester.pump(const Duration(milliseconds: 100));
-        }
-        return;
-      }
-    }
-    throw TestFailure('No apareció: $finder');
-  }
-
-  Future<void> type(WidgetTester tester, String label, String text) async {
-    await tester.ensureVisible(field(label));
-    await tester.enterText(field(label), text);
-    await tester.pump();
-  }
-
-  Future<void> tapText(WidgetTester tester, String text) async {
-    final target = find.text(text).last;
-    await tester.ensureVisible(target);
-    await tester.tap(target);
-    await tester.pump();
-  }
-
-  Future<void> login(WidgetTester tester, String email, String password) async {
-    await type(tester, 'Correo electrónico', email);
-    await type(tester, 'Contraseña', password);
-    await tester.tap(find.widgetWithText(FilledButton, 'Iniciar sesión'));
-    await tester.pump();
-  }
-
-  /// Admin: menú de cuenta en "Mis agentes" (spec 002). Consumidor: botón en su home.
-  Future<void> logout(WidgetTester tester) async {
-    final menu = find.byTooltip('Cuenta');
-    if (menu.evaluate().isNotEmpty) {
-      await tester.tap(menu);
-      await waitFor(tester, find.text('Cerrar sesión'));
-      await tester.tap(find.text('Cerrar sesión'));
-    } else {
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Cerrar sesión'));
-    }
-    await waitFor(tester, find.text('¿Cerrar sesión?'));
-    await tester.tap(find.widgetWithText(FilledButton, 'Cerrar sesión'));
-    await waitFor(tester, find.byType(LoginScreen));
-  }
-
-  Future<void> register(
-    WidgetTester tester, {
-    required String role,
-    required String name,
-    required String email,
-    String? business,
-  }) async {
-    await tapText(tester, '¿No tienes cuenta? Crea una');
-    await waitFor(tester, find.byType(RegisterScreen));
-    await tapText(tester, role);
-    await type(tester, 'Nombre completo', name);
-    if (business != null) await type(tester, 'Nombre del negocio', business);
-    await type(tester, 'Correo electrónico', email);
-    await type(tester, 'Contraseña', _password);
-    await type(tester, 'Confirmar contraseña', _password);
-    final submit = find.widgetWithText(FilledButton, 'Crear cuenta');
-    await tester.ensureVisible(submit);
-    await tester.tap(submit);
-    await tester.pump();
-  }
 
   testWidgets('Recorrido del administrador (CA-2, 3, 4, 7, 8, 9, 11, 13, 15)', (
     tester,
@@ -157,7 +57,7 @@ void main() {
     await waitFor(tester, find.byType(LoginScreen));
 
     // CA-7: login con credenciales correctas (correo con otras mayúsculas).
-    await login(tester, email.toUpperCase(), _password);
+    await login(tester, email.toUpperCase(), password);
     await waitFor(tester, find.byType(AgentsListScreen));
     await logout(tester);
 
@@ -253,7 +153,7 @@ void main() {
       );
       await waitFor(tester, find.byType(LoginScreen));
 
-      await login(tester, 'ana@ejemplo.com', _password);
+      await login(tester, 'ana@ejemplo.com', password);
       await waitFor(
         tester,
         find.text(

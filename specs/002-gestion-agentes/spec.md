@@ -1,8 +1,8 @@
 # Spec 002 — Gestión de agentes
 
-- **Estado:** Aprobada
+- **Estado:** Aprobada · **Implementada y validada** ([validation.md](./validation.md))
 - **Depende de:** 000 (Aprobada), 001 (Implementada)
-- **Última actualización:** 2026-11-30
+- **Última actualización:** 2026-12-01
 
 > Esta spec describe QUÉ y POR QUÉ. No menciona tecnologías, librerías ni endpoints. Eso va en `plan.md`.
 
@@ -109,3 +109,4 @@ Todas las propuestas se aceptaron y ya están incorporadas en la spec:
 |---|---|
 | 2026-11-30 | Creación |
 | 2026-11-30 | Preguntas resueltas e incorporadas. Spec aprobada. |
+| 2026-12-01 | Implementación completa (T1–T15). Los 23 CA validados con pruebas automáticas, incluida la integración en simulador. |
