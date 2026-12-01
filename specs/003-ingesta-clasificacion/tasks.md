@@ -7,7 +7,7 @@
 > salvo la evaluación de la T9, que solo se corre con aprobación explícita.
 
 ## Backend (`apps/backend`)
-- [ ] **T1** — Prisma: estados de fuente, campos de procesamiento, `AgentAnalysis`, `Product`, `DetectedMcpServer` + migración; variables de entorno validadas · —
+- [x] **T1** — Prisma: estados de fuente, campos de procesamiento, `AgentAnalysis`, `Product`, `DetectedMcpServer` + migración; variables de entorno validadas · —
 - [ ] **T2** — `TextFileExtractor` (UTF-8 / Windows-1252) y `PdfExtractor` (unpdf, detección de escaneo, límites) + tests con PDFs generados · CA-3, CA-4
 - [ ] **T3** — `SafeHttpClient` (IP validada al conectar, redirecciones, límites) y `WebPageExtractor` (Readability) + tests · CA-5, CA-6
 - [ ] **T4** — `KnowledgeModel`: esquema, prompt, implementación con `@anthropic-ai/sdk` (cliente simulado en tests) y modelo falso · CA-9, CA-15

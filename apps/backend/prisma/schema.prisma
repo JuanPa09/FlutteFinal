@@ -67,8 +67,11 @@ enum SourceType {
 }
 
 enum SourceStatus {
-  /// La spec 003 agrega PROCESSING, READY y FAILED
   PENDING
+  /// Spec 003
+  PROCESSING
+  READY
+  FAILED
 }
 
 model Agent {
@@ -84,6 +87,24 @@ model Agent {
   /// También se actualiza al agregar o quitar fuentes (CA-2)
   updatedAt   DateTime    @updatedAt
   sources     Source[]
+
+  // --- Spec 003: análisis (ADR-0006) ---
+  /// null = al día o nunca pedido
+  analysisStatus      AnalysisStatus?
+  /// Agrupa cambios (debounce) y detecta pedidos nuevos durante un análisis
+  analysisRequestedAt DateTime?
+  analysisStartedAt   DateTime?
+  analysisLockedUntil DateTime?
+  analysisAttempts    Int             @default(0)
+  analysisFailureCode String?
+  /// Última instantánea buena: la usan las specs 004/006/007 (RN-3.9)
+  currentAnalysisId   String?         @unique
+  currentAnalysis     AgentAnalysis?  @relation("current", fields: [currentAnalysisId], references: [id], onDelete: SetNull)
+  analyses            AgentAnalysis[] @relation("history")
+  /// Solo INFORMATIVE (RN-0.1, CA-12/13)
+  typeOverride        AgentType?
+  /// ISO 4217 elegido por el admin (CA-21)
+  currencyOverride    String?
 
   @@unique([ownerId, nameKey])
   @@index([ownerId, updatedAt])
@@ -106,7 +127,88 @@ model Source {
   url        String?
   createdAt  DateTime     @default(now())
 
+  // --- Spec 003: procesamiento (ADR-0006) ---
+  /// Ver plan 003 §6.5
+  failureCode    String?
+  extractedText  String?
+  extractedChars Int?
+  pageCount      Int?
+  attempts       Int       @default(0)
+  /// Arrendamiento del worker: si vence, otro proceso retoma la fuente
+  lockedUntil    DateTime?
+  processedAt    DateTime?
+
   @@unique([agentId, url])
   @@index([agentId])
+  @@index([status, lockedUntil])
   @@map("sources")
+}
+
+// --- Spec 003: Ingesta y clasificación ---
+
+enum AgentType {
+  INFORMATIVE
+  SALES
+}
+
+enum AnalysisStatus {
+  PENDING
+  RUNNING
+  FAILED
+}
+
+/// Instantánea de lo que aprendió un agente (ADR-0003, RN-3.9).
+model AgentAnalysis {
+  id               String              @id @default(uuid())
+  agentId          String
+  agent            Agent               @relation("history", fields: [agentId], references: [id], onDelete: Cascade)
+  currentOf        Agent?              @relation("current")
+  createdAt        DateTime            @default(now())
+  summary          String
+  /// Lo decide el servidor: SALES si hay al menos un producto válido (RN-3.3)
+  suggestedType    AgentType
+  detectedCurrency String?
+  /// Texto de las fuentes con el que responde el agente
+  knowledge        String
+  knowledgeChars   Int
+  sourceIds        String[]
+  model            String
+  inputTokens      Int
+  outputTokens     Int
+  products         Product[]
+  mcpServers       DetectedMcpServer[]
+
+  @@index([agentId])
+  @@map("agent_analyses")
+}
+
+model Product {
+  id                String        @id @default(uuid())
+  analysisId        String
+  analysis          AgentAnalysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  position          Int
+  name              String
+  price             Decimal       @db.Decimal(12, 2)
+  currency          String?
+  description       String?
+  uses              String?
+  precautions       String?
+  possibleDuplicate Boolean       @default(false)
+
+  @@index([analysisId, position])
+  @@map("products")
+}
+
+model DetectedMcpServer {
+  id              String        @id @default(uuid())
+  analysisId      String
+  analysis        AgentAnalysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  url             String
+  description     String
+  /// https + dirección pública (ADR-0005)
+  allowed         Boolean
+  rejectionReason String?
+
+  @@index([analysisId])
+  @@map("detected_mcp_servers")
 }

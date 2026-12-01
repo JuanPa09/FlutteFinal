@@ -14,4 +14,9 @@ export const TEST_ENV = {
   // Alto para que las suites no choquen con el throttling; auth-guards lo prueba aparte.
   AUTH_THROTTLE_LIMIT: '1000',
   STORAGE_DIR: join(tmpdir(), 'docagents-e2e-storage'),
+  // Spec 003: los tests ejecutan el worker paso a paso y nunca llaman a Claude.
+  INGESTION_WORKER_ENABLED: 'false',
+  AI_PROVIDER: 'fake',
+  ANALYSIS_DEBOUNCE_MS: '0',
+  ANTHROPIC_API_KEY: '',
 };

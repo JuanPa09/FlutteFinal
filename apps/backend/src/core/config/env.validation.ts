@@ -1,5 +1,7 @@
-import { plainToInstance } from 'class-transformer';
+import { plainToInstance, Transform } from 'class-transformer';
 import {
+  IsBoolean,
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -67,6 +69,68 @@ export class EnvironmentVariables {
   @IsInt()
   @Min(1)
   MAX_SOURCES_PER_AGENT: number = 20;
+
+  // --- Spec 003: ingesta y análisis ---
+
+  /** Opcional: sin credenciales el análisis queda en AI_NOT_CONFIGURED. */
+  @IsOptional()
+  @IsString()
+  ANTHROPIC_API_KEY?: string;
+
+  @IsIn(['anthropic', 'fake'])
+  AI_PROVIDER: 'anthropic' | 'fake' = 'anthropic';
+
+  @IsString()
+  ANTHROPIC_MODEL: string = 'claude-opus-5-5';
+
+  @IsIn(['low', 'medium', 'high', 'xhigh', 'max'])
+  ANTHROPIC_ANALYSIS_EFFORT: string = 'high';
+
+  @IsString()
+  ANTHROPIC_TRANSCRIPTION_MODEL: string = 'claude-opus-5-5';
+
+  @IsIn(['low', 'medium', 'high', 'xhigh', 'max'])
+  ANTHROPIC_TRANSCRIPTION_EFFORT: string = 'low';
+
+  /**
+   * Ojo: la conversión implícita convierte "false" en true ANTES de @Transform,
+   * así que se lee el valor original desde `obj[key]`.
+   */
+  @Transform(({ obj, key }: { obj: Record<string, unknown>; key: string }) => {
+    const raw = obj[key];
+    return raw === undefined ? true : raw === true || raw === 'true';
+  })
+  @IsBoolean()
+  INGESTION_WORKER_ENABLED: boolean = true;
+
+  @IsInt()
+  @Min(200)
+  INGESTION_POLL_MS: number = 2000;
+
+  @IsInt()
+  @Min(1)
+  @Max(16)
+  INGESTION_CONCURRENCY: number = 2;
+
+  @IsInt()
+  @Min(0)
+  ANALYSIS_DEBOUNCE_MS: number = 3000;
+
+  @IsInt()
+  @Min(1)
+  MAX_PDF_PAGES: number = 100;
+
+  @IsInt()
+  @Min(1000)
+  MAX_KNOWLEDGE_CHARS: number = 1_500_000;
+
+  @IsInt()
+  @Min(1000)
+  FETCH_TIMEOUT_MS: number = 15_000;
+
+  @IsInt()
+  @Min(1024)
+  FETCH_MAX_BYTES: number = 5 * 1024 * 1024;
 
   @IsOptional()
   @IsInt()
