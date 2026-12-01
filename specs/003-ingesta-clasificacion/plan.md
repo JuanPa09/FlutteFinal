@@ -1,7 +1,7 @@
 # Plan 003 — Ingesta y clasificación
 
 - **Spec:** [spec.md](./spec.md) (Aprobada)
-- **Estado:** En revisión
+- **Estado:** Aprobado (2026-12-01)
 - **ADRs:** [0003](../../docs/adr/0003-estrategia-conocimiento.md) (conocimiento), [0005](../../docs/adr/0005-proteccion-ssrf-urls.md) (SSRF), [0006](../../docs/adr/0006-trabajos-en-segundo-plano.md) (segundo plano)
 
 ## 1. Resumen técnico
