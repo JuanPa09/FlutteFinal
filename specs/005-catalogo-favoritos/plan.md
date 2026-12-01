@@ -1,7 +1,7 @@
 # Plan 005 — Catálogo y favoritos
 
 - **Spec:** [spec.md](./spec.md) (Aprobada)
-- **Estado:** Borrador
+- **Estado:** Aprobado (2026-12-01)
 
 > Este documento describe CÓMO se implementa la spec. Debe cumplir con `CLAUDE.md`.
 
