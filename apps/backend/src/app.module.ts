@@ -6,6 +6,7 @@ import { StorageModule } from './core/storage/storage.module.js';
 import { SecurityModule } from './core/security/security.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { AgentsModule } from './agents/agents.module.js';
+import { IngestionModule } from './ingestion/ingestion.module.js';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { AgentsModule } from './agents/agents.module.js';
     SecurityModule,
     AuthModule,
     AgentsModule,
+    IngestionModule,
   ],
 })
 export class AppModule {}

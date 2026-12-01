@@ -1,6 +1,6 @@
 import { lookup as dnsLookup, LookupAddress, LookupOptions } from 'node:dns';
 import { isIP } from 'node:net';
-import { Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Agent, errors as undiciErrors, request } from 'undici';
 import { isPublicIp } from '../../core/security/ip-ranges.js';
@@ -52,7 +52,7 @@ export class SafeHttpClient {
   constructor(
     config: ConfigService,
     urlPolicy: UrlSafetyPolicy,
-    @Optional() policy?: FetchPolicy,
+    @Optional() @Inject(FETCH_POLICY) policy?: FetchPolicy | null,
   ) {
     this.timeoutMs = config.get<number>('FETCH_TIMEOUT_MS') ?? 15_000;
     this.maxBytes = config.get<number>('FETCH_MAX_BYTES') ?? 5 * 1024 * 1024;
