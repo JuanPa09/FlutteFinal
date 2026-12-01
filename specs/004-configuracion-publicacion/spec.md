@@ -1,6 +1,6 @@
 # Spec 004 — Configuración y publicación
 
-- **Estado:** En revisión
+- **Estado:** Aprobada
 - **Depende de:** 000 (Aprobada), 002 (Implementada), 003 (Implementada)
 - **Última actualización:** 2026-12-01
 
@@ -94,7 +94,7 @@ guarde, se valide y se vea en la vista previa, y que la publicación respete sus
 - **RN-4.5:** Cuando el agente no sabe algo, dice que no tiene esa información y comparte el **contacto de respaldo** si el admin lo configuró. *(Se valida en la spec 006.)*
 - **RN-4.6:** Los cambios en un agente Publicado (nombre, descripción, configuración, imagen, tipo o moneda) se aplican de inmediato, sin despublicarlo. Los cambios en sus fuentes siguen RN-0.13 y RN-3.9.
 - **RN-4.7:** Al **despublicar**: el agente deja de aparecer en el catálogo y ya no responde mensajes nuevos. Las conversaciones y los favoritos de los consumidores se conservan y muestran "Este agente no está disponible por ahora". Los pedidos ya creados siguen visibles y el admin los sigue gestionando. Si se vuelve a publicar, todo se reanuda. *(Se valida en las specs 005, 006, 008 y 009.)*
-- **RN-4.8:** Un agente Publicado **necesita atención** cuando: el último análisis falló, ya no tiene fuentes Listas (por ejemplo, todas fallaron al volver a procesarlas) o es de Ventas sin moneda. Mientras tanto sigue publicado y responde con su **último conocimiento válido** (amplía RN-3.9). El aviso desaparece cuando se resuelve el motivo.
+- **RN-4.8:** Un agente Publicado **necesita atención** cuando: el último análisis falló, ya no tiene fuentes Listas (por ejemplo, todas fallaron al volver a procesarlas) o es de Ventas sin moneda. Mientras tanto sigue publicado y responde con su **último conocimiento válido** (amplía RN-3.9): a diferencia de un Borrador (003), su análisis **no se borra** aunque ya no queden fuentes Listas. El aviso desaparece cuando se resuelve el motivo.
 
 ## 6. Casos borde y errores
 - El admin vacía el mensaje de bienvenida → vuelve a usarse el predeterminado (CA-2).
@@ -108,7 +108,7 @@ guarde, se valide y se vea en la vista previa, y que la publicación respete sus
 - Se elimina un agente en Borrador que tenía imagen → la imagen también se elimina.
 
 ## 7. Fuera de alcance
-- **Conversar** con el agente, incluida una conversación de prueba del admin → spec 006 (ver la pregunta abierta sobre la vista previa).
+- **Conversar** con el agente, incluida la conversación de prueba del admin → spec 006, que la agrega reutilizando el chat.
 - Lo que ve el consumidor en el catálogo y la búsqueda → spec 005 (usa la tarjeta definida aquí).
 - Aprobar y conectar servidores MCP → spec 010.
 - Programar la publicación para una fecha, horarios de atención o publicar solo para algunos consumidores.
@@ -116,15 +116,17 @@ guarde, se valide y se vea en la vista previa, y que la publicación respete sus
 - Configurar el modelo de IA, la temperatura u otros parámetros técnicos.
 - Notificar a los consumidores cuando un agente se publica o despublica.
 
-## 8. Preguntas abiertas
-- [NECESITA ACLARACIÓN] **Vista previa:** el mapa del producto dice "previsualizar" en esta spec, pero el chat llega en la 006. ¿La vista previa incluye **conversar** con el agente? — *Propuesta:* no. Aquí la vista previa muestra la tarjeta y la pantalla de inicio del chat (CA-11); la **conversación de prueba** del admin se agrega en la 006, reutilizando el chat (sin guardar historial ni crear pedidos). Así no se construye el chat dos veces. Se anotaría en el mapa de la spec 000.
-- [NECESITA ACLARACIÓN] **Campos de comportamiento:** ¿te sirven bienvenida, tono, instrucciones adicionales, preguntas sugeridas y contacto de respaldo (RN-4.2)? — *Propuesta:* sí, con esos límites. Cubren los tres casos de referencia sin pedir conocimientos técnicos.
-- [NECESITA ACLARACIÓN] **Imagen:** ¿foto propia del admin (logo) o elegir entre íconos y colores predefinidos? — *Propuesta:* foto propia opcional (JPG, PNG o WebP, hasta 5 MB, recortada en cuadrado), con iniciales y un color como alternativa (CA-8 a CA-10).
-- [NECESITA ACLARACIÓN] **Descripción obligatoria para publicar** (RN-4.4, requisito 1). En la 002 es opcional. — *Propuesta:* sí, obligatoria solo para publicar; sin ella, el consumidor no sabe para qué sirve el agente.
-- [NECESITA ACLARACIÓN] **Publicar con procesamiento en curso** (RN-4.4, requisito 3). — *Propuesta:* no se permite; el admin debe ver el resultado final antes de publicarlo. Para un agente ya Publicado no aplica (sigue publicado mientras se actualiza).
-- [NECESITA ACLARACIÓN] **Agente Publicado que se queda sin fuentes Listas o con un análisis fallido** (RN-4.8). — *Propuesta:* sigue publicado con su último conocimiento válido y con el aviso "Necesita atención", en lugar de despublicarse solo. Una página caída por unas horas no debería sacar a la tienda del catálogo. **Ojo:** cambia un comportamiento de la 003, que hoy borra el análisis cuando no quedan fuentes Listas; para los agentes Publicados se conservaría. Quitar a mano la última fuente Lista sí se bloquea (CA-20).
+## 8. Decisiones de la revisión
+Todas las propuestas se aceptaron y ya están incorporadas en la spec:
+- La vista previa **no incluye conversar**: muestra la tarjeta y la pantalla de inicio del chat (CA-11). La conversación de prueba del admin se agrega en la **spec 006**, reutilizando el chat (sin guardar historial ni crear pedidos). Se anotó en el mapa de la spec 000.
+- Campos de comportamiento: bienvenida, tono, instrucciones adicionales, preguntas sugeridas y contacto de respaldo, con los límites de RN-4.2 → CA-1 a CA-7.
+- Imagen: **foto propia opcional** (JPG, PNG o WebP, hasta 5 MB, recortada en cuadrado), con iniciales y un color como alternativa → CA-8 a CA-10.
+- La **descripción** es obligatoria para publicar (en un Borrador sigue siendo opcional) → RN-4.4, requisito 1.
+- **No se publica con procesamiento en curso** → RN-4.4, requisito 3. No aplica a un agente que ya está Publicado.
+- Un agente Publicado que se queda sin fuentes Listas o con un análisis fallido **sigue publicado** con su último conocimiento válido y el aviso "Necesita atención" → CA-19, RN-4.8. Quitar a mano la última fuente Lista se bloquea → CA-20. Se anotó en la spec 003.
 
 ## 9. Historial
 | Fecha | Cambio |
 |---|---|
 | 2026-12-01 | Creación |
+| 2026-12-01 | Preguntas resueltas e incorporadas. Spec aprobada. |
