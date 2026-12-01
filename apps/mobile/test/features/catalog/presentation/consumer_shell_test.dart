@@ -1,0 +1,84 @@
+import 'dart:async';
+
+import 'package:docagents/core/router/app_routes.dart';
+import 'package:docagents/features/catalog/presentation/screens/catalog_agent_screen.dart';
+import 'package:docagents/features/catalog/presentation/screens/explore_screen.dart';
+import 'package:docagents/features/catalog/presentation/screens/favorites_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../helpers/auth_fixtures.dart';
+import '../../../helpers/pump_app.dart';
+
+void main() {
+  late MockAuthRepository auth;
+
+  setUp(() {
+    auth = MockAuthRepository();
+    when(() => auth.hasStoredSession()).thenAnswer((_) async => true);
+    when(() => auth.refreshSession()).thenAnswer((_) async => consumerUser);
+  });
+
+  testWidgets('CA-17: barra inferior con Explorar y Favoritos', (tester) async {
+    await pumpApp(tester, auth);
+
+    expect(find.byType(ExploreScreen), findsOneWidget);
+    final bar = find.byType(NavigationBar);
+    expect(
+      find.descendant(of: bar, matching: find.text('Explorar')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: bar, matching: find.text('Favoritos')),
+      findsOneWidget,
+    );
+
+    await tester.tap(
+      find.descendant(of: bar, matching: find.text('Favoritos')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(FavoritesScreen), findsOneWidget);
+    expect(
+      appRouter(tester).routerDelegate.currentConfiguration.uri.path,
+      AppRoutes.consumerFavorites,
+    );
+
+    await tester.tap(find.descendant(of: bar, matching: find.text('Explorar')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ExploreScreen), findsOneWidget);
+  });
+
+  testWidgets('CA-17: "Cuenta" está en las dos pestañas', (tester) async {
+    await pumpApp(tester, auth);
+    expect(find.byTooltip('Cuenta'), findsOneWidget);
+
+    await tester.tap(find.text('Favoritos').last);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Cuenta'), findsOneWidget);
+  });
+
+  testWidgets('la ficha se abre encima, sin barra inferior', (tester) async {
+    await pumpApp(tester, auth);
+    unawaited(appRouter(tester).push(AppRoutes.catalogAgent('a1')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CatalogAgentScreen), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(ExploreScreen), findsOneWidget);
+  });
+
+  testWidgets('CA-20: un admin no entra al área del consumidor', (
+    tester,
+  ) async {
+    when(() => auth.refreshSession()).thenAnswer((_) async => adminUser);
+    await pumpApp(tester, auth);
+    appRouter(tester).go(AppRoutes.consumerFavorites);
+    await tester.pumpAndSettle();
+    expect(find.byType(FavoritesScreen), findsNothing);
+    expect(find.byType(NavigationBar), findsNothing);
+  });
+}

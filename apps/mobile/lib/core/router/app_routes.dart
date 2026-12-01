@@ -19,4 +19,8 @@ abstract final class AppRoutes {
   // Spec 004
   static String agentBehavior(String id) => '/admin/agents/$id/behavior';
   static String agentPreview(String id) => '/admin/agents/$id/preview';
+
+  // Spec 005: área del consumidor (Explorar es `consumer`).
+  static const consumerFavorites = '/consumer/favorites';
+  static String catalogAgent(String id) => '/consumer/agents/$id';
 }

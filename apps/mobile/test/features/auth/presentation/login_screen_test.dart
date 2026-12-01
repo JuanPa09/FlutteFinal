@@ -4,7 +4,7 @@ import 'package:docagents/core/errors/failure.dart';
 import 'package:docagents/features/auth/domain/entities/user.dart';
 import 'package:docagents/features/auth/presentation/screens/login_screen.dart';
 import 'package:docagents/features/auth/presentation/screens/register_screen.dart';
-import 'package:docagents/features/consumer_home/presentation/consumer_home_screen.dart';
+import 'package:docagents/features/catalog/presentation/screens/explore_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -56,7 +56,7 @@ void main() {
     verify(
       () => repository.login(email: 'ana@ejemplo.com', password: 'Secreta123'),
     ).called(1);
-    expect(find.byType(ConsumerHomeScreen), findsOneWidget);
+    expect(find.byType(ExploreScreen), findsOneWidget);
   });
 
   testWidgets('CA-8: credenciales incorrectas muestran el mensaje genérico', (

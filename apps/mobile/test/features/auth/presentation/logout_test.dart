@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:docagents/features/agents/presentation/screens/agents_list_screen.dart';
 import 'package:docagents/features/auth/domain/entities/user.dart';
 import 'package:docagents/features/auth/presentation/screens/login_screen.dart';
-import 'package:docagents/features/consumer_home/presentation/consumer_home_screen.dart';
+import 'package:docagents/features/catalog/presentation/screens/explore_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -11,10 +11,6 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/auth_fixtures.dart';
 import '../../../helpers/pump_app.dart';
 
-final _consumerLogoutButton = find.widgetWithText(
-  OutlinedButton,
-  'Cerrar sesión',
-);
 final _confirmButton = find.widgetWithText(FilledButton, 'Cerrar sesión');
 
 void main() {
@@ -31,24 +27,25 @@ void main() {
     await pumpApp(tester, repository);
   }
 
-  /// Consumidor: botón en su home (RN-1.9). Admin: menú de cuenta en "Mis agentes" (spec 002, CA-4).
+  /// Admin ("Mis agentes", spec 002 CA-4) y consumidor (Explorar, spec 005 CA-17):
+  /// menú de cuenta en la barra superior.
   Future<void> startLogout(WidgetTester tester, User user) async {
-    if (user.isAdmin) {
-      await tester.tap(find.byTooltip('Cuenta'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Cerrar sesión'));
-    } else {
-      await tester.tap(_consumerLogoutButton);
-    }
+    await tester.tap(find.byTooltip('Cuenta'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cerrar sesión'));
     await tester.pumpAndSettle();
   }
 
-  testWidgets('RN-1.9: el home del consumidor muestra "Cerrar sesión"', (
-    tester,
-  ) async {
-    await signedInAs(tester, consumerUser);
-    expect(_consumerLogoutButton, findsOneWidget);
-  });
+  testWidgets(
+    'spec 005 CA-17: Explorar ofrece cerrar sesión en el menú de cuenta',
+    (tester) async {
+      await signedInAs(tester, consumerUser);
+      expect(find.byType(ExploreScreen), findsOneWidget);
+      await tester.tap(find.byTooltip('Cuenta'));
+      await tester.pumpAndSettle();
+      expect(find.text('Cerrar sesión'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'spec 002 CA-4: "Mis agentes" ofrece cerrar sesión en el menú de cuenta',
@@ -89,7 +86,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('¿Cerrar sesión?'), findsNothing);
-    expect(find.byType(ConsumerHomeScreen), findsOneWidget);
+    expect(find.byType(ExploreScreen), findsOneWidget);
     verifyNever(() => repository.logout());
   });
 
@@ -115,7 +112,7 @@ void main() {
     });
   }
 
-  testWidgets('mientras cierra sesión, el botón muestra carga y no se repite', (
+  testWidgets('mientras cierra sesión, el menú muestra carga y no se repite', (
     tester,
   ) async {
     final pending = Completer<void>();
@@ -127,13 +124,17 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    final button = tester.widget<OutlinedButton>(
-      find.ancestor(
-        of: find.text('Cerrar sesión'),
-        matching: find.byType(OutlinedButton),
+    final menu = find.byTooltip('Cuenta');
+    expect(
+      find.descendant(
+        of: menu,
+        matching: find.byType(CircularProgressIndicator),
       ),
+      findsOneWidget,
     );
-    expect(button.onPressed, isNull);
+    await tester.tap(menu);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Cerrar sesión'), findsNothing); // no se abre otra vez
 
     pending.complete();
     await tester.pumpAndSettle();

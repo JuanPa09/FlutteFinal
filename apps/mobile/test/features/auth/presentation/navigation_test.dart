@@ -6,7 +6,7 @@ import 'package:docagents/features/auth/domain/entities/user.dart';
 import 'package:docagents/features/auth/presentation/controllers/session_controller.dart';
 import 'package:docagents/features/auth/presentation/screens/login_screen.dart';
 import 'package:docagents/features/auth/presentation/screens/splash_screen.dart';
-import 'package:docagents/features/consumer_home/presentation/consumer_home_screen.dart';
+import 'package:docagents/features/catalog/presentation/screens/explore_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -56,15 +56,16 @@ void main() {
     expect(find.text('Tienda Natural'), findsOneWidget);
   });
 
-  testWidgets('CA-11/CA-13 + RN-1.9: consumidor entra al catálogo', (
-    tester,
-  ) async {
-    restoresAs(consumerUser);
-    await pumpApp(tester, repository);
+  testWidgets(
+    'CA-11/CA-13: consumidor entra al catálogo (Explorar, spec 005)',
+    (tester) async {
+      restoresAs(consumerUser);
+      await pumpApp(tester, repository);
 
-    expect(find.byType(ConsumerHomeScreen), findsOneWidget);
-    expect(find.text('¡Hola, Ana Pérez!'), findsOneWidget);
-  });
+      expect(find.byType(ExploreScreen), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    },
+  );
 
   testWidgets('CA-14: un consumidor no puede abrir el panel de admin', (
     tester,
@@ -76,7 +77,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AgentsListScreen), findsNothing);
-    expect(find.byType(ConsumerHomeScreen), findsOneWidget);
+    expect(find.byType(ExploreScreen), findsOneWidget);
   });
 
   testWidgets('CA-14: un admin no puede abrir el área de consumidor', (
