@@ -1,7 +1,7 @@
 # Plan 004 — Configuración y publicación
 
 - **Spec:** [spec.md](./spec.md) (Aprobada)
-- **Estado:** Borrador
+- **Estado:** Aprobado (2026-12-01)
 - **ADRs:** [0007](../../docs/adr/0007-imagenes-de-agentes.md) (imágenes de agentes)
 
 ## 1. Resumen técnico

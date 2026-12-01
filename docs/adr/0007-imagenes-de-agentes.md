@@ -1,6 +1,6 @@
 # ADR-0007 — Imágenes de agentes: re-codificadas y servidas por el backend
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-01
 - **Origen:** spec 004 (CA-8 a CA-10: el admin sube el logo de su negocio)
 
