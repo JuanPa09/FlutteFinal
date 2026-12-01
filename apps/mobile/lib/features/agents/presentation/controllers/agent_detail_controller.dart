@@ -5,6 +5,7 @@ import '../../domain/entities/agent.dart';
 import '../../domain/entities/source.dart';
 import '../providers/agents_usecase_providers.dart';
 import 'agents_list_controller.dart';
+import 'upload_queue_controller.dart';
 
 final agentDetailProvider = AsyncNotifierProvider.autoDispose
     .family<AgentDetailController, AgentDetail, String>(
@@ -52,8 +53,11 @@ class AgentDetailController extends AsyncNotifier<AgentDetail> {
     );
   }
 
-  /// CA-9
+  /// CA-9. Cancela antes las subidas en curso de este agente (caso borde §6).
   Future<void> deleteAgent() async {
+    if (ref.exists(uploadQueueProvider(agentId))) {
+      ref.read(uploadQueueProvider(agentId).notifier).cancelAll();
+    }
     await ref.read(deleteAgentProvider)(agentId);
     ref.invalidate(agentsListProvider);
   }

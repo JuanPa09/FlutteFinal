@@ -7,13 +7,16 @@ import '../../../../core/presentation/formatters.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../core/widgets/error_view.dart';
+import '../../data/agents_data_providers.dart';
 import '../../domain/entities/agent.dart';
 import '../../domain/entities/source.dart';
 import '../agent_messages.dart';
 import '../controllers/agent_detail_controller.dart';
+import '../controllers/upload_queue_controller.dart';
 import '../widgets/add_url_dialog.dart';
 import '../widgets/agent_status_chip.dart';
 import '../widgets/source_tile.dart';
+import '../widgets/upload_item_tile.dart';
 
 /// Detalle de un agente: datos, fuentes y acciones (spec 002: CA-9, CA-16 a CA-20, CA-22).
 class AgentDetailScreen extends ConsumerWidget {
@@ -67,6 +70,24 @@ class _AgentDetailView extends ConsumerWidget {
     }
   }
 
+  /// CA-11: abre el selector del teléfono y encola los archivos elegidos.
+  Future<void> _uploadFiles(BuildContext context, WidgetRef ref) async {
+    final files = await ref.read(filePickerServiceProvider).pickFiles();
+    if (files.isEmpty) return;
+    final result = ref
+        .read(uploadQueueProvider(agent.id).notifier)
+        .enqueue(files, currentSourceCount: agent.sources.length);
+    if (result.overLimit > 0 && context.mounted) {
+      // Caso borde §6: se suben solo los que caben.
+      final count = result.overLimit;
+      _showMessage(
+        context,
+        '$count ${count == 1 ? 'archivo no se subió' : 'archivos no se subieron'}: '
+        'alcanzaste el máximo de $maxSourcesPerAgent fuentes',
+      );
+    }
+  }
+
   /// CA-20
   Future<void> _deleteSource(
     BuildContext context,
@@ -112,6 +133,8 @@ class _AgentDetailView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final uploads = ref.watch(uploadQueueProvider(agent.id));
+    final uploadQueue = ref.read(uploadQueueProvider(agent.id).notifier);
     return Scaffold(
       appBar: AppBar(
         title: Text(agent.name),
@@ -177,23 +200,40 @@ class _AgentDetailView extends ConsumerWidget {
             const Divider(height: 1),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Text(
-                      'Fuentes (${agent.sources.length})',
-                      style: theme.textTheme.titleMedium,
-                    ),
+                  Text(
+                    'Fuentes (${agent.sources.length})',
+                    style: theme.textTheme.titleMedium,
                   ),
-                  OutlinedButton.icon(
-                    onPressed: () => _addUrl(context),
-                    icon: const Icon(Icons.add_link),
-                    label: const Text('Agregar URL'),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton.tonalIcon(
+                        onPressed: () => _uploadFiles(context, ref),
+                        icon: const Icon(Icons.upload_file),
+                        label: const Text('Subir archivo'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () => _addUrl(context),
+                        icon: const Icon(Icons.add_link),
+                        label: const Text('Agregar URL'),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-            if (agent.sources.isEmpty)
+            for (final item in uploads)
+              UploadItemTile(
+                item: item,
+                onRetry: () => uploadQueue.retry(item.id),
+                onDismiss: () => uploadQueue.dismiss(item.id),
+              ),
+            if (agent.sources.isEmpty && uploads.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
