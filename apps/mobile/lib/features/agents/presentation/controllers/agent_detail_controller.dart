@@ -6,6 +6,7 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/presentation/no_retry.dart';
 import '../../domain/entities/agent.dart';
 import '../../domain/entities/agent_analysis.dart';
+import '../../domain/entities/picked_image.dart';
 import '../../domain/entities/source.dart';
 import '../providers/agents_usecase_providers.dart';
 import 'agents_list_controller.dart';
@@ -159,6 +160,22 @@ class AgentDetailController extends AsyncNotifier<AgentDetail> {
     }
     await ref.read(deleteAgentProvider)(agentId);
     ref.invalidate(agentsListProvider);
+  }
+
+  /// Spec 004, CA-8: la versión nueva hace que la imagen se descargue otra vez.
+  Future<void> changeAvatar(PickedImage image) async {
+    final version = await ref.read(uploadAgentAvatarProvider)(
+      agentId,
+      image.bytes,
+      fileName: image.fileName,
+    );
+    _update((agent) => agent.copyWith(avatarVersion: version));
+  }
+
+  /// Spec 004, CA-10: vuelve a las iniciales.
+  Future<void> removeAvatar() async {
+    await ref.read(removeAgentAvatarProvider)(agentId);
+    _update((agent) => agent.copyWith(avatarVersion: null));
   }
 
   /// Tras editar el nombre o la descripción (T12).

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:docagents/core/router/app_routes.dart';
 import 'package:docagents/features/agents/domain/entities/agent.dart';
 import 'package:docagents/features/agents/domain/entities/source.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -23,6 +24,10 @@ void main() {
   });
 
   Future<void> openDetail(WidgetTester tester) async {
+    // Pantalla alta: todas las fuentes caben sin desplazarse (el ListView es perezoso).
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await pumpApp(tester, auth, agentsRepository: agents);
     unawaited(appRouter(tester).push(AppRoutes.agentDetail('a1')));
     await tester.pump();

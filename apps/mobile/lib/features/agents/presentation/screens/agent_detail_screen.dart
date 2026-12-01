@@ -15,6 +15,7 @@ import '../behavior_labels.dart';
 import '../controllers/agent_detail_controller.dart';
 import '../controllers/upload_queue_controller.dart';
 import '../widgets/add_url_dialog.dart';
+import '../widgets/agent_avatar_editor.dart';
 import '../widgets/agent_status_chip.dart';
 import '../widgets/knowledge_section.dart';
 import '../widgets/source_tile.dart';
@@ -222,13 +223,20 @@ class _AgentDetailView extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      AgentStatusChip(status: agent.status),
-                      const SizedBox(width: 8),
+                      AgentAvatarEditor(agent: agent), // spec 004
+                      const SizedBox(width: 16),
                       Expanded(
-                        child: Text(
-                          'Creado el ${formatDate(agent.createdAt)}',
-                          style: theme.textTheme.bodySmall,
-                          overflow: TextOverflow.ellipsis,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            AgentStatusChip(status: agent.status),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Creado el ${formatDate(agent.createdAt)}',
+                              style: theme.textTheme.bodySmall,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ),
                       ),
                     ],

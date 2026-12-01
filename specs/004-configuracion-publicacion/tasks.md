@@ -17,7 +17,7 @@
 - [x] **T7** — Dominio y datos: `AgentConfig`, `AgentTone`, `Publication`, requisitos y atención; operaciones nuevas del repositorio y casos de uso (`SaveAgentConfig` valida) + tests · —
 - [x] **T8** — Widgets compartidos en `lib/core/widgets/agent/`: `AgentAvatar` (iniciales, color, imagen con `agentAvatarProvider`), `AgentPublicCard`, `ChatWelcomeView` + tests · CA-10, CA-11
 - [x] **T9** — Pantalla Comportamiento: formulario, tonos con ejemplo, aviso de instrucciones, preguntas (agregar, editar, quitar, reordenar), errores por campo, salir sin guardar + tests · CA-1 a CA-7
-- [ ] **T10** — Imagen: `ImagePickerService` (`image_picker` + `image_cropper`), configuración nativa iOS/Android, hoja "Cambiar/Quitar imagen" en el detalle + tests · CA-8 a CA-10
+- [x] **T10** — Imagen: `ImagePickerService` (`image_picker` + `image_cropper`), configuración nativa iOS/Android, hoja "Cambiar/Quitar imagen" en el detalle + tests · CA-8 a CA-10
 - [ ] **T11** — Pantalla Vista previa y su ruta + tests · CA-11, CA-12
 - [ ] **T12** — Tarjeta Publicación en el detalle (requisitos con accesos directos, avisos, publicar/despublicar con confirmación, "Necesita atención"); eliminar Publicado y última fuente; imagen y atención en "Mis agentes" + tests · CA-13 a CA-20
 

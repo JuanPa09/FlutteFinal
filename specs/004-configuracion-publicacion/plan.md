@@ -188,7 +188,7 @@ Las preguntas repetidas (sin distinguir mayúsculas) se rechazan con `VALIDATION
   `imageQuality 90`) + `image_cropper` (relación 1:1 fija, JPG, 1024 px). Devuelve los bytes o `null` si el admin cancela.
 - La prueba de integración la sobrescribe con un picker que entrega bytes fijos, como el `DiskFilePicker` de la 003.
 - Configuración nativa:
-  - iOS: `NSPhotoLibraryUsageDescription` y `NSCameraUsageDescription`, con textos en español;
+  - iOS: `NSPhotoLibraryUsageDescription` con texto en español (solo galería; la cámara no se usa, ajuste de la T10);
   - Android: la actividad `UCropActivity` en el `AndroidManifest`.
 - `agentAvatarProvider((agentId, version))` es un `FutureProvider` *family* que descarga la imagen con `dio`, así pasa por
   el interceptor de sesión. Se cachea mientras se usa; una versión nueva es otra clave.
