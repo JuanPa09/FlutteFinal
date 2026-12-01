@@ -1,6 +1,6 @@
 # Spec 003 — Ingesta y clasificación
 
-- **Estado:** Aprobada
+- **Estado:** Aprobada · **Implementada y validada** ([validation.md](./validation.md)) · evaluación con Claude real pendiente
 - **Depende de:** 000 (Aprobada), 002 (Implementada)
 - **Última actualización:** 2026-12-01
 
@@ -107,3 +107,4 @@ Todas las propuestas se aceptaron y ya están incorporadas en la spec:
 |---|---|
 | 2026-12-01 | Creación |
 | 2026-12-01 | Preguntas resueltas; se agrega CA-21 (elegir moneda). Spec aprobada. |
+| 2026-12-01 | Implementación completa (T1–T14). Los 21 CA validados con pruebas automáticas; la evaluación con Claude real queda pendiente de credenciales. |

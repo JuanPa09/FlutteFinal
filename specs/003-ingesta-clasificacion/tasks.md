@@ -24,4 +24,4 @@
 - [x] **T13** — Pantalla de catálogo con precios formateados (`intl`) y posibles duplicados + tests · CA-11
 
 ## Validación
-- [ ] **T14** — Integración en simulador con `AI_PROVIDER=fake`, README, `validation.md`, todas las suites · todos
+- [x] **T14** — Integración en simulador con `AI_PROVIDER=fake`, README, `validation.md`, todas las suites · todos

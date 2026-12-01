@@ -6,12 +6,9 @@
 //
 // Ejecutar con: scripts/integration-test.sh <dispositivo>
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:docagents/core/storage/secure_session_storage.dart';
 import 'package:docagents/features/agents/data/agents_data_providers.dart';
-import 'package:docagents/features/agents/domain/entities/picked_file.dart';
-import 'package:docagents/features/agents/domain/repositories/file_picker_service.dart';
 import 'package:docagents/features/agents/presentation/screens/agent_detail_screen.dart';
 import 'package:docagents/features/agents/presentation/screens/agent_form_screen.dart';
 import 'package:docagents/features/agents/presentation/screens/agents_list_screen.dart';
@@ -21,20 +18,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
 import 'support.dart';
-
-/// Selector de archivos que entrega archivos reales del disco del dispositivo.
-class DiskFilePicker implements FilePickerService {
-  List<PickedFile> next = const [];
-
-  @override
-  Future<List<PickedFile>> pickFiles() async => next;
-}
-
-Future<PickedFile> writeFile(String name, List<int> bytes) async {
-  final dir = await Directory.systemTemp.createTemp('docagents-it-');
-  final file = await File('${dir.path}/$name').writeAsBytes(bytes);
-  return PickedFile(name: name, path: file.path, sizeBytes: bytes.length);
-}
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -87,10 +70,13 @@ void main() {
     await type(
       tester,
       'URL de la página',
-      'https://docs.flutter.dev/get-started#install',
+      'https://docs.docagents-prueba.invalid/get-started#install',
     );
     await tapText(tester, 'Agregar');
-    await waitFor(tester, find.text('https://docs.flutter.dev/get-started'));
+    await waitFor(
+      tester,
+      find.text('https://docs.docagents-prueba.invalid/get-started'),
+    );
     expect(find.text('Fuentes (1)'), findsOneWidget);
 
     // CA-18: la misma URL escrita distinto se detecta como repetida (servidor).
@@ -99,7 +85,7 @@ void main() {
     await type(
       tester,
       'URL de la página',
-      'HTTPS://DOCS.FLUTTER.DEV/get-started',
+      'HTTPS://DOCS.DOCAGENTS-PRUEBA.INVALID/get-started',
     );
     await tapText(tester, 'Agregar');
     await waitFor(tester, find.text('Esta URL ya está agregada'));
@@ -121,7 +107,7 @@ void main() {
     );
     await waitFor(tester, find.text('Fuentes (2)'));
     expect(find.text('Catálogo Jabón.pdf'), findsOneWidget);
-    expect(find.text('Pendiente de procesar'), findsNWidgets(2));
+    // Desde la spec 003 el worker las procesa enseguida: el estado puede variar.
     await tester.tap(find.byTooltip('Descartar'));
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -130,7 +116,10 @@ void main() {
     await waitFor(tester, find.text('¿Quitar esta fuente?'));
     await tapText(tester, 'Quitar');
     await waitFor(tester, find.text('Fuentes (1)'));
-    expect(find.text('https://docs.flutter.dev/get-started'), findsNothing);
+    expect(
+      find.text('https://docs.docagents-prueba.invalid/get-started'),
+      findsNothing,
+    );
 
     // CA-1, CA-2: la lista refleja la cantidad de fuentes.
     await tester.pageBack();
