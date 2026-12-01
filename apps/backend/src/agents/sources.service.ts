@@ -1,6 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { Injectable, Logger } from '@nestjs/common';
 import { Prisma, Source } from '../generated/prisma/client.js';
 import { PrismaService } from '../core/prisma/prisma.service.js';
+import { FileStorage } from '../core/storage/file-storage.js';
 import {
   InvalidUrlError,
   normalizeUrl,
@@ -9,6 +11,7 @@ import { UrlSafetyPolicy } from '../core/security/url-safety-policy.js';
 import { AgentErrors } from './agent-errors.js';
 import { AgentLimits } from './agent-limits.js';
 import { AgentsService } from './agents.service.js';
+import { inspectFile } from './file-inspector.js';
 import { SourceView, toSourceView } from './agents.types.js';
 
 const isUniqueViolation = (error: unknown) =>
@@ -17,15 +20,94 @@ const isUniqueViolation = (error: unknown) =>
 
 type Tx = Prisma.TransactionClient;
 
+export interface UploadedFileData {
+  originalname: string;
+  size: number;
+  buffer: Buffer;
+}
+
 /** Fuentes de un agente (spec 002). Siempre se verifica primero que el agente sea del admin. */
 @Injectable()
 export class SourcesService {
+  private readonly logger = new Logger(SourcesService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly agents: AgentsService,
     private readonly limits: AgentLimits,
     private readonly urlPolicy: UrlSafetyPolicy,
+    private readonly storage: FileStorage,
   ) {}
+
+  /** CA-11 a CA-14, CA-21. El tamaño (CA-13) lo corta multer antes de llegar aquí. */
+  async addFile(
+    ownerId: string,
+    agentId: string,
+    file: UploadedFileData,
+  ): Promise<SourceView> {
+    await this.agents.assertOwned(ownerId, agentId);
+
+    const inspection = inspectFile(file.originalname, file.buffer);
+    if (!inspection.ok) {
+      throw {
+        UNSUPPORTED_FILE_TYPE: AgentErrors.unsupportedFile,
+        FILE_CONTENT_MISMATCH: AgentErrors.contentMismatch,
+        EMPTY_FILE: AgentErrors.emptyFile,
+      }[inspection.error]();
+    }
+
+    // Se escribe primero el archivo y luego la fila; si la fila falla, se borra el archivo.
+    const sourceId = randomUUID();
+    const storageKey = `agents/${agentId}/${sourceId}`;
+    await this.storage.save(storageKey, file.buffer);
+    try {
+      const source = await this.createWithinLimit(agentId, (tx) =>
+        tx.source.create({
+          data: {
+            id: sourceId,
+            agentId,
+            type: 'FILE',
+            fileName: inspection.displayName,
+            mimeType: inspection.mimeType,
+            sizeBytes: file.size,
+            storageKey,
+          },
+        }),
+      );
+      return toSourceView(source);
+    } catch (error) {
+      await this.storage.delete(storageKey).catch(() => undefined);
+      throw error;
+    }
+  }
+
+  /** CA-20, CA-22, RN-2.8 */
+  async remove(
+    ownerId: string,
+    agentId: string,
+    sourceId: string,
+  ): Promise<void> {
+    const source = await this.prisma.source.findFirst({
+      where: { id: sourceId, agent: { id: agentId, ownerId } },
+    });
+    if (!source) throw AgentErrors.sourceNotFound();
+
+    await this.prisma.$transaction([
+      this.prisma.source.delete({ where: { id: source.id } }),
+      this.prisma.agent.update({
+        where: { id: agentId },
+        data: { updatedAt: new Date() },
+      }),
+    ]);
+    if (source.storageKey) {
+      await this.storage.delete(source.storageKey).catch((error: unknown) => {
+        this.logger.error(
+          `No se pudo borrar el archivo ${source.storageKey}`,
+          error,
+        );
+      });
+    }
+  }
 
   /** CA-16, CA-17, CA-18, CA-21 */
   async addUrl(

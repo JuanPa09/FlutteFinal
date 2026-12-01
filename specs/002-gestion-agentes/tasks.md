@@ -12,7 +12,7 @@
 - [x] **T4** — `FileInspector` (extensión + contenido) + unit tests · CA-12, CA-13, CA-14
 - [x] **T5** — CRUD de agentes (`/agents`): servicio, controlador, límites, propiedad + e2e · CA-1, 2, 3, 5–10, 22
 - [x] **T6** — `POST /agents/:id/sources/urls` + e2e · CA-16, 17, 18, 21, 22
-- [ ] **T7** — `POST /agents/:id/sources/files` y `DELETE /agents/:id/sources/:sourceId` + e2e · CA-11–14, 19, 20, 21, 22
+- [x] **T7** — `POST /agents/:id/sources/files` y `DELETE /agents/:id/sources/:sourceId` + e2e · CA-11–14, 19, 20, 21, 22
 
 ## App (`apps/mobile`)
 - [ ] **T8** — `Failure.notFound` / `Failure.rejected` + mapper; dominio de `agents` (entidades, contrato, validadores, reglas de archivo) + tests · CA-5, 12, 13, 16, 17
