@@ -1,5 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 import { AppException } from '../core/errors/app-exception.js';
+import type { Requirement } from './publication.rules.js';
 
 /** Errores de la spec 002 con los textos de la spec. */
 export const AgentErrors = {
@@ -113,5 +114,21 @@ export const AgentErrors = {
       'NOT_FOUND',
       'Este agente no tiene imagen',
       HttpStatus.NOT_FOUND,
+    ),
+  // --- Spec 004: publicación ---
+  /** CA-14: con los requisitos que faltan, para que la app los muestre. */
+  notPublishable: (requirements: Requirement[]) =>
+    new AppException(
+      'AGENT_NOT_PUBLISHABLE',
+      'Todavía faltan requisitos para publicar',
+      HttpStatus.CONFLICT,
+      { requirements: requirements.filter((r) => !r.met) },
+    ),
+  /** CA-20 */
+  lastReadySource: () =>
+    new AppException(
+      'LAST_READY_SOURCE',
+      'Despublica el agente para quitar su última fuente',
+      HttpStatus.CONFLICT,
     ),
 };

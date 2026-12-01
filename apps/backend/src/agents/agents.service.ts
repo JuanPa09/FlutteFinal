@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Prisma } from '../generated/prisma/client.js';
+import { AgentStatus, Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../core/prisma/prisma.service.js';
 import { FileStorage } from '../core/storage/file-storage.js';
 import { AgentErrors } from './agent-errors.js';
@@ -125,14 +125,17 @@ export class AgentsService {
     return toDetail(agent);
   }
 
-  /** CA-9, RN-2.8, RN-2.9 */
+  /** CA-9, RN-2.8; spec 004 CA-18: solo un Borrador, verificado de forma atómica. */
   async remove(ownerId: string, id: string): Promise<void> {
-    const agent = await this.assertOwned(ownerId, id);
-    if (agent.status === 'PUBLISHED') throw AgentErrors.published();
-
-    await this.prisma.agent.delete({ where: { id } }); // las fuentes caen en cascada
+    const deleted = await this.prisma.agent.deleteMany({
+      where: { id, ownerId, status: 'DRAFT' }, // las fuentes caen en cascada
+    });
+    if (deleted.count === 0) {
+      await this.assertOwned(ownerId, id); // 404 si no existe o es ajeno
+      throw AgentErrors.published();
+    }
     try {
-      await this.storage.deletePrefix(`agents/${id}/`);
+      await this.storage.deletePrefix(`agents/${id}/`); // archivos e imagen
     } catch (error) {
       // Archivos huérfanos: no son accesibles; se registran para limpieza.
       this.logger.error(
@@ -140,6 +143,64 @@ export class AgentsService {
         error,
       );
     }
+  }
+
+  /**
+   * Spec 004, CA-14 y CA-16: con la fila del agente bloqueada se evalúan los requisitos (RN-4.4)
+   * sobre el estado actual, así no se cruza con el worker ni con un borrado de fuentes.
+   * Si ya está Publicado no cambia nada (idempotente).
+   */
+  async publish(ownerId: string, id: string): Promise<AgentDetail> {
+    return this.prisma.$transaction(async (tx) => {
+      await this.lockOwned(tx, ownerId, id);
+      const agent = await tx.agent.findUniqueOrThrow({
+        where: { id },
+        include: detailInclude,
+      });
+      const current = toDetail(agent);
+      if (agent.status === 'PUBLISHED') return current;
+      if (!current.publication.canPublish) {
+        throw AgentErrors.notPublishable(current.publication.requirements);
+      }
+      return toDetail(
+        await tx.agent.update({
+          where: { id },
+          data: { status: 'PUBLISHED', publishedAt: new Date() },
+          include: detailInclude,
+        }),
+      );
+    });
+  }
+
+  /** Spec 004, CA-17: vuelve a Borrador y conserva todo. Idempotente. */
+  async unpublish(ownerId: string, id: string): Promise<AgentDetail> {
+    return this.prisma.$transaction(async (tx) => {
+      await this.lockOwned(tx, ownerId, id);
+      return toDetail(
+        await tx.agent.update({
+          where: { id },
+          data: { status: 'DRAFT' },
+          include: detailInclude,
+        }),
+      );
+    });
+  }
+
+  /**
+   * Bloquea la fila del agente hasta el fin de la transacción (el worker hace lo mismo al
+   * completar una fuente). 404 si no existe o es de otro admin.
+   */
+  async lockOwned(
+    tx: Prisma.TransactionClient,
+    ownerId: string,
+    id: string,
+  ): Promise<{ status: AgentStatus }> {
+    const rows = await tx.$queryRaw<{ status: AgentStatus }[]>`
+      SELECT "status" FROM "agents"
+      WHERE "id" = ${id} AND "ownerId" = ${ownerId}
+      FOR UPDATE`;
+    if (rows.length === 0) throw AgentErrors.notFound();
+    return rows[0];
   }
 
   /** Devuelve el agente solo si pertenece al admin; si no, 404 (CA-22). */

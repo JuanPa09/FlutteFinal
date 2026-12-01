@@ -10,7 +10,7 @@
 - [x] **T2** — `publication.rules` (requisitos, avisos, "Necesita atención", bienvenida predeterminada); detalle y lista ampliados (`config`, `publication`, `avatarVersion`, `attention`) + tests · CA-2, CA-13, CA-15, CA-19, RN-4.4, RN-4.8
 - [x] **T3** — `PUT /agents/:id/config` con `UpdateAgentConfigDto` (límites, recortes, vacío → null, preguntas repetidas) + e2e · CA-1, CA-3 a CA-7, CA-21
 - [x] **T4** — Imagen: `AvatarProcessor` con `sharp` (firma, píxeles, EXIF, 512×512 WebP) y `PUT/GET/DELETE /agents/:id/avatar` + tests y e2e · CA-8 a CA-10, CA-21
-- [ ] **T5** — Publicar y despublicar con la fila bloqueada; eliminar Publicado atómico; bloqueo de la última fuente READY + e2e · CA-13, CA-14, CA-16 a CA-18, CA-20, CA-21
+- [x] **T5** — Publicar y despublicar con la fila bloqueada; eliminar Publicado atómico; bloqueo de la última fuente READY + e2e · CA-13, CA-14, CA-16 a CA-18, CA-20, CA-21
 - [ ] **T6** — Worker: conservar la instantánea de un Publicado; despublicar limpia si no quedan fuentes READY + e2e paso a paso · CA-19, RN-4.8
 
 ## App (`apps/mobile`)

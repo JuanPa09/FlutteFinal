@@ -8,6 +8,7 @@ import {
   normalizeUrl,
 } from '../core/security/url-normalizer.js';
 import { UrlSafetyPolicy } from '../core/security/url-safety-policy.js';
+import { AppException } from '../core/errors/app-exception.js';
 import { AgentErrors } from './agent-errors.js';
 import { AgentLimits } from './agent-limits.js';
 import { IngestionWorker } from '../ingestion/ingestion.worker.js';
@@ -90,18 +91,36 @@ export class SourcesService {
     agentId: string,
     sourceId: string,
   ): Promise<void> {
-    const source = await this.prisma.source.findFirst({
-      where: { id: sourceId, agent: { id: agentId, ownerId } },
-    });
-    if (!source) throw AgentErrors.sourceNotFound();
+    const source = await this.prisma.$transaction(async (tx) => {
+      // Fila del agente bloqueada: dos borrados simultáneos no pueden dejar a un Publicado
+      // sin fuentes Listas, y un borrado no se cruza con una publicación (plan 004 §5.1).
+      const agent = await this.agents
+        .lockOwned(tx, ownerId, agentId)
+        .catch((error: unknown) => {
+          throw error instanceof AppException
+            ? AgentErrors.sourceNotFound()
+            : error;
+        });
+      const found = await tx.source.findFirst({
+        where: { id: sourceId, agentId },
+      });
+      if (!found) throw AgentErrors.sourceNotFound();
 
-    await this.prisma.$transaction([
-      this.prisma.source.delete({ where: { id: source.id } }),
-      this.prisma.agent.update({
+      // Spec 004, CA-20
+      if (agent.status === 'PUBLISHED' && found.status === 'READY') {
+        const ready = await tx.source.count({
+          where: { agentId, status: 'READY' },
+        });
+        if (ready <= 1) throw AgentErrors.lastReadySource();
+      }
+
+      await tx.source.delete({ where: { id: found.id } });
+      await tx.agent.update({
         where: { id: agentId },
         data: { updatedAt: new Date() },
-      }),
-    ]);
+      });
+      return found;
+    });
     // Spec 003, CA-16: cambió la documentación → se vuelve a analizar el agente.
     await this.worker.requestAnalysis(agentId);
     this.worker.kick();

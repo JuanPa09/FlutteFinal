@@ -64,6 +64,26 @@ export class AgentsController {
     return this.agents.updateConfig(user.id, id, dto);
   }
 
+  /** Spec 004, CA-13, CA-14, CA-16 */
+  @Post(':id/publish')
+  @HttpCode(HttpStatus.OK)
+  publish(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+  ): Promise<AgentDetail> {
+    return this.agents.publish(user.id, id);
+  }
+
+  /** Spec 004, CA-17 */
+  @Post(':id/unpublish')
+  @HttpCode(HttpStatus.OK)
+  unpublish(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+  ): Promise<AgentDetail> {
+    return this.agents.unpublish(user.id, id);
+  }
+
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(
