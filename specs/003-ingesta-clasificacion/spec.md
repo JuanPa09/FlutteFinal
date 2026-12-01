@@ -1,6 +1,6 @@
 # Spec 003 — Ingesta y clasificación
 
-- **Estado:** En revisión
+- **Estado:** Aprobada
 - **Depende de:** 000 (Aprobada), 002 (Implementada)
 - **Última actualización:** 2026-12-01
 
@@ -57,6 +57,9 @@ su catálogo (007) y la conexión a MCP externos (010).
 - **CA-18:** SI el agente no tiene ninguna fuente Lista, ENTONCES EL SISTEMA DEBE mostrar "Agrega al menos una fuente que se pueda leer" en lugar del análisis.
 - **CA-19:** SI el análisis no se puede completar (por ejemplo, el servicio de inteligencia artificial no responde), ENTONCES EL SISTEMA DEBE mostrar el motivo y ofrecer "Reintentar análisis", sin perder las fuentes ya Listas.
 
+### Moneda
+- **CA-21:** SI el tipo efectivo es Ventas y la documentación no indica la moneda de los precios, ENTONCES EL SISTEMA DEBE pedirle al admin que la elija de una lista de monedas comunes, y mostrar el catálogo con esa moneda. El admin también puede cambiar una moneda detectada si es incorrecta.
+
 ### Privacidad
 - **CA-20:** El estado del procesamiento, el resumen, el catálogo y los MCP detectados de un agente solo los ve **su admin** (como en 002, CA-22).
 
@@ -89,15 +92,18 @@ su catálogo (007) y la conexión a MCP externos (010).
 - Rastrear un sitio web completo o volver a descargar las URLs de forma periódica.
 - Leer imágenes sueltas, audio o video.
 
-## 8. Preguntas abiertas
-- [NECESITA ACLARACIÓN] ¿El procesamiento empieza **solo** al agregar una fuente (CA-1) o con un botón "Procesar"? — *Propuesta:* solo. Es más simple para el admin, y el caso de 5 fuentes seguidas se resuelve con un único análisis al final.
-- [NECESITA ACLARACIÓN] ¿El admin puede **corregir a mano** el catálogo (precio, nombre, ocultar un producto)? — *Propuesta:* no en esta spec; se corrige el documento y se reprocesa. **Ojo:** la spec 007 usará estos precios para los pedidos. Si prefieres poder corregirlos sin tocar el documento, conviene una spec propia antes de la 007.
-- [NECESITA ACLARACIÓN] **Moneda** (RN-3.4): si el documento no la indica, ¿se le pide al admin o se usa una por defecto? — *Propuesta:* se le pide al admin. Hasta que la elija, el agente no puede publicarse como Ventas (lo validará la spec 004).
-- [NECESITA ACLARACIÓN] ¿Leer **PDFs escaneados** (CA-3)? — *Propuesta:* sí, hasta 100 páginas por PDF. Muchos catálogos de tiendas pequeñas son escaneos.
-- [NECESITA ACLARACIÓN] **Límite total** de unas 500 páginas por agente (RN-3.7). ¿Te parece? — *Propuesta:* sí para el MVP. Más que eso requiere otra arquitectura (búsqueda por fragmentos) y encarece cada conversación.
-- [NECESITA ACLARACIÓN] Mientras un agente **publicado** se reanaliza, ¿sigue con el conocimiento anterior (RN-3.9)? — *Propuesta:* sí, para que los consumidores nunca vean un agente "vacío" a medias.
+## 8. Decisiones de la revisión
+Todas las propuestas se aceptaron y ya están incorporadas en la spec:
+- El procesamiento empieza **solo** al agregar una fuente → CA-1.
+- El catálogo **no se edita a mano** en esta spec; se corrige el documento y se vuelve a procesar.
+  **Pendiente para el roadmap:** antes de la spec 007 (pedidos), evaluar una spec de corrección manual de precios.
+- Si el documento no indica la **moneda**, se le pide al admin → CA-21. Hasta que la elija, el agente no puede publicarse como Ventas (lo validará la 004).
+- Se leen **PDFs escaneados**, hasta 100 páginas cada uno → CA-3, RN-3.7.
+- Límite total de unas **500 páginas por agente** → RN-3.7.
+- Un agente **publicado** sigue con su conocimiento anterior mientras se reanaliza → RN-3.9.
 
 ## 9. Historial
 | Fecha | Cambio |
 |---|---|
 | 2026-12-01 | Creación |
+| 2026-12-01 | Preguntas resueltas; se agrega CA-21 (elegir moneda). Spec aprobada. |
