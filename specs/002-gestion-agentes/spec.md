@@ -1,6 +1,6 @@
 # Spec 002 — Gestión de agentes
 
-- **Estado:** En revisión
+- **Estado:** Aprobada
 - **Depende de:** 000 (Aprobada), 001 (Implementada)
 - **Última actualización:** 2026-11-30
 
@@ -95,15 +95,17 @@ los agentes están en **Borrador** y todas las fuentes quedan **Pendientes de pr
 - Buscar o filtrar en la lista de agentes (con un máximo de 20 no hace falta).
 - Duplicar agentes o compartirlos entre admins.
 
-## 8. Preguntas abiertas
-- [NECESITA ACLARACIÓN] ¿El nombre del agente debe ser **único** entre los agentes del mismo admin (CA-7)? — *Propuesta:* sí. Evita confundir dos agentes en la lista y, más adelante, en el catálogo.
-- [NECESITA ACLARACIÓN] **Límites** de 20 agentes por admin y 20 fuentes por agente (RN-2.6). ¿Te parecen bien? — *Propuesta:* sí para el MVP. Además de mantener la app simple, acota el costo de procesar documentación con Claude (spec 003).
-- [NECESITA ACLARACIÓN] Al agregar una URL, ¿se comprueba en ese momento que la página exista? — *Propuesta:* no. Aquí solo se valida el formato y la seguridad (CA-16, CA-17). Si la página no se puede leer, lo reportará el procesamiento (spec 003).
-- [NECESITA ACLARACIÓN] ¿Se puede crear un agente **sin fuentes**? — *Propuesta:* sí, queda en Borrador. La spec 004 exigirá al menos una fuente procesada para publicarlo.
-- [NECESITA ACLARACIÓN] ¿Eliminar un agente **publicado** (RN-2.9)? — *Propuesta:* no se permite; primero se despublica. Así un consumidor no pierde de golpe un agente con conversaciones o pedidos abiertos.
-- [NECESITA ACLARACIÓN] La **imagen o avatar** del agente, ¿va aquí o en la configuración? — *Propuesta:* en la spec 004, junto con el resto de la apariencia y el comportamiento.
+## 8. Decisiones de la revisión
+Todas las propuestas se aceptaron y ya están incorporadas en la spec:
+- El nombre es **único** entre los agentes del mismo admin, para no confundirlos en la lista ni en el catálogo → CA-7, RN-2.3.
+- Límites del MVP: **20 agentes por admin** y **20 fuentes por agente** → CA-10, CA-21, RN-2.6.
+- Al agregar una URL **no** se comprueba que la página exista; solo el formato y la seguridad. Si no se puede leer, lo reporta la spec 003 → CA-16, CA-17.
+- Se puede crear un agente **sin fuentes**; la spec 004 exigirá al menos una fuente procesada para publicarlo.
+- Un agente **publicado no se puede eliminar** sin despublicarlo primero → RN-2.9.
+- La **imagen o avatar** del agente se define en la spec 004.
 
 ## 9. Historial
 | Fecha | Cambio |
 |---|---|
 | 2026-11-30 | Creación |
+| 2026-11-30 | Preguntas resueltas e incorporadas. Spec aprobada. |
