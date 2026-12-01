@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import '../entities/agent.dart';
 import '../entities/agent_analysis.dart';
+import '../entities/agent_config.dart';
 import '../entities/picked_file.dart';
 import '../entities/source.dart';
 import '../entities/upload_cancellation.dart';
@@ -61,4 +64,28 @@ abstract interface class AgentsRepository {
 
   /// CA-21
   Future<AgentAnalysis> setCurrency(String agentId, String currency);
+
+  // --- Spec 004: configuración y publicación ---
+
+  /// CA-1 a CA-7: reemplaza toda la configuración. Errores por campo → `ValidationFailure`.
+  Future<AgentDetail> saveConfig(String agentId, AgentConfigInput config);
+
+  /// CA-8, CA-9: devuelve la versión nueva de la imagen.
+  Future<String> uploadAvatar(
+    String agentId,
+    Uint8List bytes, {
+    required String fileName,
+  });
+
+  /// CA-10
+  Future<void> deleteAvatar(String agentId);
+
+  /// CA-8: la imagen re-codificada por el servidor (WebP).
+  Future<Uint8List> getAvatar(String agentId);
+
+  /// CA-14, CA-16. Si falta algo → `RejectedFailure` `AGENT_NOT_PUBLISHABLE`.
+  Future<AgentDetail> publish(String agentId);
+
+  /// CA-17
+  Future<AgentDetail> unpublish(String agentId);
 }

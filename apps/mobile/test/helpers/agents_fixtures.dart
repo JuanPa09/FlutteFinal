@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:docagents/features/agents/domain/entities/agent.dart';
+import 'package:docagents/features/agents/domain/entities/agent_config.dart';
 import 'package:docagents/features/agents/domain/entities/picked_file.dart';
 import 'package:docagents/features/agents/domain/entities/source.dart';
 import 'package:docagents/features/agents/domain/repositories/agents_repository.dart';
@@ -64,4 +67,6 @@ const pickedPdf = PickedFile(
 
 void registerAgentsFallbacks() {
   registerFallbackValue(pickedPdf);
+  registerFallbackValue(const AgentConfigInput());
+  registerFallbackValue(Uint8List(0));
 }

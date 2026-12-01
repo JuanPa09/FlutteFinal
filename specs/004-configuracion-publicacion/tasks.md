@@ -14,7 +14,7 @@
 - [x] **T6** — Worker: conservar la instantánea de un Publicado; despublicar limpia si no quedan fuentes READY + e2e paso a paso · CA-19, RN-4.8
 
 ## App (`apps/mobile`)
-- [ ] **T7** — Dominio y datos: `AgentConfig`, `AgentTone`, `Publication`, requisitos y atención; operaciones nuevas del repositorio y casos de uso (`SaveAgentConfig` valida) + tests · —
+- [x] **T7** — Dominio y datos: `AgentConfig`, `AgentTone`, `Publication`, requisitos y atención; operaciones nuevas del repositorio y casos de uso (`SaveAgentConfig` valida) + tests · —
 - [ ] **T8** — Widgets compartidos en `lib/core/widgets/agent/`: `AgentAvatar` (iniciales, color, imagen con `agentAvatarProvider`), `AgentPublicCard`, `ChatWelcomeView` + tests · CA-10, CA-11
 - [ ] **T9** — Pantalla Comportamiento: formulario, tonos con ejemplo, aviso de instrucciones, preguntas (agregar, editar, quitar, reordenar), errores por campo, salir sin guardar + tests · CA-1 a CA-7
 - [ ] **T10** — Imagen: `ImagePickerService` (`image_picker` + `image_cropper`), configuración nativa iOS/Android, hoja "Cambiar/Quitar imagen" en el detalle + tests · CA-8 a CA-10

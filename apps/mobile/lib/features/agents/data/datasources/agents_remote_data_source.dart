@@ -1,8 +1,12 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_error_mapper.dart';
 import '../../domain/entities/agent_analysis.dart';
+import '../../domain/entities/agent_config.dart';
 import '../../domain/entities/picked_file.dart';
 import '../../domain/entities/upload_cancellation.dart';
 import '../../domain/repositories/agents_repository.dart';
@@ -136,6 +140,72 @@ class AgentsRemoteDataSource {
         );
         return AnalysisDto.fromJson(_body(response));
       });
+
+  // --- Spec 004 ---
+
+  Future<AgentDetailDto> saveConfig(String agentId, AgentConfigInput config) =>
+      _detail(
+        () => _dio.put<Map<String, dynamic>>(
+          '${_agentPath(agentId)}/config',
+          data: agentConfigToJson(config),
+        ),
+      );
+
+  /// multipart/form-data con el campo `image` (plan 004 §5).
+  Future<String> uploadAvatar(
+    String agentId,
+    Uint8List bytes, {
+    required String fileName,
+  }) => _guard(() async {
+    final response = await _dio.put<Map<String, dynamic>>(
+      '${_agentPath(agentId)}/avatar',
+      data: FormData.fromMap({
+        'image': MultipartFile.fromBytes(bytes, filename: fileName),
+      }),
+    );
+    return _body(response)['avatarVersion'] as String;
+  });
+
+  Future<void> deleteAvatar(String agentId) =>
+      _guard(() => _dio.delete<void>('${_agentPath(agentId)}/avatar'));
+
+  Future<Uint8List> getAvatar(String agentId) => _guard(() async {
+    final Response<List<int>> response;
+    try {
+      response = await _dio.get<List<int>>(
+        '${_agentPath(agentId)}/avatar',
+        options: Options(responseType: ResponseType.bytes),
+      );
+    } on DioException catch (e) {
+      // Pedida en bytes, la respuesta de error también llega en bytes: se decodifica
+      // para que el mapeo de errores lea el código (p. ej. 404 → NotFoundFailure).
+      if (e.response case Response(data: final List<int> bytes)) {
+        e.response!.data = _decodeJson(bytes);
+      }
+      rethrow;
+    }
+    final data = response.data;
+    if (data == null || data.isEmpty) {
+      throw const Failure.unknown(message: 'Imagen vacía');
+    }
+    return Uint8List.fromList(data);
+  });
+
+  Future<AgentDetailDto> publish(String agentId) => _detail(
+    () => _dio.post<Map<String, dynamic>>('${_agentPath(agentId)}/publish'),
+  );
+
+  Future<AgentDetailDto> unpublish(String agentId) => _detail(
+    () => _dio.post<Map<String, dynamic>>('${_agentPath(agentId)}/unpublish'),
+  );
+
+  static Object? _decodeJson(List<int> bytes) {
+    try {
+      return jsonDecode(utf8.decode(bytes));
+    } on FormatException {
+      return null;
+    }
+  }
 
   String _agentPath(String id) => '/agents/${Uri.encodeComponent(id)}';
 

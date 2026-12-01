@@ -1,11 +1,13 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'agent_analysis.dart';
+import 'agent_config.dart';
+import 'publication.dart';
 import 'source.dart';
 
 part 'agent.freezed.dart';
 
-/// RN-2.2: todo agente nace en borrador; la publicación llega en la spec 004.
+/// RN-2.2 y spec 004 RN-4.1: Borrador ⇄ Publicado.
 enum AgentStatus { draft, published }
 
 /// Fila de la lista "Mis agentes" (CA-1).
@@ -24,7 +26,17 @@ abstract class AgentSummary with _$AgentSummary {
 
     /// Spec 003: fuentes o análisis en curso (la lista se consulta mientras sea true).
     @Default(false) bool processing,
+
+    /// Spec 004: versión de la imagen; null = iniciales (CA-10).
+    String? avatarVersion,
+
+    /// Spec 004, RN-4.8: motivos de "Necesita atención".
+    @Default([]) List<AttentionReason> attention,
   }) = _AgentSummary;
+
+  const AgentSummary._();
+
+  bool get needsAttention => attention.isNotEmpty;
 }
 
 /// Agente con sus fuentes (CA-19).
@@ -43,6 +55,12 @@ abstract class AgentDetail with _$AgentDetail {
     AgentType? effectiveType,
     @Default(false) bool processing,
     @Default(AgentAnalysis.empty) AgentAnalysis analysis,
+
+    /// Spec 004
+    String? avatarVersion,
+    @Default([]) List<AttentionReason> attention,
+    @Default(AgentConfig.empty) AgentConfig config,
+    @Default(Publication.empty) Publication publication,
   }) = _AgentDetail;
 
   const AgentDetail._();
@@ -50,4 +68,14 @@ abstract class AgentDetail with _$AgentDetail {
   /// CA-2: hay algo que todavía puede cambiar sin que el admin haga nada.
   bool get needsPolling =>
       processing || analysis.isInProgress || sources.any((s) => s.isInProgress);
+
+  bool get isPublished => status == AgentStatus.published;
+
+  bool get needsAttention => attention.isNotEmpty;
+
+  /// CA-20: quitar esta fuente dejaría a un Publicado sin fuentes Listas.
+  bool isLastReadySource(Source source) =>
+      isPublished &&
+      source.status == SourceStatus.ready &&
+      sources.where((s) => s.status == SourceStatus.ready).length <= 1;
 }

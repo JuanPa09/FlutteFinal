@@ -2,6 +2,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/agent.dart';
 import '../../domain/entities/agent_analysis.dart';
+import '../../domain/entities/agent_config.dart';
+import '../../domain/entities/publication.dart';
 import '../../domain/entities/source.dart';
 
 part 'agent_dtos.freezed.dart';
@@ -60,6 +62,8 @@ abstract class AgentSummaryDto with _$AgentSummaryDto {
     String? description,
     String? effectiveType,
     @Default(false) bool processing,
+    String? avatarVersion,
+    @Default([]) List<String> attention,
   }) = _AgentSummaryDto;
 
   const AgentSummaryDto._();
@@ -76,6 +80,8 @@ abstract class AgentSummaryDto with _$AgentSummaryDto {
     description: description,
     effectiveType: agentTypeFromApi(effectiveType),
     processing: processing,
+    avatarVersion: avatarVersion,
+    attention: attention.map(attentionReasonFromApi).toList(),
   );
 }
 
@@ -92,6 +98,10 @@ abstract class AgentDetailDto with _$AgentDetailDto {
     String? effectiveType,
     @Default(false) bool processing,
     AnalysisDto? analysis,
+    String? avatarVersion,
+    @Default([]) List<String> attention,
+    AgentConfigDto? config,
+    PublicationDto? publication,
   }) = _AgentDetailDto;
 
   const AgentDetailDto._();
@@ -110,6 +120,10 @@ abstract class AgentDetailDto with _$AgentDetailDto {
     effectiveType: agentTypeFromApi(effectiveType),
     processing: processing,
     analysis: analysis?.toDomain() ?? AgentAnalysis.empty,
+    avatarVersion: avatarVersion,
+    attention: attention.map(attentionReasonFromApi).toList(),
+    config: config?.toDomain() ?? AgentConfig.empty,
+    publication: publication?.toDomain() ?? Publication.empty,
   );
 }
 
@@ -247,4 +261,134 @@ AgentType? agentTypeFromApi(String? value) => switch (value) {
   'INFORMATIVE' => AgentType.informative,
   'SALES' => AgentType.sales,
   _ => throw FormatException('Tipo de agente desconocido: $value'),
+};
+
+// --- Spec 004 ---
+
+@freezed
+abstract class AgentConfigDto with _$AgentConfigDto {
+  const factory AgentConfigDto({
+    required String defaultWelcomeMessage,
+    required String tone,
+    String? welcomeMessage,
+    String? extraInstructions,
+    @Default([]) List<String> suggestedQuestions,
+    String? fallbackContact,
+  }) = _AgentConfigDto;
+
+  const AgentConfigDto._();
+
+  factory AgentConfigDto.fromJson(Map<String, dynamic> json) =>
+      _$AgentConfigDtoFromJson(json);
+
+  AgentConfig toDomain() => AgentConfig(
+    defaultWelcomeMessage: defaultWelcomeMessage,
+    welcomeMessage: welcomeMessage,
+    tone: agentToneFromApi(tone),
+    extraInstructions: extraInstructions,
+    suggestedQuestions: suggestedQuestions,
+    fallbackContact: fallbackContact,
+  );
+}
+
+@freezed
+abstract class RequirementDto with _$RequirementDto {
+  const factory RequirementDto({
+    required String key,
+    required bool met,
+    String? reason,
+  }) = _RequirementDto;
+
+  const RequirementDto._();
+
+  factory RequirementDto.fromJson(Map<String, dynamic> json) =>
+      _$RequirementDtoFromJson(json);
+
+  PublicationRequirement toDomain() => PublicationRequirement(
+    key: switch (key) {
+      'DESCRIPTION' => RequirementKey.description,
+      'KNOWLEDGE' => RequirementKey.knowledge,
+      'IDLE' => RequirementKey.idle,
+      'CURRENCY' => RequirementKey.currency,
+      _ => RequirementKey.unknown,
+    },
+    met: met,
+    reason: switch (reason) {
+      null => null,
+      'DESCRIPTION_MISSING' => RequirementReason.descriptionMissing,
+      'NO_READY_SOURCES' => RequirementReason.noReadySources,
+      'ANALYSIS_FAILED' => RequirementReason.analysisFailed,
+      'ANALYSIS_MISSING' => RequirementReason.analysisMissing,
+      'PROCESSING' => RequirementReason.processing,
+      'CURRENCY_MISSING' => RequirementReason.currencyMissing,
+      _ => RequirementReason.unknown,
+    },
+  );
+}
+
+@freezed
+abstract class PublicationWarningsDto with _$PublicationWarningsDto {
+  const factory PublicationWarningsDto({
+    @Default(0) int failedSources,
+    @Default(0) int pendingMcpServers,
+  }) = _PublicationWarningsDto;
+
+  factory PublicationWarningsDto.fromJson(Map<String, dynamic> json) =>
+      _$PublicationWarningsDtoFromJson(json);
+}
+
+@freezed
+abstract class PublicationDto with _$PublicationDto {
+  const factory PublicationDto({
+    required bool canPublish,
+    @Default([]) List<RequirementDto> requirements,
+    @Default(PublicationWarningsDto()) PublicationWarningsDto warnings,
+    DateTime? publishedAt,
+    @Default([]) List<String> attention,
+  }) = _PublicationDto;
+
+  const PublicationDto._();
+
+  factory PublicationDto.fromJson(Map<String, dynamic> json) =>
+      _$PublicationDtoFromJson(json);
+
+  Publication toDomain() => Publication(
+    canPublish: canPublish,
+    requirements: requirements.map((r) => r.toDomain()).toList(),
+    failedSources: warnings.failedSources,
+    pendingMcpServers: warnings.pendingMcpServers,
+    publishedAt: publishedAt,
+    attention: attention.map(attentionReasonFromApi).toList(),
+  );
+}
+
+/// Un tono desconocido es un error de contrato (como los estados de la 003).
+AgentTone agentToneFromApi(String value) => switch (value) {
+  'PROFESSIONAL' => AgentTone.professional,
+  'FRIENDLY' => AgentTone.friendly,
+  'CONCISE' => AgentTone.concise,
+  _ => throw FormatException('Tono desconocido: $value'),
+};
+
+String agentToneToApi(AgentTone tone) => switch (tone) {
+  AgentTone.professional => 'PROFESSIONAL',
+  AgentTone.friendly => 'FRIENDLY',
+  AgentTone.concise => 'CONCISE',
+};
+
+/// Un motivo nuevo del servidor se muestra con un texto genérico (plan 004 §7.1).
+AttentionReason attentionReasonFromApi(String value) => switch (value) {
+  'ANALYSIS_FAILED' => AttentionReason.analysisFailed,
+  'NO_READY_SOURCES' => AttentionReason.noReadySources,
+  'CURRENCY_MISSING' => AttentionReason.currencyMissing,
+  _ => AttentionReason.unknown,
+};
+
+/// Cuerpo de `PUT /agents/:id/config` (plan 004 §5): siempre todos los campos.
+Map<String, Object?> agentConfigToJson(AgentConfigInput config) => {
+  'welcomeMessage': config.welcomeMessage,
+  'tone': agentToneToApi(config.tone),
+  'extraInstructions': config.extraInstructions,
+  'suggestedQuestions': config.suggestedQuestions,
+  'fallbackContact': config.fallbackContact,
 };

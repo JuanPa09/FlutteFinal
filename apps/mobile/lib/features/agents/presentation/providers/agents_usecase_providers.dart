@@ -51,6 +51,27 @@ final setAgentCurrencyProvider = Provider(
   (ref) => SetAgentCurrency(ref.watch(agentsRepositoryProvider)),
 );
 
+// --- Spec 004 ---
+
+final saveAgentConfigProvider = Provider(
+  (ref) => SaveAgentConfig(ref.watch(agentsRepositoryProvider)),
+);
+final uploadAgentAvatarProvider = Provider(
+  (ref) => UploadAgentAvatar(ref.watch(agentsRepositoryProvider)),
+);
+final removeAgentAvatarProvider = Provider(
+  (ref) => RemoveAgentAvatar(ref.watch(agentsRepositoryProvider)),
+);
+final getAgentAvatarProvider = Provider(
+  (ref) => GetAgentAvatar(ref.watch(agentsRepositoryProvider)),
+);
+final publishAgentProvider = Provider(
+  (ref) => PublishAgent(ref.watch(agentsRepositoryProvider)),
+);
+final unpublishAgentProvider = Provider(
+  (ref) => UnpublishAgent(ref.watch(agentsRepositoryProvider)),
+);
+
 /// Cada cuánto se consulta el detalle mientras hay algo en proceso (spec 003, CA-2).
 final agentDetailPollIntervalProvider = Provider<Duration>(
   (ref) => const Duration(seconds: 3),
