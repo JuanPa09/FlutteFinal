@@ -1,6 +1,6 @@
 # ADR-0003 — Estrategia de conocimiento (ingesta de documentación)
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (implementado en la spec 003; ver su plan para los detalles)
 - **Fecha:** 2026-11-17
 
 ## Contexto
