@@ -196,7 +196,7 @@ function toCurrency(value: string | null): Currency | null {
     : null;
 }
 
-function typeReason(productCount: number): string {
+export function typeReason(productCount: number): string {
   if (productCount === 0) return 'No encontramos productos con precio';
   return `Encontramos ${productCount} ${productCount === 1 ? 'producto' : 'productos'} con precio`;
 }

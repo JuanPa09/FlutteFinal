@@ -1,6 +1,9 @@
 import { Module } from '@nestjs/common';
 import { MulterModule } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
+import { IngestionModule } from '../ingestion/ingestion.module.js';
+import { AgentIngestionController } from './agent-ingestion.controller.js';
+import { AgentIngestionService } from './agent-ingestion.service.js';
 import { AgentLimits } from './agent-limits.js';
 import { AgentLimitsModule } from './agent-limits.module.js';
 import { AgentsController } from './agents.controller.js';
@@ -11,6 +14,8 @@ import { UploadLimitFilter } from './upload-limit.filter.js';
 
 @Module({
   imports: [
+    // AgentsModule → IngestionModule (nunca al revés): evita la dependencia circular.
+    IngestionModule,
     AgentLimitsModule,
     MulterModule.registerAsync({
       imports: [AgentLimitsModule],
@@ -24,7 +29,12 @@ import { UploadLimitFilter } from './upload-limit.filter.js';
       }),
     }),
   ],
-  controllers: [AgentsController, SourcesController],
-  providers: [AgentsService, SourcesService, UploadLimitFilter],
+  controllers: [AgentsController, SourcesController, AgentIngestionController],
+  providers: [
+    AgentsService,
+    SourcesService,
+    AgentIngestionService,
+    UploadLimitFilter,
+  ],
 })
 export class AgentsModule {}

@@ -282,7 +282,7 @@ analysis: {
   summary, suggestedType, effectiveType, typeOverride, typeReason,
   detectedCurrency, currency, currencyRequired,   // currencyRequired: Ventas sin moneda (CA-21)
   productCount, productsPreview: Product[3], mcpServers: McpServer[], analyzedAt,
-} | null
+}   // siempre presente (T8): status 'NONE' cuando todavía no hay análisis
 ```
 Los endpoints de la spec 002 (crear o borrar fuentes) ahora llaman a `worker.kick()` y piden el análisis.
 
