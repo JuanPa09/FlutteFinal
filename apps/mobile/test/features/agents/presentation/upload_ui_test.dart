@@ -48,6 +48,7 @@ void main() {
       tester,
       auth,
       agentsRepository: agents,
+      screenSize: tallScreen,
       overrides: [filePickerServiceProvider.overrideWithValue(picker)],
     );
     unawaited(appRouter(tester).push(AppRoutes.agentDetail('a1')));

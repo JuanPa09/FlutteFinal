@@ -31,7 +31,12 @@ void main() {
   });
 
   Future<void> openDetail(WidgetTester tester, {String id = 'a1'}) async {
-    await pumpApp(tester, auth, agentsRepository: agents);
+    await pumpApp(
+      tester,
+      auth,
+      agentsRepository: agents,
+      screenSize: tallScreen,
+    );
     unawaited(appRouter(tester).push(AppRoutes.agentDetail(id)));
     await tester.pumpAndSettle();
   }

@@ -262,6 +262,13 @@ class _AgentDetailView extends ConsumerWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push(AppRoutes.agentBehavior(agent.id)),
             ),
+            ListTile(
+              leading: const Icon(Icons.visibility_outlined),
+              title: const Text('Vista previa'),
+              subtitle: const Text('Cómo lo verán los consumidores'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(AppRoutes.agentPreview(agent.id)),
+            ),
             const Divider(height: 1),
             KnowledgeSection(agent: agent), // spec 003
             const Divider(height: 1),
