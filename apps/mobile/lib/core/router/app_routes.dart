@@ -1,4 +1,4 @@
-/// Rutas de la app (plan 001 §6.2).
+/// Rutas de la app (plan 001 §6.2, plan 002 §5.3).
 abstract final class AppRoutes {
   static const splash = '/splash';
   static const login = '/login';
@@ -7,4 +7,9 @@ abstract final class AppRoutes {
   static const consumer = '/consumer';
 
   static const publicRoutes = {login, register};
+
+  // Spec 002: gestión de agentes (dentro del área del admin).
+  static const newAgent = '/admin/agents/new';
+  static String agentDetail(String id) => '/admin/agents/$id';
+  static String agentEdit(String id) => '/admin/agents/$id/edit';
 }

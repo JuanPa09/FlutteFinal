@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:docagents/core/router/app_routes.dart';
-import 'package:docagents/features/admin_home/presentation/admin_home_screen.dart';
+import 'package:docagents/features/agents/presentation/screens/agents_list_screen.dart';
 import 'package:docagents/features/auth/domain/entities/user.dart';
 import 'package:docagents/features/auth/presentation/controllers/session_controller.dart';
 import 'package:docagents/features/auth/presentation/screens/login_screen.dart';
@@ -52,8 +52,7 @@ void main() {
     restoresAs(adminUser);
     await pumpApp(tester, repository);
 
-    expect(find.byType(AdminHomeScreen), findsOneWidget);
-    expect(find.text('¡Hola, Carlos Ruiz!'), findsOneWidget);
+    expect(find.byType(AgentsListScreen), findsOneWidget);
     expect(find.text('Tienda Natural'), findsOneWidget);
   });
 
@@ -76,7 +75,7 @@ void main() {
     appRouter(tester).go(AppRoutes.admin);
     await tester.pumpAndSettle();
 
-    expect(find.byType(AdminHomeScreen), findsNothing);
+    expect(find.byType(AgentsListScreen), findsNothing);
     expect(find.byType(ConsumerHomeScreen), findsOneWidget);
   });
 
@@ -89,7 +88,7 @@ void main() {
     appRouter(tester).go(AppRoutes.consumer);
     await tester.pumpAndSettle();
 
-    expect(find.byType(AdminHomeScreen), findsOneWidget);
+    expect(find.byType(AgentsListScreen), findsOneWidget);
   });
 
   testWidgets('el home no permite volver atrás al login', (tester) async {
@@ -104,7 +103,7 @@ void main() {
   ) async {
     restoresAs(adminUser);
     await pumpApp(tester, repository);
-    expect(find.byType(AdminHomeScreen), findsOneWidget);
+    expect(find.byType(AgentsListScreen), findsOneWidget);
 
     await appContainer(
       tester,

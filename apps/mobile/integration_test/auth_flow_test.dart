@@ -10,7 +10,7 @@ import 'package:docagents/core/providers.dart';
 import 'package:docagents/core/router/app_router.dart';
 import 'package:docagents/core/router/app_routes.dart';
 import 'package:docagents/core/storage/secure_session_storage.dart';
-import 'package:docagents/features/admin_home/presentation/admin_home_screen.dart';
+import 'package:docagents/features/agents/presentation/screens/agents_list_screen.dart';
 import 'package:docagents/features/auth/presentation/screens/login_screen.dart';
 import 'package:docagents/features/auth/presentation/screens/register_screen.dart';
 import 'package:docagents/features/consumer_home/presentation/consumer_home_screen.dart';
@@ -88,8 +88,16 @@ void main() {
     await tester.pump();
   }
 
+  /// Admin: menú de cuenta en "Mis agentes" (spec 002). Consumidor: botón en su home.
   Future<void> logout(WidgetTester tester) async {
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Cerrar sesión'));
+    final menu = find.byTooltip('Cuenta');
+    if (menu.evaluate().isNotEmpty) {
+      await tester.tap(menu);
+      await waitFor(tester, find.text('Cerrar sesión'));
+      await tester.tap(find.text('Cerrar sesión'));
+    } else {
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Cerrar sesión'));
+    }
     await waitFor(tester, find.text('¿Cerrar sesión?'));
     await tester.tap(find.widgetWithText(FilledButton, 'Cerrar sesión'));
     await waitFor(tester, find.byType(LoginScreen));
@@ -131,13 +139,13 @@ void main() {
       email: email,
       business: 'Tienda Natural',
     );
-    await waitFor(tester, find.byType(AdminHomeScreen));
-    expect(find.text('¡Hola, Carlos Ruiz!'), findsOneWidget);
+    // Desde la spec 002 el admin entra a "Mis agentes", con su negocio en el encabezado.
+    await waitFor(tester, find.byType(AgentsListScreen));
     expect(find.text('Tienda Natural'), findsOneWidget);
 
     // CA-11: al "reabrir" la app entra sin pedir credenciales (refresh real + Keychain).
     await launchApp(tester);
-    await waitFor(tester, find.byType(AdminHomeScreen));
+    await waitFor(tester, find.byType(AgentsListScreen));
 
     // CA-15: cerrar sesión → login, sin aviso de expiración; al reabrir sigue sin sesión.
     await logout(tester);
@@ -150,7 +158,7 @@ void main() {
 
     // CA-7: login con credenciales correctas (correo con otras mayúsculas).
     await login(tester, email.toUpperCase(), _password);
-    await waitFor(tester, find.byType(AdminHomeScreen));
+    await waitFor(tester, find.byType(AgentsListScreen));
     await logout(tester);
 
     // CA-4: registrar de nuevo el mismo correo.
@@ -200,7 +208,7 @@ void main() {
     );
     container.read(routerProvider).go(AppRoutes.admin);
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(AdminHomeScreen), findsNothing);
+    expect(find.byType(AgentsListScreen), findsNothing);
     expect(find.byType(ConsumerHomeScreen), findsOneWidget);
   });
 
