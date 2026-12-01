@@ -249,11 +249,48 @@ describe('Imagen del agente (spec 004, ADR-0007)', () => {
       expect((await detail()).avatarVersion).toBe(body.avatarVersion);
     });
 
-    it('un consumidor recibe 403', async () => {
+    it('un consumidor no puede subir ni quitar la imagen (403)', async () => {
       const consumer = await tokenFor(ctx, validConsumer);
       await upload(await image('png'), 'x.png', consumer).expect(403);
-      await fetchAvatar(consumer).expect(403);
       await remove(consumer).expect(403);
+    });
+  });
+
+  describe('consumidores (spec 005, RN-5.5)', () => {
+    const setStatus = (status: 'DRAFT' | 'PUBLISHED') =>
+      ctx.prisma.agent.update({ where: { id: agentId }, data: { status } });
+
+    it('ven la imagen de un agente Publicado, con el mismo ETag', async () => {
+      const { body } = await upload(await image('png')).expect(200);
+      await setStatus('PUBLISHED');
+      const consumer = await tokenFor(ctx, validConsumer);
+
+      const res = await fetchAvatar(consumer).expect(200);
+      expect(res.headers['content-type']).toBe('image/webp');
+      expect(res.headers.etag).toBe(`"${body.avatarVersion}"`);
+      expect((await sharp(res.body as Buffer).metadata()).width).toBe(512);
+    });
+
+    it('la de un Borrador → 404, como si no existiera', async () => {
+      await upload(await image('png')).expect(200);
+      const consumer = await tokenFor(ctx, validConsumer);
+      await fetchAvatar(consumer).expect(404);
+
+      await setStatus('PUBLISHED');
+      await fetchAvatar(consumer).expect(200);
+      await setStatus('DRAFT'); // al despublicarse deja de verse
+      await fetchAvatar(consumer).expect(404);
+    });
+
+    it('un Publicado sin imagen → 404 (la app muestra las iniciales)', async () => {
+      await setStatus('PUBLISHED');
+      const consumer = await tokenFor(ctx, validConsumer);
+      await fetchAvatar(consumer).expect(404);
+    });
+
+    it('el admin sigue viendo la de sus agentes en Borrador (004)', async () => {
+      await upload(await image('png')).expect(200);
+      await fetchAvatar().expect(200);
     });
   });
 });
