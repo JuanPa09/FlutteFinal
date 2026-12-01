@@ -87,7 +87,7 @@ El modelo `User` gana la relación `agents Agent[]`.
 | GET | `/agents/:id` | → 200 `AgentDetail` | 404 `NOT_FOUND` | 19, 22 |
 | PATCH | `/agents/:id` | `{name?, description?}` → 200 `AgentDetail` | 400, 404, 409 `AGENT_NAME_TAKEN` | 8, 22 |
 | DELETE | `/agents/:id` | → 204 | 404, 409 `AGENT_PUBLISHED` (desde la spec 004) | 9, 22 |
-| POST | `/agents/:id/sources/files` | multipart, campo `file` → 201 `Source` | 404, 409 `SOURCE_LIMIT_REACHED`, 413 `FILE_TOO_LARGE`, 415 `UNSUPPORTED_FILE_TYPE`, 422 `FILE_CONTENT_MISMATCH` | 11–15, 21 |
+| POST | `/agents/:id/sources/files` | multipart, campo `file` → 201 `Source` | 404, 409 `SOURCE_LIMIT_REACHED`, 413 `FILE_TOO_LARGE`, 415 `UNSUPPORTED_FILE_TYPE`, 422 `FILE_CONTENT_MISMATCH` / `EMPTY_FILE` | 11–15, 21 |
 | POST | `/agents/:id/sources/urls` | `{url}` → 201 `Source` | 400, 404, 409 `URL_ALREADY_ADDED`, 409 `SOURCE_LIMIT_REACHED`, 422 `URL_NOT_ALLOWED` | 16–18, 21 |
 | DELETE | `/agents/:id/sources/:sourceId` | → 204 | 404 | 20, 22 |
 
@@ -112,13 +112,15 @@ Source       = { id, type: 'FILE'|'URL', status: 'PENDING', fileName?, sizeBytes
     | Extensión | El contenido debe ser | MIME guardado |
     |---|---|---|
     | `.pdf` | empezar con `%PDF-` | `application/pdf` |
-    | `.txt` | texto UTF-8 válido, sin bytes `NUL` | `text/plain` |
+    | `.txt` | texto: sin bytes `NUL` y con ≤ 1 % de caracteres de control | `text/plain` |
     | `.md`, `.markdown` | ídem | `text/markdown` |
     | `.csv` | ídem | `text/csv` |
 
     - **Otra extensión** → 415 `UNSUPPORTED_FILE_TYPE`.
     - **Extensión válida pero contenido que no coincide** → 422 `FILE_CONTENT_MISMATCH`. Así se rechazan, por ejemplo, un binario renombrado a `.txt` o un `.exe` renombrado a `.pdf`.
-    - **UTF-8 válido** se comprueba con `new TextDecoder('utf-8', { fatal: true })`; se tolera un BOM inicial.
+    - **No se exige UTF-8** (cambio en T4): un CSV exportado de Excel suele venir en Windows-1252/Latin-1 ("Jabón") y se
+      rechazaría. La decodificación correcta queda para la spec 003. Un PDF se acepta si `%PDF-` aparece dentro del primer KB.
+    - **Archivo vacío** → 422 `EMPTY_FILE` ("El archivo está vacío"), agregado en T4.
   - **Nombre:** se toma el *basename*, sin rutas y con caracteres de control eliminados, recortado a 255 caracteres. Solo se muestra; nunca se usa como ruta en disco.
   - **Orden:** se valida el agente y el límite → se guarda en `FileStorage` con la clave `agents/{agentId}/{sourceId}` → se crea la fila. Si la fila falla, se borra el archivo.
 - **`FileStorage`** (interfaz en `core/storage`): `save(key, bytes)`, `delete(key)`, `deletePrefix(prefix)`.

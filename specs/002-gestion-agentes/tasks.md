@@ -9,7 +9,7 @@
 - [x] **T1** — Prisma: `Agent`, `Source` y enums + migración; variables `STORAGE_DIR`, `MAX_*` validadas; `storage/` en `.gitignore` · —
 - [x] **T2** — `FileStorage` + `LocalFileStorage` (protección de *path traversal*) + unit tests · RN-2.7, RN-2.8
 - [x] **T3** — `UrlNormalizer` + `UrlSafetyPolicy` (ADR-0005) en `core/security` + unit tests · CA-16, CA-17, CA-18
-- [ ] **T4** — `FileInspector` (extensión + contenido) + unit tests · CA-12, CA-13, CA-14
+- [x] **T4** — `FileInspector` (extensión + contenido) + unit tests · CA-12, CA-13, CA-14
 - [ ] **T5** — CRUD de agentes (`/agents`): servicio, controlador, límites, propiedad + e2e · CA-1, 2, 3, 5–10, 22
 - [ ] **T6** — `POST /agents/:id/sources/urls` + e2e · CA-16, 17, 18, 21, 22
 - [ ] **T7** — `POST /agents/:id/sources/files` y `DELETE /agents/:id/sources/:sourceId` + e2e · CA-11–14, 19, 20, 21, 22
