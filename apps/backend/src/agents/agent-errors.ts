@@ -88,4 +88,30 @@ export const AgentErrors = {
       'Esta URL ya está agregada',
       HttpStatus.CONFLICT,
     ),
+  // --- Spec 004: imagen del agente (CA-9) ---
+  imageTooLarge: (maxMb: number) =>
+    new AppException(
+      'IMAGE_TOO_LARGE',
+      `La imagen supera el máximo de ${maxMb} MB`,
+      HttpStatus.PAYLOAD_TOO_LARGE,
+      { maxMb },
+    ),
+  unsupportedImage: () =>
+    new AppException(
+      'UNSUPPORTED_IMAGE_TYPE',
+      'Formato no permitido. Usa JPG, PNG o WebP',
+      HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+    ),
+  imageUnreadable: () =>
+    new AppException(
+      'IMAGE_UNREADABLE',
+      'No pudimos leer esta imagen',
+      HttpStatus.UNPROCESSABLE_ENTITY,
+    ),
+  avatarNotFound: () =>
+    new AppException(
+      'NOT_FOUND',
+      'Este agente no tiene imagen',
+      HttpStatus.NOT_FOUND,
+    ),
 };

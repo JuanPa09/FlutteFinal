@@ -24,7 +24,13 @@ export type ErrorCode =
   | 'URL_ALREADY_ADDED'
   // Spec 003
   | 'SOURCE_NOT_FAILED'
-  | 'ANALYSIS_NOT_FAILED';
+  | 'ANALYSIS_NOT_FAILED'
+  // Spec 004
+  | 'IMAGE_TOO_LARGE'
+  | 'UNSUPPORTED_IMAGE_TYPE'
+  | 'IMAGE_UNREADABLE'
+  | 'AGENT_NOT_PUBLISHABLE'
+  | 'LAST_READY_SOURCE';
 
 export interface ErrorBody {
   code: ErrorCode;

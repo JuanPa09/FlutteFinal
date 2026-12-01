@@ -52,7 +52,7 @@ model Agent {
   fallbackContact    String?
 
   // --- Spec 004: imagen (ADR-0007) ---
-  /// Clave en FileStorage: agents/{id}/avatar.webp
+  /// Clave en FileStorage: agents/{id}/avatar-{avatarVersion}.webp
   avatarKey          String?
   /// Primeros 16 caracteres hex del sha256 del WebP: ETag y clave de caché de la app
   avatarVersion      String?
@@ -148,7 +148,10 @@ Las preguntas repetidas (sin distinguir mayúsculas) se rechazan con `VALIDATION
 2. Firma del archivo: JPEG `FF D8 FF`, PNG `89 50 4E 47`, WebP `RIFF????WEBP`. Si no coincide → 415 `UNSUPPORTED_IMAGE_TYPE`.
 3. `sharp(bytes, { limitInputPixels: 40_000_000 }).rotate().resize(512, 512, { fit: 'cover' }).webp({ quality: 85 })`.
    Si falla la decodificación → 422 `IMAGE_UNREADABLE`.
-4. Se guarda en `agents/{id}/avatar.webp` y se actualizan `avatarKey` y `avatarVersion`.
+4. Se guarda en `agents/{id}/avatar-{versión}.webp`, se actualizan `avatarKey` y `avatarVersion` y se borra la imagen anterior.
+   La versión va en la clave para que dos subidas simultáneas no dejen el archivo y la versión desalineados (ajuste de la T4).
+5. El límite de 5 MB lo aplica el servicio; multer corta en el límite general de 20 MB y `AvatarUploadLimitFilter` traduce
+   su 413 al mismo `IMAGE_TOO_LARGE`.
 
 ### 5.3 Variables de entorno nuevas
 | Variable | Por defecto | Uso |

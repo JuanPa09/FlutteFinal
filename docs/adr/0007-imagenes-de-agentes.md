@@ -20,7 +20,7 @@ Además, el almacenamiento actual (`FileStorage`, plan 002) no sirve archivos po
      cuadrado de **512 × 512**;
    - se guarda como **WebP**, sin metadatos (sharp no los copia si no se le pide);
    - nunca se guarda ni se sirve el archivo original.
-2. **Se guarda en `FileStorage`** bajo `agents/{agentId}/avatar.webp`. Así se borra junto con el agente sin código extra.
+2. **Se guarda en `FileStorage`** bajo `agents/{agentId}/avatar-{versión}.webp`. Así se borra junto con el agente sin código extra, y dos subidas simultáneas no pueden dejar desalineados el archivo y la versión guardada: la imagen anterior se borra cuando la nueva ya es la vigente.
 3. **El backend sirve la imagen** por un endpoint propio, con autorización:
    - en esta spec, solo su admin;
    - la spec 005 agregará el acceso de los consumidores a los agentes Publicados.
