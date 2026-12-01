@@ -23,3 +23,8 @@ class UploadCancellation {
     }
   }
 }
+
+/// Se lanza cuando una subida se cancela a propósito (no es un error para el usuario).
+class UploadCancelled implements Exception {
+  const UploadCancelled();
+}

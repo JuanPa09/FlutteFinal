@@ -21,6 +21,10 @@ class FakeHttpAdapter implements HttpClientAdapter {
   FakeHandler handler;
   final List<RequestOptions> requests = [];
 
+  /// Cuerpos crudos enviados (p. ej. multipart). Consumir el stream es lo que
+  /// hace que dio informe el progreso de subida.
+  final List<Uint8List> bodies = [];
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
@@ -28,6 +32,11 @@ class FakeHttpAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
+    if (requestStream != null) {
+      final builder = BytesBuilder(copy: false);
+      await requestStream.forEach(builder.add);
+      bodies.add(builder.takeBytes());
+    }
     final response = await handler(options);
     return ResponseBody.fromString(
       response.body == null ? '' : jsonEncode(response.body),

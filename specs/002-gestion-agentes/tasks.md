@@ -16,7 +16,7 @@
 
 ## App (`apps/mobile`)
 - [x] **T8** — `Failure.notFound` / `Failure.rejected` + mapper; dominio de `agents` (entidades, contrato, validadores, reglas de archivo) + tests · CA-5, 12, 13, 16, 17
-- [ ] **T9** — Datos: DTOs, `AgentsRemoteDataSource` (multipart con progreso y cancelación), `AgentsRepositoryImpl` + tests · CA-22, 23
+- [x] **T9** — Datos: DTOs, `AgentsRemoteDataSource` (multipart con progreso y cancelación), `AgentsRepositoryImpl` + tests · CA-22, 23
 - [ ] **T10** — Casos de uso, providers y controllers de lista/detalle + tests · CA-1, 2, 19
 - [ ] **T11** — `AgentsListScreen` (reemplaza el home del admin), estado vacío, menú con "Cerrar sesión", rutas + widget tests · CA-1–4
 - [ ] **T12** — `AgentFormScreen` (crear/editar) + widget tests · CA-5–8, 10, 23
