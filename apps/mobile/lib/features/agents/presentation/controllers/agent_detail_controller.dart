@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/errors/failure.dart';
 import '../../../../core/presentation/no_retry.dart';
 import '../../domain/entities/agent.dart';
+import '../../domain/entities/agent_analysis.dart';
 import '../../domain/entities/source.dart';
 import '../providers/agents_usecase_providers.dart';
 import 'agents_list_controller.dart';
@@ -17,13 +21,108 @@ final agentDetailProvider = AsyncNotifierProvider.autoDispose
 ///
 /// Las acciones lanzan `Failure` para que la pantalla muestre el mensaje; si salen
 /// bien, actualizan el detalle localmente e invalidan la lista (conteo y orden, CA-2).
+///
+/// Spec 003 (CA-2): mientras haya fuentes o un análisis en curso, consulta el
+/// servidor periódicamente y en silencio; se detiene al terminar o al salir.
 class AgentDetailController extends AsyncNotifier<AgentDetail> {
   AgentDetailController(this.agentId);
 
   final String agentId;
+  Timer? _pollTimer;
+  bool _polling = false;
 
   @override
-  Future<AgentDetail> build() => ref.read(getAgentProvider)(agentId);
+  Future<AgentDetail> build() async {
+    ref.onDispose(_stopPolling);
+    final agent = await ref.read(getAgentProvider)(agentId);
+    _syncPolling(agent);
+    return agent;
+  }
+
+  /// CA-7: la fuente vuelve a Pendiente y se reanuda la consulta.
+  Future<void> retrySource(String sourceId) async {
+    await ref.read(retrySourceProvider)(agentId, sourceId);
+    _update(
+      (agent) => agent.copyWith(
+        sources: [
+          for (final s in agent.sources)
+            s.id == sourceId
+                ? s.copyWith(status: SourceStatus.pending, failureCode: null)
+                : s,
+        ],
+        processing: true,
+      ),
+    );
+  }
+
+  /// CA-17: vuelve a leer todas las fuentes y a analizar el agente.
+  Future<void> reprocess() async {
+    await ref.read(reprocessAgentProvider)(agentId);
+    await reload();
+  }
+
+  /// CA-19
+  Future<void> retryAnalysis() async {
+    await ref.read(retryAnalysisProvider)(agentId);
+    await reload();
+  }
+
+  /// CA-12 / CA-13
+  Future<void> setType(AgentTypeChoice choice) async {
+    final analysis = await ref.read(setAgentTypeProvider)(agentId, choice);
+    _update(
+      (agent) => agent.copyWith(
+        analysis: analysis,
+        effectiveType: analysis.effectiveType,
+      ),
+    );
+  }
+
+  /// CA-21
+  Future<void> setCurrency(String currency) async {
+    final analysis = await ref.read(setAgentCurrencyProvider)(
+      agentId,
+      currency,
+    );
+    _update((agent) => agent.copyWith(analysis: analysis));
+  }
+
+  /// Vuelve a pedir el detalle sin indicador de carga (también lo usa el polling).
+  Future<void> reload() async {
+    final fresh = await ref.read(getAgentProvider)(agentId);
+    if (!ref.mounted) return;
+    final finished =
+        (state.value?.needsPolling ?? false) && !fresh.needsPolling;
+    state = AsyncData(fresh);
+    _syncPolling(fresh);
+    // Al terminar el procesamiento cambian el tipo y el estado en "Mis agentes".
+    if (finished) ref.invalidate(agentsListProvider);
+  }
+
+  void _syncPolling(AgentDetail agent) {
+    if (!agent.needsPolling) return _stopPolling();
+    _pollTimer ??= Timer.periodic(
+      ref.read(agentDetailPollIntervalProvider),
+      (_) => unawaited(_poll()),
+    );
+  }
+
+  Future<void> _poll() async {
+    if (_polling || !ref.mounted) return;
+    _polling = true;
+    try {
+      await reload();
+    } on Failure {
+      // Sin red o error puntual: se conserva lo que se ve y se intenta en el próximo ciclo.
+    } finally {
+      _polling = false;
+    }
+  }
+
+  void _stopPolling() {
+    _pollTimer?.cancel();
+    _pollTimer = null;
+  }
 
   /// CA-16 a CA-18
   Future<Source> addUrl(String url) async {
@@ -64,14 +163,23 @@ class AgentDetailController extends AsyncNotifier<AgentDetail> {
 
   /// Tras editar el nombre o la descripción (T12).
   void replace(AgentDetail agent) {
-    if (ref.mounted) state = AsyncData(agent);
+    if (ref.mounted) {
+      state = AsyncData(agent);
+      _syncPolling(agent);
+    }
     ref.invalidate(agentsListProvider);
   }
 
   void _update(AgentDetail Function(AgentDetail) change) {
     if (!ref.mounted) return;
     final current = state.value;
-    if (current != null) state = AsyncData(change(current));
+    if (current != null) {
+      final next = change(current);
+      state = AsyncData(next);
+      _syncPolling(
+        next,
+      ); // p. ej. una fuente nueva queda Pendiente → se consulta
+    }
     ref.invalidate(agentsListProvider);
   }
 }

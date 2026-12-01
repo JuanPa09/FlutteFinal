@@ -1,5 +1,6 @@
 import '../../../../core/errors/failure.dart';
 import '../../domain/entities/agent.dart';
+import '../../domain/entities/agent_analysis.dart';
 import '../../domain/entities/picked_file.dart';
 import '../../domain/entities/source.dart';
 import '../../domain/entities/upload_cancellation.dart';
@@ -69,6 +70,32 @@ class AgentsRepositoryImpl implements AgentsRepository {
   @override
   Future<void> deleteSource(String agentId, String sourceId) async =>
       _remote.deleteSource(agentId, sourceId);
+
+  // --- Spec 003 ---
+
+  @override
+  Future<Catalog> getCatalog(String agentId) =>
+      _map(() async => (await _remote.getCatalog(agentId)).toDomain());
+
+  @override
+  Future<void> retrySource(String agentId, String sourceId) async =>
+      _remote.retrySource(agentId, sourceId);
+
+  @override
+  Future<void> reprocess(String agentId) async => _remote.reprocess(agentId);
+
+  @override
+  Future<void> retryAnalysis(String agentId) async =>
+      _remote.retryAnalysis(agentId);
+
+  @override
+  Future<AgentAnalysis> setType(String agentId, AgentTypeChoice choice) =>
+      _map(() async => (await _remote.setType(agentId, choice)).toDomain());
+
+  @override
+  Future<AgentAnalysis> setCurrency(String agentId, String currency) => _map(
+    () async => (await _remote.setCurrency(agentId, currency)).toDomain(),
+  );
 
   /// Un valor desconocido en la respuesta (p. ej. un estado nuevo) → `UnknownFailure`.
   Future<T> _map<T>(Future<T> Function() action) async {

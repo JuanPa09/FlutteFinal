@@ -15,12 +15,13 @@ El proyecto se desarrolla con **Spec-Driven Development**. Empieza por:
 |---|---|---|
 | [001](specs/001-autenticacion/) | Autenticación y registro | ✅ Implementada y validada ([validación](specs/001-autenticacion/validation.md)) |
 | [002](specs/002-gestion-agentes/) | Gestión de agentes | ✅ Implementada y validada ([validación](specs/002-gestion-agentes/validation.md)) |
-| 003–010 | Ver [mapa de features](specs/000-producto/spec.md#7-mapa-de-features) | Pendientes |
+| [003](specs/003-ingesta-clasificacion/) | Ingesta y clasificación | ✅ Implementada y validada ([validación](specs/003-ingesta-clasificacion/validation.md)) · evaluación con Claude real pendiente |
+| 004–010 | Ver [mapa de features](specs/000-producto/spec.md#7-mapa-de-features) | Pendientes |
 
 ## Estructura
 
 ```
-apps/backend   API NestJS 12 (auth, agentes y fuentes; luego chat y MCP interno)
+apps/backend   API NestJS 12 (auth, agentes, fuentes, ingesta y análisis con Claude; luego chat y MCP interno)
 apps/mobile    App Flutter (Android + iOS)
 specs/         Specs, planes, tareas y validación por feature
 docs/adr/      Decisiones de arquitectura
@@ -55,6 +56,11 @@ npm run start:dev             # http://localhost:3000
 
 Los archivos que suben los admins se guardan en `STORAGE_DIR` (por defecto `apps/backend/storage/`, fuera de git).
 
+**Análisis con Claude (spec 003).** El backend lee las fuentes y analiza cada agente en segundo plano (ADR-0006).
+Para el análisis real hace falta `ANTHROPIC_API_KEY` en `apps/backend/.env`; sin ella, las fuentes se leen igual
+pero el análisis queda como "servicio de IA no configurado". Para desarrollar sin costo: `AI_PROVIDER=fake`
+(modelo determinista que detecta líneas como `Jabón — Q25.00`).
+
 ### 3. App
 
 ```bash
@@ -79,9 +85,11 @@ en el emulador de Android. Para otro backend: `flutter run --dart-define=API_BAS
 | App: análisis y formato | `cd apps/mobile && flutter analyze && dart format --set-exit-if-changed lib test` | — |
 | App: unitarias y widgets | `cd apps/mobile && flutter test` | — |
 | **Integración de punta a punta** | `scripts/integration-test.sh <id-dispositivo>` | Postgres + simulador abierto |
+| Evaluación del análisis con Claude real (**con costo**) | `cd apps/backend && npm run eval:ingestion -- --estimate` (estima, gratis) · `npm run eval:ingestion` (corre) | `ANTHROPIC_API_KEY` |
 
 La prueba de integración maneja la app real en el simulador o emulador contra un backend real temporal
-(puerto 3001, base `docagents_test` y una carpeta de archivos temporal), así que no toca tus datos de desarrollo.
+(puerto 3001, base `docagents_test`, una carpeta de archivos temporal, el worker de ingesta encendido y la IA en modo
+`fake`), así que no toca tus datos de desarrollo ni genera costo.
 El id del dispositivo se obtiene con `flutter devices`. Con `KEEP_STORAGE=1` se conservan los archivos subidos para inspeccionarlos.
 
 Los e2e del backend y la prueba de integración usan la base `docagents_test`, que se vacía en cada ejecución.

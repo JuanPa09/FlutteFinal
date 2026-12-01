@@ -134,7 +134,9 @@ describe('Agentes (spec 002)', () => {
         as(admin).post('/agents', { name: 'Duplicado' }),
         as(admin).post('/agents', { name: 'duplicado' }),
       ]);
-      expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+      expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([
+        201, 409,
+      ]);
     });
 
     it('CA-10: no permite superar el máximo de agentes', async () => {

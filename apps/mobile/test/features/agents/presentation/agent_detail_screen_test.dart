@@ -49,7 +49,8 @@ void main() {
       expect(find.textContaining('2,0 KB'), findsOneWidget);
       expect(find.text('https://docs.ejemplo.com/guia'), findsOneWidget);
       expect(find.textContaining('Página web'), findsOneWidget);
-      expect(find.text('Pendiente de procesar'), findsNWidgets(2));
+      // Desde la spec 003 las fuentes procesadas aparecen como Listas.
+      expect(find.text('Lista'), findsNWidgets(2));
       expect(find.byIcon(Icons.picture_as_pdf_outlined), findsOneWidget);
       expect(find.byIcon(Icons.link), findsOneWidget);
     });

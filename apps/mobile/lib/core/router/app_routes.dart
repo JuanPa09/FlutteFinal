@@ -12,4 +12,7 @@ abstract final class AppRoutes {
   static const newAgent = '/admin/agents/new';
   static String agentDetail(String id) => '/admin/agents/$id';
   static String agentEdit(String id) => '/admin/agents/$id/edit';
+
+  // Spec 003
+  static String agentCatalog(String id) => '/admin/agents/$id/catalog';
 }

@@ -57,14 +57,23 @@ class AgentCard extends StatelessWidget {
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: 4),
-                  Text(
-                    formatSourceCount(agent.sourceCount),
-                    style: theme.textTheme.bodySmall,
+                  // Flexible + ellipsis: no se desborda en pantallas angostas
+                  // ni con letra grande (accesibilidad).
+                  Flexible(
+                    child: Text(
+                      formatSourceCount(agent.sourceCount),
+                      style: theme.textTheme.bodySmall,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  const Spacer(),
-                  Text(
-                    'Actualizado ${formatRelativeDate(agent.updatedAt)}',
-                    style: theme.textTheme.bodySmall,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Actualizado ${formatRelativeDate(agent.updatedAt)}',
+                      style: theme.textTheme.bodySmall,
+                      textAlign: TextAlign.end,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),

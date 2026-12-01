@@ -10,6 +10,7 @@ import {
 import { UrlSafetyPolicy } from '../core/security/url-safety-policy.js';
 import { AgentErrors } from './agent-errors.js';
 import { AgentLimits } from './agent-limits.js';
+import { IngestionWorker } from '../ingestion/ingestion.worker.js';
 import { AgentsService } from './agents.service.js';
 import { inspectFile } from './file-inspector.js';
 import { SourceView, toSourceView } from './agents.types.js';
@@ -37,6 +38,7 @@ export class SourcesService {
     private readonly limits: AgentLimits,
     private readonly urlPolicy: UrlSafetyPolicy,
     private readonly storage: FileStorage,
+    private readonly worker: IngestionWorker,
   ) {}
 
   /** CA-11 a CA-14, CA-21. El tamaño (CA-13) lo corta multer antes de llegar aquí. */
@@ -74,6 +76,7 @@ export class SourcesService {
           },
         }),
       );
+      this.worker.kick(); // spec 003, CA-1: se procesa sola
       return toSourceView(source);
     } catch (error) {
       await this.storage.delete(storageKey).catch(() => undefined);
@@ -99,6 +102,9 @@ export class SourcesService {
         data: { updatedAt: new Date() },
       }),
     ]);
+    // Spec 003, CA-16: cambió la documentación → se vuelve a analizar el agente.
+    await this.worker.requestAnalysis(agentId);
+    this.worker.kick();
     if (source.storageKey) {
       await this.storage.delete(source.storageKey).catch((error: unknown) => {
         this.logger.error(
@@ -131,6 +137,7 @@ export class SourcesService {
       const source = await this.createWithinLimit(agentId, (tx) =>
         tx.source.create({ data: { agentId, type: 'URL', url } }),
       );
+      this.worker.kick(); // spec 003, CA-1: se procesa sola
       return toSourceView(source);
     } catch (error) {
       if (isUniqueViolation(error)) throw AgentErrors.urlAlreadyAdded();

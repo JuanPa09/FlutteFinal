@@ -32,3 +32,52 @@ const agentDetailJson = {
   'createdAt': '2026-11-30T09:00:00.000Z',
   'sources': [sourceFileJson, sourceUrlJson],
 };
+
+// --- Spec 003 ---
+
+const analysisReadyJson = {
+  'status': 'READY',
+  'updating': false,
+  'failureCode': null,
+  'summary': 'Tienda de productos naturales para el cuidado personal.',
+  'suggestedType': 'SALES',
+  'effectiveType': 'SALES',
+  'typeOverride': null,
+  'typeReason': 'Encontramos 4 productos con precio',
+  'detectedCurrency': 'GTQ',
+  'currency': 'GTQ',
+  'currencyRequired': false,
+  'productCount': 4,
+  'productsPreview': [
+    {
+      'id': 'p1',
+      'name': 'Jabón de avena',
+      'price': '25.00',
+      'currency': null,
+      'description': null,
+      'uses': 'Piel sensible',
+      'precautions': null,
+      'possibleDuplicate': false,
+    },
+  ],
+  'mcpServers': [
+    {
+      'url': 'https://mcp.tienda.com/mcp',
+      'description': 'Pedidos',
+      'allowed': true,
+      'rejectionReason': null,
+    },
+  ],
+  'analyzedAt': '2026-12-01T10:00:00.000Z',
+};
+
+final agentDetailWithAnalysisJson = {
+  ...agentDetailJson,
+  'effectiveType': 'SALES',
+  'processing': false,
+  'sources': [
+    {...sourceFileJson, 'status': 'READY', 'failureCode': null},
+    {...sourceUrlJson, 'status': 'FAILED', 'failureCode': 'NOT_FOUND'},
+  ],
+  'analysis': analysisReadyJson,
+};

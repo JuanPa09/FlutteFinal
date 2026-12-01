@@ -35,8 +35,11 @@ BACKEND_LOG="${TMPDIR:-/tmp}/docagents-integration-backend.log"
 # Se lanza desde apps/backend para que Nest encuentre su .env; `exec` deja el PID de node.
 # Archivos de la prueba en una carpeta temporal propia: no toca apps/backend/storage.
 STORAGE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/docagents-integration-storage.XXXXXX")"
+# Spec 003: worker encendido, IA falsa (sin costo) y tiempos cortos para que la prueba sea ágil.
 (cd "$ROOT/apps/backend" && DATABASE_URL="$TEST_DB_URL" PORT=$PORT AUTH_THROTTLE_LIMIT=1000 \
-  STORAGE_DIR="$STORAGE_DIR" exec node dist/main.js) >"$BACKEND_LOG" 2>&1 &
+  STORAGE_DIR="$STORAGE_DIR" AI_PROVIDER=fake ANTHROPIC_API_KEY= INGESTION_WORKER_ENABLED=true \
+  INGESTION_POLL_MS=500 ANALYSIS_DEBOUNCE_MS=500 \
+  exec node dist/main.js) >"$BACKEND_LOG" 2>&1 &
 BACKEND_PID=$!
 # KEEP_STORAGE=1 conserva los archivos subidos para inspeccionarlos.
 cleanup() {

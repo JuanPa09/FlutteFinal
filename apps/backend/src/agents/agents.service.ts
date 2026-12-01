@@ -7,7 +7,9 @@ import { AgentLimits } from './agent-limits.js';
 import {
   AgentDetail,
   AgentSummary,
+  detailInclude,
   nameKeyOf,
+  summaryInclude,
   toDetail,
   toSummary,
 } from './agents.types.js';
@@ -16,10 +18,6 @@ import { CreateAgentDto, UpdateAgentDto } from './dto/agent.dto.js';
 const isUniqueViolation = (error: unknown) =>
   error instanceof Prisma.PrismaClientKnownRequestError &&
   error.code === 'P2002';
-
-const detailInclude = {
-  sources: { orderBy: { createdAt: 'desc' } },
-} satisfies Prisma.AgentInclude;
 
 /** CRUD de agentes. Toda consulta va filtrada por `ownerId` (CA-22). */
 @Injectable()
@@ -37,7 +35,7 @@ export class AgentsService {
     const agents = await this.prisma.agent.findMany({
       where: { ownerId },
       orderBy: { updatedAt: 'desc' },
-      include: { _count: { select: { sources: true } } },
+      include: summaryInclude,
     });
     return agents.map(toSummary);
   }

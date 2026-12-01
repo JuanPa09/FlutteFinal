@@ -29,3 +29,34 @@ final uploadSourceFileProvider = Provider(
 final deleteSourceProvider = Provider(
   (ref) => DeleteSource(ref.watch(agentsRepositoryProvider)),
 );
+
+// --- Spec 003 ---
+
+final getCatalogProvider = Provider(
+  (ref) => GetCatalog(ref.watch(agentsRepositoryProvider)),
+);
+final retrySourceProvider = Provider(
+  (ref) => RetrySource(ref.watch(agentsRepositoryProvider)),
+);
+final reprocessAgentProvider = Provider(
+  (ref) => ReprocessAgent(ref.watch(agentsRepositoryProvider)),
+);
+final retryAnalysisProvider = Provider(
+  (ref) => RetryAnalysis(ref.watch(agentsRepositoryProvider)),
+);
+final setAgentTypeProvider = Provider(
+  (ref) => SetAgentType(ref.watch(agentsRepositoryProvider)),
+);
+final setAgentCurrencyProvider = Provider(
+  (ref) => SetAgentCurrency(ref.watch(agentsRepositoryProvider)),
+);
+
+/// Cada cuánto se consulta el detalle mientras hay algo en proceso (spec 003, CA-2).
+final agentDetailPollIntervalProvider = Provider<Duration>(
+  (ref) => const Duration(seconds: 3),
+);
+
+/// Cada cuánto se consulta "Mis agentes" mientras algún agente procesa.
+final agentsListPollIntervalProvider = Provider<Duration>(
+  (ref) => const Duration(seconds: 5),
+);

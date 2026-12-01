@@ -14,6 +14,7 @@ _SourceDto _$SourceDtoFromJson(Map<String, dynamic> json) => _SourceDto(
   fileName: json['fileName'] as String?,
   sizeBytes: (json['sizeBytes'] as num?)?.toInt(),
   url: json['url'] as String?,
+  failureCode: json['failureCode'] as String?,
 );
 
 Map<String, dynamic> _$SourceDtoToJson(_SourceDto instance) =>
@@ -25,6 +26,7 @@ Map<String, dynamic> _$SourceDtoToJson(_SourceDto instance) =>
       'fileName': instance.fileName,
       'sizeBytes': instance.sizeBytes,
       'url': instance.url,
+      'failureCode': instance.failureCode,
     };
 
 _AgentSummaryDto _$AgentSummaryDtoFromJson(Map<String, dynamic> json) =>
@@ -35,6 +37,8 @@ _AgentSummaryDto _$AgentSummaryDtoFromJson(Map<String, dynamic> json) =>
       sourceCount: (json['sourceCount'] as num).toInt(),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
       description: json['description'] as String?,
+      effectiveType: json['effectiveType'] as String?,
+      processing: json['processing'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$AgentSummaryDtoToJson(_AgentSummaryDto instance) =>
@@ -45,6 +49,8 @@ Map<String, dynamic> _$AgentSummaryDtoToJson(_AgentSummaryDto instance) =>
       'sourceCount': instance.sourceCount,
       'updatedAt': instance.updatedAt.toIso8601String(),
       'description': instance.description,
+      'effectiveType': instance.effectiveType,
+      'processing': instance.processing,
     };
 
 _AgentDetailDto _$AgentDetailDtoFromJson(Map<String, dynamic> json) =>
@@ -58,6 +64,11 @@ _AgentDetailDto _$AgentDetailDtoFromJson(Map<String, dynamic> json) =>
           .map((e) => SourceDto.fromJson(e as Map<String, dynamic>))
           .toList(),
       description: json['description'] as String?,
+      effectiveType: json['effectiveType'] as String?,
+      processing: json['processing'] as bool? ?? false,
+      analysis: json['analysis'] == null
+          ? null
+          : AnalysisDto.fromJson(json['analysis'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$AgentDetailDtoToJson(_AgentDetailDto instance) =>
@@ -69,4 +80,106 @@ Map<String, dynamic> _$AgentDetailDtoToJson(_AgentDetailDto instance) =>
       'updatedAt': instance.updatedAt.toIso8601String(),
       'sources': instance.sources,
       'description': instance.description,
+      'effectiveType': instance.effectiveType,
+      'processing': instance.processing,
+      'analysis': instance.analysis,
+    };
+
+_ProductDto _$ProductDtoFromJson(Map<String, dynamic> json) => _ProductDto(
+  id: json['id'] as String,
+  name: json['name'] as String,
+  price: json['price'] as String,
+  currency: json['currency'] as String?,
+  description: json['description'] as String?,
+  uses: json['uses'] as String?,
+  precautions: json['precautions'] as String?,
+  possibleDuplicate: json['possibleDuplicate'] as bool? ?? false,
+);
+
+Map<String, dynamic> _$ProductDtoToJson(_ProductDto instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'name': instance.name,
+      'price': instance.price,
+      'currency': instance.currency,
+      'description': instance.description,
+      'uses': instance.uses,
+      'precautions': instance.precautions,
+      'possibleDuplicate': instance.possibleDuplicate,
+    };
+
+_McpServerDto _$McpServerDtoFromJson(Map<String, dynamic> json) =>
+    _McpServerDto(
+      url: json['url'] as String,
+      description: json['description'] as String,
+      allowed: json['allowed'] as bool,
+      rejectionReason: json['rejectionReason'] as String?,
+    );
+
+Map<String, dynamic> _$McpServerDtoToJson(_McpServerDto instance) =>
+    <String, dynamic>{
+      'url': instance.url,
+      'description': instance.description,
+      'allowed': instance.allowed,
+      'rejectionReason': instance.rejectionReason,
+    };
+
+_AnalysisDto _$AnalysisDtoFromJson(Map<String, dynamic> json) => _AnalysisDto(
+  status: json['status'] as String,
+  updating: json['updating'] as bool? ?? false,
+  failureCode: json['failureCode'] as String?,
+  summary: json['summary'] as String?,
+  suggestedType: json['suggestedType'] as String?,
+  effectiveType: json['effectiveType'] as String?,
+  typeOverride: json['typeOverride'] as String?,
+  typeReason: json['typeReason'] as String?,
+  detectedCurrency: json['detectedCurrency'] as String?,
+  currency: json['currency'] as String?,
+  currencyRequired: json['currencyRequired'] as bool? ?? false,
+  productCount: (json['productCount'] as num?)?.toInt() ?? 0,
+  productsPreview:
+      (json['productsPreview'] as List<dynamic>?)
+          ?.map((e) => ProductDto.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+  mcpServers:
+      (json['mcpServers'] as List<dynamic>?)
+          ?.map((e) => McpServerDto.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+  analyzedAt: json['analyzedAt'] == null
+      ? null
+      : DateTime.parse(json['analyzedAt'] as String),
+);
+
+Map<String, dynamic> _$AnalysisDtoToJson(_AnalysisDto instance) =>
+    <String, dynamic>{
+      'status': instance.status,
+      'updating': instance.updating,
+      'failureCode': instance.failureCode,
+      'summary': instance.summary,
+      'suggestedType': instance.suggestedType,
+      'effectiveType': instance.effectiveType,
+      'typeOverride': instance.typeOverride,
+      'typeReason': instance.typeReason,
+      'detectedCurrency': instance.detectedCurrency,
+      'currency': instance.currency,
+      'currencyRequired': instance.currencyRequired,
+      'productCount': instance.productCount,
+      'productsPreview': instance.productsPreview,
+      'mcpServers': instance.mcpServers,
+      'analyzedAt': instance.analyzedAt?.toIso8601String(),
+    };
+
+_CatalogDto _$CatalogDtoFromJson(Map<String, dynamic> json) => _CatalogDto(
+  products: (json['products'] as List<dynamic>)
+      .map((e) => ProductDto.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  currency: json['currency'] as String?,
+);
+
+Map<String, dynamic> _$CatalogDtoToJson(_CatalogDto instance) =>
+    <String, dynamic>{
+      'products': instance.products,
+      'currency': instance.currency,
     };

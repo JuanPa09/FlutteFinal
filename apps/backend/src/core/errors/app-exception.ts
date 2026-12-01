@@ -21,7 +21,10 @@ export type ErrorCode =
   | 'FILE_CONTENT_MISMATCH'
   | 'EMPTY_FILE'
   | 'URL_NOT_ALLOWED'
-  | 'URL_ALREADY_ADDED';
+  | 'URL_ALREADY_ADDED'
+  // Spec 003
+  | 'SOURCE_NOT_FAILED'
+  | 'ANALYSIS_NOT_FAILED';
 
 export interface ErrorBody {
   code: ErrorCode;

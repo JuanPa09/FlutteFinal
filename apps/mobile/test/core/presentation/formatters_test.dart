@@ -44,4 +44,16 @@ void main() {
   test('formatDate', () {
     expect(formatDate(DateTime(2026, 1, 5)), '05/01/2026');
   });
+
+  group('formatPrice', () {
+    test('usa el símbolo de la moneda y coma decimal', () {
+      expect(formatPrice('25.00', 'GTQ'), 'Q 25,00');
+      expect(formatPrice('1250.50', 'USD'), '\$ 1.250,50');
+      expect(formatPrice('10.00', 'EUR'), '€ 10,00');
+    });
+
+    test('sin moneda muestra solo el número', () {
+      expect(formatPrice('12.50', null), '12,50');
+    });
+  });
 }

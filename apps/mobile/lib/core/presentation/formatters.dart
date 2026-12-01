@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 /// Fecha relativa corta para listas: "hace un momento", "hace 5 min", "hace 3 h",
 /// "ayer", o la fecha "30/11/2026" si es más antigua.
 String formatRelativeDate(DateTime date, {DateTime? now}) {
@@ -42,4 +44,16 @@ String formatDate(DateTime date) {
   final local = date.toLocal();
   String two(int n) => n.toString().padLeft(2, '0');
   return '${two(local.day)}/${two(local.month)}/${local.year}';
+}
+
+final _priceNumber = NumberFormat('#,##0.00', 'es');
+
+/// Precio con su moneda: "Q 1.250,50", "\$ 10,00". Sin moneda, solo el número.
+/// [price] llega como texto con 2 decimales desde el backend (sin pérdida de precisión).
+String formatPrice(String price, String? currency) {
+  final value = double.tryParse(price);
+  final number = value == null ? price : _priceNumber.format(value);
+  if (currency == null) return number;
+  final symbol = NumberFormat.simpleCurrency(name: currency).currencySymbol;
+  return '$symbol $number';
 }

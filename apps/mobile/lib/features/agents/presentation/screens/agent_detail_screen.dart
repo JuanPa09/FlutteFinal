@@ -15,6 +15,7 @@ import '../controllers/agent_detail_controller.dart';
 import '../controllers/upload_queue_controller.dart';
 import '../widgets/add_url_dialog.dart';
 import '../widgets/agent_status_chip.dart';
+import '../widgets/knowledge_section.dart';
 import '../widgets/source_tile.dart';
 import '../widgets/upload_item_tile.dart';
 
@@ -48,7 +49,7 @@ class AgentDetailScreen extends ConsumerWidget {
   }
 }
 
-enum _AgentMenu { delete }
+enum _AgentMenu { reprocess, delete }
 
 class _AgentDetailView extends ConsumerWidget {
   const _AgentDetailView({required this.agent});
@@ -88,6 +89,19 @@ class _AgentDetailView extends ConsumerWidget {
     }
   }
 
+  /// Spec 003, CA-7
+  Future<void> _retrySource(
+    BuildContext context,
+    WidgetRef ref,
+    Source source,
+  ) async {
+    try {
+      await _controller(ref).retrySource(source.id);
+    } on Failure catch (failure) {
+      if (context.mounted) _showMessage(context, agentFailureMessage(failure));
+    }
+  }
+
   /// CA-20
   Future<void> _deleteSource(
     BuildContext context,
@@ -105,6 +119,27 @@ class _AgentDetailView extends ConsumerWidget {
     try {
       await _controller(ref).deleteSource(source.id);
       if (context.mounted) _showMessage(context, 'Fuente eliminada');
+    } on Failure catch (failure) {
+      if (context.mounted) _showMessage(context, agentFailureMessage(failure));
+    }
+  }
+
+  /// Spec 003, CA-17
+  Future<void> _reprocess(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: '¿Volver a procesar todo?',
+      message:
+          'Se volverán a leer todas las fuentes (las páginas web se descargarán de nuevo) '
+          'y se analizará otra vez el agente.',
+      confirmLabel: 'Procesar',
+    );
+    if (!confirmed || !context.mounted) return;
+    try {
+      await _controller(ref).reprocess();
+      if (context.mounted) {
+        _showMessage(context, 'Procesando de nuevo todas las fuentes');
+      }
     } on Failure catch (failure) {
       if (context.mounted) _showMessage(context, agentFailureMessage(failure));
     }
@@ -147,9 +182,18 @@ class _AgentDetailView extends ConsumerWidget {
           PopupMenuButton<_AgentMenu>(
             tooltip: 'Más opciones',
             onSelected: (option) => switch (option) {
+              _AgentMenu.reprocess => _reprocess(context, ref),
               _AgentMenu.delete => _deleteAgent(context, ref),
             },
             itemBuilder: (_) => [
+              const PopupMenuItem(
+                value: _AgentMenu.reprocess,
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.sync),
+                  title: Text('Volver a procesar todo'),
+                ),
+              ),
               PopupMenuItem(
                 value: _AgentMenu.delete,
                 child: ListTile(
@@ -179,9 +223,12 @@ class _AgentDetailView extends ConsumerWidget {
                     children: [
                       AgentStatusChip(status: agent.status),
                       const SizedBox(width: 8),
-                      Text(
-                        'Creado el ${formatDate(agent.createdAt)}',
-                        style: theme.textTheme.bodySmall,
+                      Expanded(
+                        child: Text(
+                          'Creado el ${formatDate(agent.createdAt)}',
+                          style: theme.textTheme.bodySmall,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                   ),
@@ -197,6 +244,8 @@ class _AgentDetailView extends ConsumerWidget {
                 ],
               ),
             ),
+            const Divider(height: 1),
+            KnowledgeSection(agent: agent), // spec 003
             const Divider(height: 1),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
@@ -249,6 +298,7 @@ class _AgentDetailView extends ConsumerWidget {
                 SourceTile(
                   source: source,
                   onDelete: () => _deleteSource(context, ref, source),
+                  onRetry: () => _retrySource(context, ref, source),
                 ),
           ],
         ),

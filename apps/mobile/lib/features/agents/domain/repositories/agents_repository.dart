@@ -1,4 +1,5 @@
 import '../entities/agent.dart';
+import '../entities/agent_analysis.dart';
 import '../entities/picked_file.dart';
 import '../entities/source.dart';
 import '../entities/upload_cancellation.dart';
@@ -40,4 +41,24 @@ abstract interface class AgentsRepository {
 
   /// CA-20
   Future<void> deleteSource(String agentId, String sourceId);
+
+  // --- Spec 003: ingesta y análisis ---
+
+  /// CA-11
+  Future<Catalog> getCatalog(String agentId);
+
+  /// CA-7: reintentar una fuente Con error.
+  Future<void> retrySource(String agentId, String sourceId);
+
+  /// CA-17: volver a procesar todas las fuentes.
+  Future<void> reprocess(String agentId);
+
+  /// CA-19
+  Future<void> retryAnalysis(String agentId);
+
+  /// CA-12 / CA-13
+  Future<AgentAnalysis> setType(String agentId, AgentTypeChoice choice);
+
+  /// CA-21
+  Future<AgentAnalysis> setCurrency(String agentId, String currency);
 }

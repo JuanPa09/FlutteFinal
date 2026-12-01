@@ -14,7 +14,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Source {
 
- String get id; SourceType get type; SourceStatus get status; DateTime get createdAt; String? get fileName; int? get sizeBytes; String? get url;
+ String get id; SourceType get type; SourceStatus get status; DateTime get createdAt; String? get fileName; int? get sizeBytes; String? get url;/// Motivo si está Con error (plan 003 §6.5).
+ String? get failureCode;
 /// Create a copy of Source
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +26,16 @@ $SourceCopyWith<Source> get copyWith => _$SourceCopyWithImpl<Source>(this as Sou
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Source&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.sizeBytes, sizeBytes) || other.sizeBytes == sizeBytes)&&(identical(other.url, url) || other.url == url));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Source&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.sizeBytes, sizeBytes) || other.sizeBytes == sizeBytes)&&(identical(other.url, url) || other.url == url)&&(identical(other.failureCode, failureCode) || other.failureCode == failureCode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,type,status,createdAt,fileName,sizeBytes,url);
+int get hashCode => Object.hash(runtimeType,id,type,status,createdAt,fileName,sizeBytes,url,failureCode);
 
 @override
 String toString() {
-  return 'Source(id: $id, type: $type, status: $status, createdAt: $createdAt, fileName: $fileName, sizeBytes: $sizeBytes, url: $url)';
+  return 'Source(id: $id, type: $type, status: $status, createdAt: $createdAt, fileName: $fileName, sizeBytes: $sizeBytes, url: $url, failureCode: $failureCode)';
 }
 
 
@@ -45,7 +46,7 @@ abstract mixin class $SourceCopyWith<$Res>  {
   factory $SourceCopyWith(Source value, $Res Function(Source) _then) = _$SourceCopyWithImpl;
 @useResult
 $Res call({
- String id, SourceType type, SourceStatus status, DateTime createdAt, String? fileName, int? sizeBytes, String? url
+ String id, SourceType type, SourceStatus status, DateTime createdAt, String? fileName, int? sizeBytes, String? url, String? failureCode
 });
 
 
@@ -62,7 +63,7 @@ class _$SourceCopyWithImpl<$Res>
 
 /// Create a copy of Source
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? type = null,Object? status = null,Object? createdAt = null,Object? fileName = freezed,Object? sizeBytes = freezed,Object? url = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? type = null,Object? status = null,Object? createdAt = null,Object? fileName = freezed,Object? sizeBytes = freezed,Object? url = freezed,Object? failureCode = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -71,6 +72,7 @@ as SourceStatus,createdAt: null == createdAt ? _self.createdAt : createdAt // ig
 as DateTime,fileName: freezed == fileName ? _self.fileName : fileName // ignore: cast_nullable_to_non_nullable
 as String?,sizeBytes: freezed == sizeBytes ? _self.sizeBytes : sizeBytes // ignore: cast_nullable_to_non_nullable
 as int?,url: freezed == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
+as String?,failureCode: freezed == failureCode ? _self.failureCode : failureCode // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -156,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  SourceType type,  SourceStatus status,  DateTime createdAt,  String? fileName,  int? sizeBytes,  String? url)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  SourceType type,  SourceStatus status,  DateTime createdAt,  String? fileName,  int? sizeBytes,  String? url,  String? failureCode)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Source() when $default != null:
-return $default(_that.id,_that.type,_that.status,_that.createdAt,_that.fileName,_that.sizeBytes,_that.url);case _:
+return $default(_that.id,_that.type,_that.status,_that.createdAt,_that.fileName,_that.sizeBytes,_that.url,_that.failureCode);case _:
   return orElse();
 
 }
@@ -177,10 +179,10 @@ return $default(_that.id,_that.type,_that.status,_that.createdAt,_that.fileName,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  SourceType type,  SourceStatus status,  DateTime createdAt,  String? fileName,  int? sizeBytes,  String? url)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  SourceType type,  SourceStatus status,  DateTime createdAt,  String? fileName,  int? sizeBytes,  String? url,  String? failureCode)  $default,) {final _that = this;
 switch (_that) {
 case _Source():
-return $default(_that.id,_that.type,_that.status,_that.createdAt,_that.fileName,_that.sizeBytes,_that.url);case _:
+return $default(_that.id,_that.type,_that.status,_that.createdAt,_that.fileName,_that.sizeBytes,_that.url,_that.failureCode);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -197,10 +199,10 @@ return $default(_that.id,_that.type,_that.status,_that.createdAt,_that.fileName,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  SourceType type,  SourceStatus status,  DateTime createdAt,  String? fileName,  int? sizeBytes,  String? url)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  SourceType type,  SourceStatus status,  DateTime createdAt,  String? fileName,  int? sizeBytes,  String? url,  String? failureCode)?  $default,) {final _that = this;
 switch (_that) {
 case _Source() when $default != null:
-return $default(_that.id,_that.type,_that.status,_that.createdAt,_that.fileName,_that.sizeBytes,_that.url);case _:
+return $default(_that.id,_that.type,_that.status,_that.createdAt,_that.fileName,_that.sizeBytes,_that.url,_that.failureCode);case _:
   return null;
 
 }
@@ -212,7 +214,7 @@ return $default(_that.id,_that.type,_that.status,_that.createdAt,_that.fileName,
 
 
 class _Source extends Source {
-  const _Source({required this.id, required this.type, required this.status, required this.createdAt, this.fileName, this.sizeBytes, this.url}): super._();
+  const _Source({required this.id, required this.type, required this.status, required this.createdAt, this.fileName, this.sizeBytes, this.url, this.failureCode}): super._();
   
 
 @override final  String id;
@@ -222,6 +224,8 @@ class _Source extends Source {
 @override final  String? fileName;
 @override final  int? sizeBytes;
 @override final  String? url;
+/// Motivo si está Con error (plan 003 §6.5).
+@override final  String? failureCode;
 
 /// Create a copy of Source
 /// with the given fields replaced by the non-null parameter values.
@@ -233,16 +237,16 @@ _$SourceCopyWith<_Source> get copyWith => __$SourceCopyWithImpl<_Source>(this, _
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Source&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.sizeBytes, sizeBytes) || other.sizeBytes == sizeBytes)&&(identical(other.url, url) || other.url == url));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Source&&(identical(other.id, id) || other.id == id)&&(identical(other.type, type) || other.type == type)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.fileName, fileName) || other.fileName == fileName)&&(identical(other.sizeBytes, sizeBytes) || other.sizeBytes == sizeBytes)&&(identical(other.url, url) || other.url == url)&&(identical(other.failureCode, failureCode) || other.failureCode == failureCode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,type,status,createdAt,fileName,sizeBytes,url);
+int get hashCode => Object.hash(runtimeType,id,type,status,createdAt,fileName,sizeBytes,url,failureCode);
 
 @override
 String toString() {
-  return 'Source(id: $id, type: $type, status: $status, createdAt: $createdAt, fileName: $fileName, sizeBytes: $sizeBytes, url: $url)';
+  return 'Source(id: $id, type: $type, status: $status, createdAt: $createdAt, fileName: $fileName, sizeBytes: $sizeBytes, url: $url, failureCode: $failureCode)';
 }
 
 
@@ -253,7 +257,7 @@ abstract mixin class _$SourceCopyWith<$Res> implements $SourceCopyWith<$Res> {
   factory _$SourceCopyWith(_Source value, $Res Function(_Source) _then) = __$SourceCopyWithImpl;
 @override @useResult
 $Res call({
- String id, SourceType type, SourceStatus status, DateTime createdAt, String? fileName, int? sizeBytes, String? url
+ String id, SourceType type, SourceStatus status, DateTime createdAt, String? fileName, int? sizeBytes, String? url, String? failureCode
 });
 
 
@@ -270,7 +274,7 @@ class __$SourceCopyWithImpl<$Res>
 
 /// Create a copy of Source
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? type = null,Object? status = null,Object? createdAt = null,Object? fileName = freezed,Object? sizeBytes = freezed,Object? url = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? type = null,Object? status = null,Object? createdAt = null,Object? fileName = freezed,Object? sizeBytes = freezed,Object? url = freezed,Object? failureCode = freezed,}) {
   return _then(_Source(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
@@ -279,6 +283,7 @@ as SourceStatus,createdAt: null == createdAt ? _self.createdAt : createdAt // ig
 as DateTime,fileName: freezed == fileName ? _self.fileName : fileName // ignore: cast_nullable_to_non_nullable
 as String?,sizeBytes: freezed == sizeBytes ? _self.sizeBytes : sizeBytes // ignore: cast_nullable_to_non_nullable
 as int?,url: freezed == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
+as String?,failureCode: freezed == failureCode ? _self.failureCode : failureCode // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

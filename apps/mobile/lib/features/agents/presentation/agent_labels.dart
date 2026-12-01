@@ -7,7 +7,10 @@ String agentStatusLabel(AgentStatus status) => switch (status) {
   AgentStatus.published => 'Publicado',
 };
 
-/// CA-19. La spec 003 agrega procesando, lista y con error.
+/// CA-19 (spec 002) y RN-3.2 (spec 003).
 String sourceStatusLabel(SourceStatus status) => switch (status) {
   SourceStatus.pending => 'Pendiente de procesar',
+  SourceStatus.processing => 'Procesando…',
+  SourceStatus.ready => 'Lista',
+  SourceStatus.failed => 'Con error',
 };
