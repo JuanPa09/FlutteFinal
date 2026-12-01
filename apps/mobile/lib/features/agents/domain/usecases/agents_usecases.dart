@@ -1,4 +1,5 @@
 import '../entities/agent.dart';
+import '../entities/agent_analysis.dart';
 import '../entities/picked_file.dart';
 import '../entities/source.dart';
 import '../entities/upload_cancellation.dart';
@@ -98,4 +99,57 @@ class DeleteSource {
 String? _blankToNull(String? value) {
   final text = value?.trim();
   return text == null || text.isEmpty ? null : text;
+}
+
+// --- Spec 003 ---
+
+/// CA-11
+class GetCatalog {
+  const GetCatalog(this._repository);
+  final AgentsRepository _repository;
+
+  Future<Catalog> call(String agentId) async => _repository.getCatalog(agentId);
+}
+
+/// CA-7
+class RetrySource {
+  const RetrySource(this._repository);
+  final AgentsRepository _repository;
+
+  Future<void> call(String agentId, String sourceId) async =>
+      _repository.retrySource(agentId, sourceId);
+}
+
+/// CA-17
+class ReprocessAgent {
+  const ReprocessAgent(this._repository);
+  final AgentsRepository _repository;
+
+  Future<void> call(String agentId) async => _repository.reprocess(agentId);
+}
+
+/// CA-19
+class RetryAnalysis {
+  const RetryAnalysis(this._repository);
+  final AgentsRepository _repository;
+
+  Future<void> call(String agentId) async => _repository.retryAnalysis(agentId);
+}
+
+/// CA-12 / CA-13
+class SetAgentType {
+  const SetAgentType(this._repository);
+  final AgentsRepository _repository;
+
+  Future<AgentAnalysis> call(String agentId, AgentTypeChoice choice) async =>
+      _repository.setType(agentId, choice);
+}
+
+/// CA-21
+class SetAgentCurrency {
+  const SetAgentCurrency(this._repository);
+  final AgentsRepository _repository;
+
+  Future<AgentAnalysis> call(String agentId, String currency) async =>
+      _repository.setCurrency(agentId, currency);
 }

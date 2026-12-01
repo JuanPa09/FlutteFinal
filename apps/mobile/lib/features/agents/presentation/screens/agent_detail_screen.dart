@@ -88,6 +88,19 @@ class _AgentDetailView extends ConsumerWidget {
     }
   }
 
+  /// Spec 003, CA-7
+  Future<void> _retrySource(
+    BuildContext context,
+    WidgetRef ref,
+    Source source,
+  ) async {
+    try {
+      await _controller(ref).retrySource(source.id);
+    } on Failure catch (failure) {
+      if (context.mounted) _showMessage(context, agentFailureMessage(failure));
+    }
+  }
+
   /// CA-20
   Future<void> _deleteSource(
     BuildContext context,
@@ -249,6 +262,7 @@ class _AgentDetailView extends ConsumerWidget {
                 SourceTile(
                   source: source,
                   onDelete: () => _deleteSource(context, ref, source),
+                  onRetry: () => _retrySource(context, ref, source),
                 ),
           ],
         ),

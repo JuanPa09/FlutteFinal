@@ -19,7 +19,7 @@
 
 ## App (`apps/mobile`)
 - [x] **T10** — Dominio y datos: estados de fuente, `AgentAnalysis`, `Product`, `McpServer`, operaciones nuevas del repositorio + tests · —
-- [ ] **T11** — Polling en detalle y lista; estado de cada fuente con motivo y "Reintentar" + tests · CA-1, CA-2, CA-7
+- [x] **T11** — Polling en detalle y lista; estado de cada fuente con motivo y "Reintentar" + tests · CA-1, CA-2, CA-7
 - [ ] **T12** — "Lo que aprendió el agente": estados, tipo, moneda, MCP y "Volver a procesar todo" + tests · CA-9 a CA-19, CA-21
 - [ ] **T13** — Pantalla de catálogo con precios formateados (`intl`) y posibles duplicados + tests · CA-11
 

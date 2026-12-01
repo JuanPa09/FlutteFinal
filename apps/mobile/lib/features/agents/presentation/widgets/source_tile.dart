@@ -3,13 +3,23 @@ import 'package:flutter/material.dart';
 import '../../../../core/presentation/formatters.dart';
 import '../../domain/entities/source.dart';
 import '../agent_labels.dart';
+import '../ingestion_messages.dart';
 
-/// Fuente de un agente: tipo, nombre o dirección, tamaño, fecha y estado (CA-19).
+/// Fuente de un agente: tipo, nombre o dirección, tamaño, fecha y estado
+/// (spec 002 CA-19; spec 003 CA-1, CA-2, CA-7).
 class SourceTile extends StatelessWidget {
-  const SourceTile({required this.source, required this.onDelete, super.key});
+  const SourceTile({
+    required this.source,
+    required this.onDelete,
+    this.onRetry,
+    super.key,
+  });
 
   final Source source;
   final VoidCallback onDelete;
+
+  /// CA-7: solo se ofrece si la fuente está Con error.
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -29,20 +39,20 @@ class SourceTile extends StatelessWidget {
         children: [
           Text(details),
           const SizedBox(height: 4),
-          Row(
-            children: [
-              Icon(
-                Icons.schedule,
-                size: 14,
-                color: theme.colorScheme.onSurfaceVariant,
+          _SourceStatusRow(source: source),
+          if (source.status == SourceStatus.failed && onRetry != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  visualDensity: VisualDensity.compact,
+                ),
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh, size: 18),
+                label: const Text('Reintentar'),
               ),
-              const SizedBox(width: 4),
-              Text(
-                sourceStatusLabel(source.status),
-                style: theme.textTheme.labelSmall,
-              ),
-            ],
-          ),
+            ),
         ],
       ),
       trailing: IconButton(
@@ -59,5 +69,55 @@ class SourceTile extends StatelessWidget {
     if (name.endsWith('.pdf')) return Icons.picture_as_pdf_outlined;
     if (name.endsWith('.csv')) return Icons.table_chart_outlined;
     return Icons.description_outlined;
+  }
+}
+
+class _SourceStatusRow extends StatelessWidget {
+  const _SourceStatusRow({required this.source});
+
+  final Source source;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final style = theme.textTheme.labelSmall;
+
+    final (Widget icon, String text, Color? color) = switch (source.status) {
+      SourceStatus.pending => (
+        Icon(Icons.schedule, size: 14, color: colors.onSurfaceVariant),
+        sourceStatusLabel(source.status),
+        null,
+      ),
+      SourceStatus.processing => (
+        const SizedBox.square(
+          dimension: 12,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+        sourceStatusLabel(source.status),
+        null,
+      ),
+      SourceStatus.ready => (
+        Icon(Icons.check_circle, size: 14, color: colors.primary),
+        sourceStatusLabel(source.status),
+        colors.primary,
+      ),
+      SourceStatus.failed => (
+        Icon(Icons.error, size: 14, color: colors.error),
+        '${sourceStatusLabel(source.status)}: ${sourceFailureMessage(source.failureCode)}',
+        colors.error,
+      ),
+    };
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(padding: const EdgeInsets.only(top: 1), child: icon),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(text, style: style?.copyWith(color: color)),
+        ),
+      ],
+    );
   }
 }
