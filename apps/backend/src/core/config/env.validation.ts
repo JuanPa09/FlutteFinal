@@ -6,6 +6,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsTimeZone,
   Matches,
   Max,
   Min,
@@ -137,6 +138,35 @@ export class EnvironmentVariables {
   @IsInt()
   @Min(1024)
   FETCH_MAX_BYTES: number = 5 * 1024 * 1024;
+
+  // --- Spec 006: chat (plan 006 §3) ---
+
+  /** RN-6.4: mensajes con respuesta por usuario y día. */
+  @IsInt()
+  @Min(1)
+  CHAT_DAILY_LIMIT: number = 50;
+
+  /** Zona horaria en la que empieza y termina el "día" del límite (RN-6.4). */
+  @IsTimeZone()
+  CHAT_DAY_TIMEZONE: string = 'America/Guatemala';
+
+  /** Opcional: por defecto se usa ANTHROPIC_MODEL. Vacío (como en .env.example) = no definido. */
+  @Transform(({ value }: { value: unknown }) =>
+    value === '' ? undefined : value,
+  )
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  ANTHROPIC_CHAT_MODEL?: string;
+
+  /** Bajo para que el primer texto llegue rápido (RNF-4). */
+  @IsIn(['low', 'medium', 'high', 'xhigh', 'max'])
+  ANTHROPIC_CHAT_EFFORT: string = 'low';
+
+  @IsInt()
+  @Min(256)
+  @Max(64_000)
+  ANTHROPIC_CHAT_MAX_TOKENS: number = 8192;
 
   @IsOptional()
   @IsInt()

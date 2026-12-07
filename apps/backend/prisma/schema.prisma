@@ -36,6 +36,9 @@ model User {
   agents              Agent[]
   /// Spec 005: favoritos del consumidor
   favorites           Favorite[]
+  /// Spec 006: conversaciones del consumidor y uso diario del chat
+  conversations       Conversation[]
+  chatUsage           ChatUsage[]
 
   @@map("users")
 }
@@ -116,26 +119,28 @@ model Agent {
 
   // --- Spec 004: comportamiento (RN-4.2) ---
   /// null = se usa la bienvenida predeterminada, calculada con el nombre (CA-2)
-  welcomeMessage      String?
-  tone                AgentTone       @default(PROFESSIONAL)
+  welcomeMessage     String?
+  tone               AgentTone @default(PROFESSIONAL)
   /// Nunca se envía a los consumidores (CA-21)
-  extraInstructions   String?
+  extraInstructions  String?
   /// Hasta 4, en el orden que eligió el admin
-  suggestedQuestions  String[]        @default([])
-  fallbackContact     String?
+  suggestedQuestions String[]  @default([])
+  fallbackContact    String?
 
   // --- Spec 004: imagen (ADR-0007) ---
   /// Clave en FileStorage: agents/{id}/avatar.webp
-  avatarKey           String?
+  avatarKey     String?
   /// 16 hex del sha256 del WebP: ETag y clave de caché de la app
-  avatarVersion       String?
+  avatarVersion String?
 
   // --- Spec 004: publicación ---
   /// Última publicación (CA-16); se conserva al despublicar
-  publishedAt         DateTime?
+  publishedAt DateTime?
 
   /// Spec 005: consumidores que lo marcaron como favorito
-  favorites           Favorite[]
+  favorites     Favorite[]
+  /// Spec 006: se borran con el agente (CA-22)
+  conversations Conversation[]
 
   @@unique([ownerId, nameKey])
   @@index([ownerId, updatedAt])
@@ -260,4 +265,75 @@ model DetectedMcpServer {
 
   @@index([analysisId])
   @@map("detected_mcp_servers")
+}
+
+// --- Spec 006: chat (plan 006 §3, ADR-0008) ---
+
+enum ChatRole {
+  USER
+  ASSISTANT
+}
+
+/// STREAMING: en curso · COMPLETE · STOPPED: detenida (CA-5) · FAILED: falló, sin texto (RN-6.7, CA-7)
+enum ChatMessageStatus {
+  STREAMING
+  COMPLETE
+  STOPPED
+  FAILED
+}
+
+/// RN-6.1: una por consumidor y agente. Se crea con el primer mensaje; se borra al reiniciar (CA-20).
+model Conversation {
+  id            String        @id @default(uuid())
+  consumerId    String
+  consumer      User          @relation(fields: [consumerId], references: [id], onDelete: Cascade)
+  agentId       String
+  agent         Agent         @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  createdAt     DateTime      @default(now())
+  lastMessageAt DateTime      @default(now())
+  messages      ChatMessage[]
+
+  @@unique([consumerId, agentId])
+  /// CA-18: de la más reciente a la más antigua
+  @@index([consumerId, lastMessageAt])
+  @@map("conversations")
+}
+
+model ChatMessage {
+  id              String            @id @default(uuid())
+  conversationId  String
+  conversation    Conversation      @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role            ChatRole
+  text            String            @default("")
+  status          ChatMessageStatus @default(COMPLETE)
+  failureCode     String?
+  /// Solo USER: lo genera la app; reenviar el mismo no duplica (CA-7)
+  clientMessageId String?
+  /// Solo ASSISTANT: el mensaje al que responde
+  replyToId       String?           @unique
+  /// Solo ASSISTANT: auditoría de costo
+  model           String?
+  inputTokens     Int?
+  outputTokens    Int?
+  cacheReadTokens Int?
+  createdAt       DateTime          @default(now())
+  completedAt     DateTime?
+
+  @@unique([conversationId, clientMessageId])
+  /// Historial paginado (CA-21)
+  @@index([conversationId, createdAt])
+  /// Recuperación al arrancar (ADR-0008)
+  @@index([status])
+  @@map("chat_messages")
+}
+
+/// RN-6.4: mensajes con respuesta por usuario y día (consumidores y prueba del admin).
+model ChatUsage {
+  userId String
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day    DateTime @db.Date
+  count  Int      @default(0)
+
+  @@id([userId, day])
+  @@map("chat_usage")
 }

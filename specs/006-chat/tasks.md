@@ -7,7 +7,7 @@
 > evaluación con Claude real (T13) tiene costo y se corre solo con aprobación.
 
 ## Backend (`apps/backend`)
-- [ ] **T1** — Prisma: `Conversation`, `ChatMessage`, `ChatUsage` + migración; variables `CHAT_*` y `ANTHROPIC_CHAT_*` · —
+- [x] **T1** — Prisma: `Conversation`, `ChatMessage`, `ChatUsage` + migración; variables `CHAT_*` y `ANTHROPIC_CHAT_*` · —
 - [ ] **T2** — Prompt del agente: reglas, documentación delimitada y saneada, configuración, ventana de mensajes + tests · RN-6.3, RN-6.5, CA-10 a CA-15
 - [ ] **T3** — Modelos de chat: `ChatModel`, `ClaudeChatModel` (streaming, abort, caché, errores compartidos con la 003) y `FakeChatModel` + tests · CA-4, CA-5, CA-7
 - [ ] **T4** — `ReplyHub`, límite diario (reservar/liberar), escritor SSE y recuperación al arrancar + tests · CA-5, CA-7, CA-8, RN-6.4
