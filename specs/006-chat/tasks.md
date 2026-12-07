@@ -19,7 +19,7 @@
 - [x] **T8** — Widgets compartidos: formato básico con confirmación de enlaces, burbujas, compositor y `ChatView` + tests · CA-4 a CA-6, CA-9
 - [x] **T9** — Chat del consumidor: `ConversationController`, pantalla, "Conversar" y preguntas de la ficha, reanudar, reiniciar, no disponible y límite + tests · CA-1 a CA-8, CA-17, CA-20 a CA-24
 - [x] **T10** — Pestaña Conversaciones + tests · CA-18, CA-19, CA-22
-- [ ] **T11** — Vista previa del admin: conversación de prueba + tests · CA-25 a CA-27
+- [x] **T11** — Vista previa del admin: conversación de prueba + tests · CA-25 a CA-27
 
 ## Validación
 - [ ] **T12** — Integración en simulador con el modelo falso, README, `validation.md`, todas las suites · todos
