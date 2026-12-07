@@ -83,7 +83,13 @@ class MessageBubble extends StatelessWidget {
               text: stoppedLabel,
             ),
           if (status == MessageStatus.notSent)
-            _Problem(text: notSentLabel, onRetry: onRetry),
+            _Problem(
+              text: switch (message.failureMessage) {
+                null => notSentLabel,
+                final reason => '$notSentLabel. $reason',
+              },
+              onRetry: onRetry,
+            ),
           if (status == MessageStatus.failed)
             _Problem(
               text: message.failureMessage ?? replyFailedMessage,

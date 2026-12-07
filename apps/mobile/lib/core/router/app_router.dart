@@ -17,6 +17,7 @@ import '../../features/catalog/presentation/screens/catalog_agent_screen.dart';
 import '../../features/catalog/presentation/screens/consumer_shell.dart';
 import '../../features/catalog/presentation/screens/explore_screen.dart';
 import '../../features/catalog/presentation/screens/favorites_screen.dart';
+import '../../features/chat/presentation/screens/chat_screen.dart';
 import 'app_routes.dart';
 import 'redirect.dart';
 
@@ -107,6 +108,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '${AppRoutes.consumer}/agents/:id',
         builder: (_, state) =>
             CatalogAgentScreen(agentId: state.pathParameters['id']!),
+        routes: [
+          // Spec 006: el chat, también sin barra inferior. Una pregunta sugerida de la
+          // ficha llega por `extra` (no se reenvía al reconstruir la ruta).
+          GoRoute(
+            path: 'chat',
+            builder: (_, state) => ChatScreen(
+              agentId: state.pathParameters['id']!,
+              initialQuestion: state.extra is String
+                  ? state.extra! as String
+                  : null,
+            ),
+          ),
+        ],
       ),
     ],
   );

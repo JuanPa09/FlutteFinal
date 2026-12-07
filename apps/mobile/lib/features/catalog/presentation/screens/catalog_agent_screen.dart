@@ -100,31 +100,20 @@ class _Profile extends StatelessWidget {
               ),
               welcomeMessage: agent.welcomeMessage,
               suggestedQuestions: agent.suggestedQuestions,
-              // CA-10: hasta la spec 006 las preguntas no se pueden enviar.
+              // Spec 006, CA-3: una pregunta sugerida abre el chat y la envía.
+              onQuestionSelected: (question) =>
+                  context.push(AppRoutes.agentChat(agent.id), extra: question),
             ),
           ),
           SafeArea(
             top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // CA-10: deshabilitado hasta que exista el chat (spec 006).
-                  FilledButton.icon(
-                    onPressed: null,
-                    icon: const Icon(Icons.chat_bubble_outline),
-                    label: const Text('Conversar'),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Disponible pronto',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+              // Spec 006, CA-1: abre el chat.
+              child: FilledButton.icon(
+                onPressed: () => context.push(AppRoutes.agentChat(agent.id)),
+                icon: const Icon(Icons.chat_bubble_outline),
+                label: const Text('Conversar'),
               ),
             ),
           ),
