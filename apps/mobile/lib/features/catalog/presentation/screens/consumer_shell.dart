@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// Área del consumidor (spec 005, CA-17): barra inferior con Explorar y Favoritos.
-/// Las specs 006 y 008 agregarán Conversaciones y Mis pedidos como ramas nuevas.
+/// Área del consumidor (spec 005, CA-17): barra inferior con Explorar, Conversaciones
+/// (spec 006, CA-18) y Favoritos. La spec 008 agregará Mis pedidos como rama nueva.
 class ConsumerShell extends StatelessWidget {
   const ConsumerShell({required this.navigationShell, super.key});
 
@@ -23,6 +23,11 @@ class ConsumerShell extends StatelessWidget {
           icon: Icon(Icons.explore_outlined),
           selectedIcon: Icon(Icons.explore),
           label: 'Explorar',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.chat_bubble_outline),
+          selectedIcon: Icon(Icons.chat_bubble),
+          label: 'Conversaciones',
         ),
         NavigationDestination(
           icon: Icon(Icons.favorite_border),

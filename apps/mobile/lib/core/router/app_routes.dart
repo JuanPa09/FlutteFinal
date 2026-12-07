@@ -25,5 +25,6 @@ abstract final class AppRoutes {
   static String catalogAgent(String id) => '/consumer/agents/$id';
 
   // Spec 006: chat del consumidor.
+  static const consumerConversations = '/consumer/conversations';
   static String agentChat(String id) => '/consumer/agents/$id/chat';
 }

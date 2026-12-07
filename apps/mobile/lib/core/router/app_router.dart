@@ -18,6 +18,7 @@ import '../../features/catalog/presentation/screens/consumer_shell.dart';
 import '../../features/catalog/presentation/screens/explore_screen.dart';
 import '../../features/catalog/presentation/screens/favorites_screen.dart';
 import '../../features/chat/presentation/screens/chat_screen.dart';
+import '../../features/chat/presentation/screens/conversations_screen.dart';
 import 'app_routes.dart';
 import 'redirect.dart';
 
@@ -90,6 +91,15 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.consumer,
                 builder: (_, _) => const ExploreScreen(),
+              ),
+            ],
+          ),
+          // Spec 006 (CA-18): entre Explorar y Favoritos.
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.consumerConversations,
+                builder: (_, _) => const ConversationsScreen(),
               ),
             ],
           ),
