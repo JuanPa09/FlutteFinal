@@ -2,6 +2,10 @@ import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import {
+  classifyAnthropicError,
+  createAnthropicClient,
+} from '../../core/ai/anthropic-errors.js';
 import { AnalysisSchema } from './analysis.schema.js';
 import {
   ANALYSIS_SYSTEM_PROMPT,
@@ -176,8 +180,7 @@ export class ClaudeKnowledgeModel extends KnowledgeModel {
 
   private getClient(): Anthropic {
     try {
-      // Sin apiKey explícita, el SDK busca ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN o un perfil de `ant auth login`.
-      this.client ??= new Anthropic(this.apiKey ? { apiKey: this.apiKey } : {});
+      this.client ??= createAnthropicClient(this.apiKey);
     } catch (error) {
       throw new KnowledgeModelError(
         'AI_NOT_CONFIGURED',
@@ -188,43 +191,21 @@ export class ClaudeKnowledgeModel extends KnowledgeModel {
     return this.client;
   }
 
-  /** De la clase más específica a la más general (errores reintentables vs. definitivos). */
+  /** Traduce la clasificación compartida (core/ai) a los códigos del análisis. */
   private mapError(error: unknown): KnowledgeModelError {
     if (error instanceof KnowledgeModelError) return error;
-    if (
-      error instanceof Anthropic.AuthenticationError ||
-      error instanceof Anthropic.PermissionDeniedError
-    ) {
-      return new KnowledgeModelError('AI_NOT_CONFIGURED', false, error.message);
+    const { kind, retryable, status, message } = classifyAnthropicError(error);
+    switch (kind) {
+      case 'not_configured':
+        return new KnowledgeModelError('AI_NOT_CONFIGURED', false, message);
+      case 'unavailable':
+        return new KnowledgeModelError('AI_UNAVAILABLE', retryable, message);
+      case 'error':
+        this.logger.error(`Error de la API de Claude (${status}): ${message}`);
+        return new KnowledgeModelError('ANALYSIS_ERROR', false, message);
+      case 'unknown':
+        this.logger.error('Error inesperado en el análisis', error as Error);
+        return new KnowledgeModelError('ANALYSIS_ERROR', false, message);
     }
-    if (
-      error instanceof Anthropic.RateLimitError ||
-      error instanceof Anthropic.InternalServerError ||
-      error instanceof Anthropic.APIConnectionError
-    ) {
-      return new KnowledgeModelError('AI_UNAVAILABLE', true, error.message);
-    }
-    if (error instanceof Anthropic.APIError) {
-      // 529 (sobrecarga) también es transitorio; el resto de 4xx no se arregla reintentando.
-      const retryable = typeof error.status === 'number' && error.status >= 500;
-      this.logger.error(
-        `Error de la API de Claude (${error.status}): ${error.message}`,
-      );
-      return new KnowledgeModelError(
-        retryable ? 'AI_UNAVAILABLE' : 'ANALYSIS_ERROR',
-        retryable,
-        error.message,
-      );
-    }
-    if (error instanceof Anthropic.AnthropicError) {
-      // p. ej. faltan credenciales al construir/usar el cliente
-      return new KnowledgeModelError('AI_NOT_CONFIGURED', false, error.message);
-    }
-    this.logger.error('Error inesperado en el análisis', error as Error);
-    return new KnowledgeModelError(
-      'ANALYSIS_ERROR',
-      false,
-      (error as Error)?.message,
-    );
   }
 }
