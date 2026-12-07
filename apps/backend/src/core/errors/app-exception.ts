@@ -30,7 +30,12 @@ export type ErrorCode =
   | 'UNSUPPORTED_IMAGE_TYPE'
   | 'IMAGE_UNREADABLE'
   | 'AGENT_NOT_PUBLISHABLE'
-  | 'LAST_READY_SOURCE';
+  | 'LAST_READY_SOURCE'
+  // Spec 006
+  | 'REPLY_IN_PROGRESS'
+  | 'REPLY_NOT_RETRYABLE'
+  | 'DAILY_LIMIT_REACHED'
+  | 'NO_KNOWLEDGE';
 
 export interface ErrorBody {
   code: ErrorCode;

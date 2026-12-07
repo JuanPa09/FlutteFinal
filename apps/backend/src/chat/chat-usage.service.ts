@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../core/prisma/prisma.service.js';
+import type { Prisma } from '../generated/prisma/client.js';
 
 /** Un mensaje reservado del día; `day` es 'AAAA-MM-DD' en CHAT_DAY_TIMEZONE. */
 export interface UsageReservation {
@@ -27,9 +28,12 @@ export class ChatUsageService {
       config.get<string>('CHAT_DAY_TIMEZONE') ?? 'America/Guatemala';
   }
 
-  /** null = ya llegó al límite de hoy. */
-  async reserve(userId: string): Promise<UsageReservation | null> {
-    const rows = await this.prisma.$queryRaw<{ day: string }[]>`
+  /** null = ya llegó al límite de hoy. Acepta una transacción para deshacerse con ella. */
+  async reserve(
+    userId: string,
+    db: Pick<Prisma.TransactionClient, '$queryRaw'> = this.prisma,
+  ): Promise<UsageReservation | null> {
+    const rows = await db.$queryRaw<{ day: string }[]>`
       INSERT INTO chat_usage ("userId", day, count)
       VALUES (${userId}, (now() AT TIME ZONE ${this.timeZone})::date, 1)
       ON CONFLICT ("userId", day)
