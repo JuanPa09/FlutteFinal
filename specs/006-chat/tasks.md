@@ -22,5 +22,5 @@
 - [x] **T11** — Vista previa del admin: conversación de prueba + tests · CA-25 a CA-27
 
 ## Validación
-- [ ] **T12** — Integración en simulador con el modelo falso, README, `validation.md`, todas las suites · todos
+- [x] **T12** — Integración en simulador con el modelo falso, README, `validation.md`, todas las suites · todos
 - [ ] **T13** — Evaluación con Claude real (`npm run eval:chat`, 12 casos, ~USD 0,19): **script listo**; falta la corrida, que requiere la clave y tu aprobación · CA-10 a CA-16, CA-29, RNF-4
