@@ -15,7 +15,7 @@
 - [x] **T6** — Conversación de prueba del admin `POST /agents/:id/test-chat` + e2e · CA-25 a CA-28
 
 ## App (`apps/mobile`)
-- [ ] **T7** — Lector SSE y feature `chat`: dominio, datos, repositorio y casos de uso + tests · —
+- [x] **T7** — Lector SSE y feature `chat`: dominio, datos, repositorio y casos de uso + tests · —
 - [ ] **T8** — Widgets compartidos: formato básico con confirmación de enlaces, burbujas, compositor y `ChatView` + tests · CA-4 a CA-6, CA-9
 - [ ] **T9** — Chat del consumidor: `ConversationController`, pantalla, "Conversar" y preguntas de la ficha, reanudar, reiniciar, no disponible y límite + tests · CA-1 a CA-8, CA-17, CA-20 a CA-24
 - [ ] **T10** — Pestaña Conversaciones + tests · CA-18, CA-19, CA-22
