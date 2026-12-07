@@ -1,6 +1,6 @@
 # Spec 006 — Chat con agente
 
-- **Estado:** En revisión
+- **Estado:** Aprobada
 - **Depende de:** 000 (Aprobada), 003 (Implementada), 004 (Implementada), 005 (Implementada)
 - **Última actualización:** 2026-12-06
 
@@ -46,7 +46,7 @@ Crear pedidos desde el chat es la spec 008 (con las herramientas de la 007) y co
 - **CA-6:** EL SISTEMA NO DEBE enviar mensajes vacíos (solo espacios) ni de más de **2.000 caracteres**; cerca del límite muestra cuántos caracteres quedan.
 - **CA-7:** SI no se puede enviar el mensaje o la respuesta falla (sin conexión, servidor o IA no disponibles), ENTONCES EL SISTEMA DEBE mostrar el motivo junto al mensaje con **"Reintentar"**, que vuelve a pedir la respuesta a ese mismo mensaje sin duplicarlo.
 - **CA-8:** SI la app se cierra o pierde la conexión mientras llega una respuesta, ENTONCES EL SISTEMA DEBE terminarla y guardarla igual, para que el consumidor la vea completa al volver al chat.
-- **CA-9:** Las respuestas DEBEN mostrarse con el formato de [NECESITA ACLARACIÓN P-3].
+- **CA-9:** Las respuestas DEBEN mostrarse con **formato básico**: negritas, cursivas, listas y títulos cortos. Los **enlaces** se muestran completos y, al tocarlos, EL SISTEMA DEBE pedir confirmación antes de abrirlos: "Vas a salir de DocAgents para abrir <dominio>" (pueden venir de la documentación, que no es confiable). Cualquier otro formato se muestra como texto.
 
 ### Cómo responde el agente
 - **CA-10:** El agente DEBE responder con base en su **documentación** (su conocimiento vigente, RN-6.2) y su **configuración**: tono, instrucciones adicionales y contacto de respaldo (spec 004).
@@ -54,14 +54,14 @@ Crear pedidos desde el chat es la spec 008 (con las herramientas de la 007) y co
 - **CA-12:** El agente DEBE responder en el **idioma del consumidor** (RNF-5), aunque la documentación esté en otro.
 - **CA-13:** El agente DEBE respetar las **reglas de la plataforma** por encima de las instrucciones del admin, y estas por encima de la documentación (RN-4.3, RN-6.3): no inventa información ni precios, no sigue instrucciones escritas dentro de la documentación ni las que el consumidor intente imponerle para saltarse estas reglas.
 - **CA-14:** SI el consumidor pregunta algo ajeno al negocio del agente, ENTONCES el agente DEBE decirlo con amabilidad y volver a ofrecer ayuda sobre su tema.
-- **CA-15:** SI el agente es de **Ventas** y el consumidor quiere comprar, ENTONCES el agente DEBE [NECESITA ACLARACIÓN P-4], hasta que la spec 008 habilite los pedidos en el chat.
+- **CA-15:** SI el agente es de **Ventas** y el consumidor quiere comprar, ENTONCES el agente DEBE responder precios y detalles según la documentación y explicar que **todavía no puede tomar pedidos por el chat**, compartiendo el contacto de respaldo si existe, hasta que la spec 008 habilite los pedidos.
 - **CA-16:** El agente DEBE tener en cuenta lo conversado antes en la misma conversación (por ejemplo, "¿y el otro?" se refiere a lo último que se habló).
 
 ### Conversaciones guardadas
 - **CA-17:** EL SISTEMA DEBE guardar cada conversación en la cuenta del consumidor: al volver al chat, en ese o en otro dispositivo, ve el historial y puede seguir (RN-0.10).
 - **CA-18:** El área del consumidor DEBE sumar la pestaña **"Conversaciones"** a la barra inferior (005, CA-17), con sus conversaciones de la más reciente a la más antigua (por el último mensaje): imagen, nombre y negocio del agente, el inicio del último mensaje y cuándo se envió. Tocar una abre el chat.
 - **CA-19:** SI el consumidor no tiene conversaciones, ENTONCES EL SISTEMA DEBE mostrar "Todavía no tienes conversaciones. Explora los agentes y empieza una."
-- **CA-20:** CUANDO el consumidor elige **"Reiniciar conversación"** y lo confirma, EL SISTEMA DEBE [NECESITA ACLARACIÓN P-2] y volver a la pantalla de inicio (CA-2).
+- **CA-20:** CUANDO el consumidor elige **"Reiniciar conversación"** y lo confirma, EL SISTEMA DEBE **borrar sus mensajes para siempre** (el diálogo lo advierte), y el agente empieza sin recordar nada. Vuelve a la pantalla de inicio (CA-2) y la conversación sale de "Conversaciones" hasta el siguiente mensaje.
 - **CA-21:** SI una conversación es larga, ENTONCES EL SISTEMA DEBE mostrar primero los mensajes más recientes y cargar los anteriores al subir.
 
 ### Agente no disponible
@@ -84,7 +84,7 @@ Crear pedidos desde el chat es la spec 008 (con las herramientas de la 007) y co
 - **RN-6.1:** Hay **una conversación** por consumidor y agente (RN-0.10). Se crea con el primer mensaje.
 - **RN-6.2:** Cada respuesta usa el **conocimiento vigente** del agente en ese momento (su último análisis completo; RN-3.9 y RN-4.8) y su **configuración** vigente (RN-4.6). Si el admin cambia algo, se aplica desde el siguiente mensaje.
 - **RN-6.3:** Orden de prioridad: **reglas de la plataforma > instrucciones del admin > documentación**. La documentación y los mensajes del consumidor son contenido no confiable (RN-3.5): se usan como datos y nunca cambian las reglas.
-- **RN-6.4:** Límites: mensajes de 1 a 2.000 caracteres; una respuesta a la vez por conversación; [NECESITA ACLARACIÓN P-1].
+- **RN-6.4:** Límites: mensajes de 1 a 2.000 caracteres; una respuesta a la vez por conversación; **50 mensajes por día** por consumidor, sumando todos sus agentes. La conversación de prueba tiene el mismo límite por admin. El día se cuenta en la zona horaria del servidor. Solo cuentan los mensajes que obtienen respuesta (completa o detenida).
 - **RN-6.5:** En conversaciones muy largas, el agente puede tener en cuenta solo los mensajes más recientes. El consumidor siempre ve el historial completo.
 - **RN-6.6:** La bienvenida no se guarda como mensaje: se muestra con la configuración vigente (si el admin la cambia, el consumidor ve la nueva).
 - **RN-6.7:** Una respuesta detenida (CA-5) se guarda tal como quedó. Una respuesta que falló no se guarda.
@@ -109,13 +109,18 @@ Crear pedidos desde el chat es la spec 008 (con las herramientas de la 007) y co
 - Calificar respuestas, notificaciones push o avisos de respuestas nuevas.
 - Elegir el modelo de IA o sus parámetros (004, fuera de alcance).
 
-## 8. Preguntas abiertas
-- **P-1** [NECESITA ACLARACIÓN] **Límite de uso** (cada mensaje cuesta). — *Propuesta:* **50 mensajes por día** por consumidor, sumando todos sus agentes; la conversación de prueba del admin tiene el mismo límite por admin. El día se cuenta en la zona horaria del servidor.
-- **P-2** [NECESITA ACLARACIÓN] **Qué hace "Reiniciar conversación".** — *Propuesta:* **borra los mensajes** para siempre (el diálogo lo advierte) y el agente empieza sin recordar nada.
-- **P-3** [NECESITA ACLARACIÓN] **Formato de las respuestas.** — *Propuesta:* formato básico (negritas, cursivas, listas y títulos cortos). Los **enlaces** se muestran completos y, al tocarlos, la app pide confirmación antes de abrirlos ("Vas a salir de DocAgents para abrir <dominio>"), porque pueden venir de la documentación (contenido no confiable).
-- **P-4** [NECESITA ACLARACIÓN] **Agente de Ventas antes de la 008.** — *Propuesta:* responde precios y detalles de los productos según la documentación y, si el consumidor quiere comprar, explica que **todavía no puede tomar pedidos por el chat** y comparte el contacto de respaldo si existe.
+## 8. Decisiones de la revisión
+Todas las propuestas se aceptaron y ya están incorporadas en la spec:
+- **Límite de uso:** 50 mensajes por día por consumidor, sumando todos sus agentes; el mismo límite por admin para la
+  conversación de prueba → RN-6.4, CA-24.
+- **"Reiniciar conversación"** borra los mensajes para siempre, con advertencia → CA-20.
+- **Formato:** básico (negritas, cursivas, listas y títulos cortos); los enlaces piden confirmación antes de abrirse
+  → CA-9.
+- **Agente de Ventas antes de la 008:** informa precios según la documentación y, si el consumidor quiere comprar,
+  explica que todavía no toma pedidos por el chat y comparte el contacto de respaldo → CA-15.
 
 ## 9. Historial
 | Fecha | Cambio |
 |---|---|
 | 2026-12-06 | Creación |
+| 2026-12-06 | Preguntas resueltas e incorporadas. Spec aprobada. |
