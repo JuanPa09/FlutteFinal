@@ -1,6 +1,6 @@
 # ADR-0008 — Chat: generación desacoplada de la conexión y streaming por SSE
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-06
 - **Spec:** [006 — Chat con agente](../../specs/006-chat/spec.md)
 

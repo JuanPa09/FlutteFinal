@@ -1,7 +1,7 @@
 # Plan 006 — Chat con agente
 
 - **Spec:** [spec.md](./spec.md) (Aprobada)
-- **Estado:** Borrador
+- **Estado:** Aprobado (2026-12-07)
 - **ADR:** [ADR-0008](../../docs/adr/0008-chat-streaming-y-generacion.md) (generación desacoplada y SSE)
 
 > Este documento describe CÓMO se implementa la spec. Debe cumplir con `CLAUDE.md`.
