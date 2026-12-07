@@ -86,6 +86,8 @@ void main() {
       );
       expect(find.text('Jabones artesanales'), findsOneWidget);
       expect(find.text('Toma pedidos'), findsOneWidget);
+      // Spec 005, CA-2: con el negocio del admin, como lo verán los consumidores.
+      expect(find.text('de Tienda Natural'), findsOneWidget);
     },
   );
 

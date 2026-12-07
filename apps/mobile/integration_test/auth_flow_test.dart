@@ -11,7 +11,7 @@ import 'package:docagents/core/router/app_routes.dart';
 import 'package:docagents/core/storage/secure_session_storage.dart';
 import 'package:docagents/features/agents/presentation/screens/agents_list_screen.dart';
 import 'package:docagents/features/auth/presentation/screens/login_screen.dart';
-import 'package:docagents/features/consumer_home/presentation/consumer_home_screen.dart';
+import 'package:docagents/features/catalog/presentation/screens/explore_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -99,8 +99,8 @@ void main() {
       name: 'Ana Pérez',
       email: uniqueEmail('consumer'),
     );
-    await waitFor(tester, find.byType(ConsumerHomeScreen));
-    expect(find.text('¡Hola, Ana Pérez!'), findsOneWidget);
+    // Spec 005: el consumidor entra a Explorar (reemplaza la bienvenida de RN-1.9).
+    await waitFor(tester, find.byType(ExploreScreen));
 
     // CA-14: intentar abrir el área de admin lo devuelve a su área.
     final container = ProviderScope.containerOf(
@@ -109,7 +109,7 @@ void main() {
     container.read(routerProvider).go(AppRoutes.admin);
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(AgentsListScreen), findsNothing);
-    expect(find.byType(ConsumerHomeScreen), findsOneWidget);
+    expect(find.byType(ExploreScreen), findsOneWidget);
   });
 
   testWidgets('CA-12: un refresh token reutilizado cierra la sesión', (
@@ -123,7 +123,7 @@ void main() {
       name: 'Luis Gómez',
       email: uniqueEmail('stolen'),
     );
-    await waitFor(tester, find.byType(ConsumerHomeScreen));
+    await waitFor(tester, find.byType(ExploreScreen));
 
     // Alguien "roba" el refresh token y lo usa antes que la app.
     final stolen = await SecureSessionStorage().readRefreshToken();

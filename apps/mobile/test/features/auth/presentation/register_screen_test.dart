@@ -8,7 +8,7 @@ import 'package:docagents/features/auth/domain/entities/role.dart';
 import 'package:docagents/features/auth/domain/entities/user.dart';
 import 'package:docagents/features/auth/presentation/screens/login_screen.dart';
 import 'package:docagents/features/auth/presentation/screens/register_screen.dart';
-import 'package:docagents/features/consumer_home/presentation/consumer_home_screen.dart';
+import 'package:docagents/features/catalog/presentation/screens/explore_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -127,7 +127,7 @@ void main() {
     expect(sent.role, Role.consumer);
     expect(sent.email, 'ana@ejemplo.com');
     expect(sent.businessName, isNull);
-    expect(find.byType(ConsumerHomeScreen), findsOneWidget);
+    expect(find.byType(ExploreScreen), findsOneWidget);
     expect(appRouter(tester).canPop(), isFalse);
   });
 

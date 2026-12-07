@@ -103,6 +103,59 @@ void main() {
     });
   });
 
+  group('AgentPublicCard: negocio y acción (spec 005, CA-2)', () {
+    testWidgets('muestra "de <negocio>" y el widget de la derecha', (
+      tester,
+    ) async {
+      await pumpWidgetAt(
+        tester,
+        const AgentPublicCard(
+          avatar: AgentAvatar(name: 'Jabones'),
+          name: 'Jabones',
+          businessName: 'Tienda Natural',
+          takesOrders: false,
+          trailing: Icon(Icons.favorite_border, key: Key('accion')),
+        ),
+      );
+      expect(find.text('de Tienda Natural'), findsOneWidget);
+      expect(find.byKey(const Key('accion')), findsOneWidget);
+    });
+
+    testWidgets('sin negocio (o vacío) no muestra la línea', (tester) async {
+      await pumpWidgetAt(
+        tester,
+        const AgentPublicCard(
+          avatar: AgentAvatar(name: 'X'),
+          name: 'Jabones',
+          businessName: '',
+          takesOrders: false,
+        ),
+      );
+      expect(find.textContaining('de '), findsNothing);
+    });
+
+    testWidgets('con negocio largo y acción no desborda a 320 px', (
+      tester,
+    ) async {
+      await pumpWidgetAt(
+        tester,
+        AgentPublicCard(
+          avatar: const AgentAvatar(name: 'X', size: 56),
+          name: 'Nombre larguísimo ' * 5,
+          businessName: 'Negocio con un nombre muy largo ' * 4,
+          description: 'Descripción. ' * 20,
+          takesOrders: true,
+          trailing: IconButton(
+            onPressed: () {},
+            icon: const Icon(Icons.favorite_border),
+          ),
+        ),
+        width: 320,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('AgentPublicCard (CA-11)', () {
     Widget card({bool takesOrders = true, String? description}) =>
         AgentPublicCard(

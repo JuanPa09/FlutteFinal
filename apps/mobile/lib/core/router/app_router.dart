@@ -13,7 +13,10 @@ import '../../features/auth/presentation/controllers/session_state.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
-import '../../features/consumer_home/presentation/consumer_home_screen.dart';
+import '../../features/catalog/presentation/screens/catalog_agent_screen.dart';
+import '../../features/catalog/presentation/screens/consumer_shell.dart';
+import '../../features/catalog/presentation/screens/explore_screen.dart';
+import '../../features/catalog/presentation/screens/favorites_screen.dart';
 import 'app_routes.dart';
 import 'redirect.dart';
 
@@ -77,9 +80,33 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      // Spec 005 (CA-17): barra inferior; cada pestaña conserva su estado.
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => ConsumerShell(navigationShell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.consumer,
+                builder: (_, _) => const ExploreScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.consumerFavorites,
+                builder: (_, _) => const FavoritesScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+      // La ficha va encima del shell, sin barra inferior.
       GoRoute(
-        path: AppRoutes.consumer,
-        builder: (_, _) => const ConsumerHomeScreen(),
+        path: '${AppRoutes.consumer}/agents/:id',
+        builder: (_, state) =>
+            CatalogAgentScreen(agentId: state.pathParameters['id']!),
       ),
     ],
   );

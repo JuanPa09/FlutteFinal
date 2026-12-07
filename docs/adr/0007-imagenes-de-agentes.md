@@ -22,8 +22,9 @@ Además, el almacenamiento actual (`FileStorage`, plan 002) no sirve archivos po
    - nunca se guarda ni se sirve el archivo original.
 2. **Se guarda en `FileStorage`** bajo `agents/{agentId}/avatar-{versión}.webp`. Así se borra junto con el agente sin código extra, y dos subidas simultáneas no pueden dejar desalineados el archivo y la versión guardada: la imagen anterior se borra cuando la nueva ya es la vigente.
 3. **El backend sirve la imagen** por un endpoint propio, con autorización:
-   - en esta spec, solo su admin;
-   - la spec 005 agregará el acceso de los consumidores a los agentes Publicados.
+   - en la spec 004, solo su admin;
+   - desde la spec 005 (RN-5.5), también cualquier consumidor con sesión, si el agente está Publicado; si no, 404
+     como si no existiera.
 
    La respuesta lleva `ETag` y `Cache-Control: private`. El agente expone un `avatarVersion` (hash corto del contenido) y
    la app lo usa como clave de caché: cuando cambia, sabe que hay que pedir la imagen otra vez.

@@ -23,7 +23,7 @@ import type { UploadedFileData } from '../sources.service.js';
 import { AgentAvatarService } from './agent-avatar.service.js';
 import { AvatarUploadLimitFilter } from './avatar-upload-limit.filter.js';
 
-/** Spec 004, CA-8 a CA-10 (ADR-0007). La spec 005 ampliará el GET a los consumidores. */
+/** Spec 004, CA-8 a CA-10 (ADR-0007). Spec 005: el GET también para consumidores (RN-5.5). */
 @Roles('ADMIN')
 @Controller('agents/:id/avatar')
 export class AgentAvatarController {
@@ -49,18 +49,20 @@ export class AgentAvatarController {
     return this.avatars.upload(user.id, id, file.buffer);
   }
 
+  /** Spec 005, RN-5.5: también los consumidores, si el agente está Publicado. */
   @Get()
+  @Roles('ADMIN', 'CONSUMER')
   async get(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id') id: string,
     @Headers('if-none-match') ifNoneMatch: string | undefined,
     @Res({ passthrough: true }) res: Response,
   ): Promise<StreamableFile | undefined> {
-    const avatar = await this.avatars.get(user.id, id);
+    const avatar = await this.avatars.get(user, id);
     const etag = `"${avatar.version}"`;
     res.set({
       ETag: etag,
-      // Privada: solo su admin puede verla (CA-21).
+      // Privada: la ve su admin o, si está Publicado, un consumidor con sesión (RN-5.5).
       'Cache-Control': 'private, max-age=86400',
     });
     if (ifNoneMatch === etag) {

@@ -34,6 +34,8 @@ model User {
   updatedAt           DateTime       @updatedAt
   refreshTokens       RefreshToken[]
   agents              Agent[]
+  /// Spec 005: favoritos del consumidor
+  favorites           Favorite[]
 
   @@map("users")
 }
@@ -132,9 +134,30 @@ model Agent {
   /// Última publicación (CA-16); se conserva al despublicar
   publishedAt         DateTime?
 
+  /// Spec 005: consumidores que lo marcaron como favorito
+  favorites           Favorite[]
+
   @@unique([ownerId, nameKey])
   @@index([ownerId, updatedAt])
+  /// Spec 005: Explorar (publicados, más recientes primero)
+  @@index([status, publishedAt])
   @@map("agents")
+}
+
+/// Spec 005 (RN-5.4). Se borra con el agente o con el consumidor; se conserva si el agente
+/// se despublica (CA-14).
+model Favorite {
+  consumerId String
+  consumer   User     @relation(fields: [consumerId], references: [id], onDelete: Cascade)
+  agentId    String
+  agent      Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  /// Sin duplicados (caso borde: doble toque)
+  @@id([consumerId, agentId])
+  /// CA-13: del más reciente al más antiguo
+  @@index([consumerId, createdAt])
+  @@map("favorites")
 }
 
 model Source {

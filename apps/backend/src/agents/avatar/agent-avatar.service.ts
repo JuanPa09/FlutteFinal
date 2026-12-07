@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import type { AuthenticatedUser } from '../../auth/decorators/current-user.decorator.js';
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import { FileStorage } from '../../core/storage/file-storage.js';
 import { AgentErrors } from '../agent-errors.js';
@@ -70,9 +71,19 @@ export class AgentAvatarService {
     return { avatarVersion: processed.version };
   }
 
-  /** CA-8, CA-10: 404 si el agente no tiene imagen (la app muestra las iniciales). */
-  async get(ownerId: string, agentId: string): Promise<AvatarFile> {
-    const agent = await this.agents.assertOwned(ownerId, agentId);
+  /**
+   * CA-8, CA-10: 404 si el agente no tiene imagen (la app muestra las iniciales).
+   * Spec 005, RN-5.5 (ADR-0007): el admin ve la de sus agentes; un consumidor, solo la de un
+   * agente Publicado. En cualquier otro caso, 404 como si no existiera.
+   */
+  async get(viewer: AuthenticatedUser, agentId: string): Promise<AvatarFile> {
+    const agent =
+      viewer.role === 'ADMIN'
+        ? await this.agents.assertOwned(viewer.id, agentId)
+        : await this.prisma.agent.findFirst({
+            where: { id: agentId, status: 'PUBLISHED' },
+          });
+    if (!agent) throw AgentErrors.avatarNotFound();
     if (!agent.avatarKey || !agent.avatarVersion) {
       throw AgentErrors.avatarNotFound();
     }
