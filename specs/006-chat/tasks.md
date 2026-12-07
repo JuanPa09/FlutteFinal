@@ -12,7 +12,7 @@
 - [x] **T3** — Modelos de chat: `ChatModel`, `ClaudeChatModel` (streaming, abort, caché, errores compartidos con la 003) y `FakeChatModel` + tests · CA-4, CA-5, CA-7
 - [x] **T4** — `ReplyHub`, límite diario (reservar/liberar), escritor SSE y recuperación al arrancar + tests · CA-5, CA-7, CA-8, RN-6.4
 - [x] **T5** — Endpoints del consumidor: historial, enviar (SSE), reanudar, detener, reintentar, reiniciar y lista + e2e · CA-2 a CA-8, CA-17 a CA-24, CA-28, CA-29
-- [ ] **T6** — Conversación de prueba del admin `POST /agents/:id/test-chat` + e2e · CA-25 a CA-28
+- [x] **T6** — Conversación de prueba del admin `POST /agents/:id/test-chat` + e2e · CA-25 a CA-28
 
 ## App (`apps/mobile`)
 - [ ] **T7** — Lector SSE y feature `chat`: dominio, datos, repositorio y casos de uso + tests · —

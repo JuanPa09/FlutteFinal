@@ -35,14 +35,23 @@ export function parseSse(body: string): SseEvent[] {
 @Injectable()
 export class RecordingChatModel extends FakeChatModel {
   readonly requests: ChatRequest[] = [];
+  /** Cómo terminó cada respuesta, en orden. */
+  readonly results: ChatReplyResult[] = [];
 
-  override streamReply(
+  override async streamReply(
     request: ChatRequest,
     onText: (delta: string) => void,
     signal: AbortSignal,
   ): Promise<ChatReplyResult> {
     this.requests.push(request);
-    return super.streamReply(request, onText, signal);
+    const result = await super.streamReply(request, onText, signal);
+    this.results.push(result);
+    return result;
+  }
+
+  reset(): void {
+    this.requests.length = 0;
+    this.results.length = 0;
   }
 }
 

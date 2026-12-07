@@ -64,7 +64,7 @@ describe('Chat del consumidor (e2e, spec 006)', () => {
 
   beforeEach(async () => {
     await resetDatabase(ctx.prisma);
-    recordingModel.requests.length = 0;
+    recordingModel.reset();
     consumer = await tokenFor(ctx, validConsumer);
     admin = await tokenFor(ctx, validAdmin);
     agentId = await seedAgent(ctx.prisma, validAdmin.email, {
