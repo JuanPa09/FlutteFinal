@@ -100,7 +100,7 @@ Abreviaturas: **BU** = backend unitario · **BE** = backend e2e · **AU** = app 
   precisión de milisegundos; si el pedido nuevo llega en el mismo milisegundo en que empezó el análisis, el worker cree
   que está al día y no lo repite. En uso real es muy improbable (un análisis tarda segundos), pero el cambio de fuentes
   se perdería. No lo causa esta spec; se propone corregirlo aparte con un contador de pedidos en lugar de comparar
-  fechas.
+  fechas. **Corregido** el 2026-12-08 en la rama `feat/003-pedidos-de-analisis` (ver la validación de la 003).
 - **Pendiente:** la integración se corrió en iOS; en Android sigue pendiente de un emulador.
 
 ## 6. Evaluación con Claude real (T10)

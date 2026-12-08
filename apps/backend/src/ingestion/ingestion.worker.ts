@@ -33,8 +33,9 @@ interface ClaimedSource extends SourceToExtract {
 
 interface ClaimedAnalysis {
   id: string;
-  analysisStartedAt: Date;
   analysisAttempts: number;
+  /** Pedido que atiende este análisis: si cambia mientras corre, hay que repetirlo (CA-16). */
+  analysisRequestVersion: number;
 }
 
 /**
@@ -216,6 +217,7 @@ export class IngestionWorker implements OnModuleInit, OnModuleDestroy {
     await this.prisma.$executeRaw`
       UPDATE "agents"
       SET "analysisRequestedAt" = now(),
+          "analysisRequestVersion" = "analysisRequestVersion" + 1,
           "analysisAttempts" = 0,
           "analysisFailureCode" = NULL,
           "analysisStatus" = CASE WHEN "analysisStatus" = 'RUNNING'::"AnalysisStatus"
@@ -268,7 +270,7 @@ export class IngestionWorker implements OnModuleInit, OnModuleDestroy {
         FOR UPDATE SKIP LOCKED
         LIMIT 1
       )
-      RETURNING "id", "analysisStartedAt", "analysisAttempts"`;
+      RETURNING "id", "analysisAttempts", "analysisRequestVersion"`;
     return rows[0] ?? null;
   }
 
@@ -362,7 +364,7 @@ export class IngestionWorker implements OnModuleInit, OnModuleDestroy {
     const upToDate = await this.prisma.agent.updateMany({
       where: {
         id: claimed.id,
-        analysisRequestedAt: { lte: claimed.analysisStartedAt },
+        analysisRequestVersion: claimed.analysisRequestVersion,
       },
       data: {
         analysisStatus: null,
@@ -395,36 +397,37 @@ export class IngestionWorker implements OnModuleInit, OnModuleDestroy {
     const backoff =
       this.settings.analysisBackoffMs[claimed.analysisAttempts - 1];
     const retry = modelError?.retryable === true && backoff !== undefined;
-    const changedMeanwhile = await this.prisma.agent.count({
-      where: {
-        id: claimed.id,
-        analysisRequestedAt: { gt: claimed.analysisStartedAt },
-      },
-    });
+    const version = claimed.analysisRequestVersion;
 
-    if (retry && changedMeanwhile === 0) {
+    // Cada escritura exige que no haya llegado otro pedido mientras corría (CA-16): la
+    // condición y el cambio van en la misma sentencia, sin ventana entre leer y escribir.
+    if (retry) {
       // El reintento se programa con el reloj de Postgres, el mismo con el que se reclama
       // (claimAnalysis): mezclar el de Node con el de la base hacía que un reintento sin
       // espera (tests) pudiera quedar "en el futuro" por unos milisegundos.
       const backoffSeconds = backoff / 1000;
-      await this.prisma.$executeRaw`
+      const scheduled = await this.prisma.$executeRaw`
         UPDATE "agents"
         SET "analysisStatus" = 'PENDING'::"AnalysisStatus",
             "analysisLockedUntil" = NULL,
             "analysisRequestedAt" = now() + make_interval(secs => ${backoffSeconds})
-        WHERE "id" = ${claimed.id}`;
-      return;
+        WHERE "id" = ${claimed.id} AND "analysisRequestVersion" = ${version}`;
+      if (scheduled > 0) return;
+    } else {
+      const failed = await this.prisma.agent.updateMany({
+        where: { id: claimed.id, analysisRequestVersion: version },
+        data: {
+          analysisStatus: 'FAILED',
+          analysisLockedUntil: null,
+          analysisFailureCode: code,
+        },
+      });
+      if (failed.count > 0) return;
     }
+    // Llegó un pedido nuevo mientras corría: se atiende ese, sin esperar ni marcar el fallo.
     await this.prisma.agent.updateMany({
       where: { id: claimed.id },
-      data:
-        changedMeanwhile > 0
-          ? { analysisStatus: 'PENDING', analysisLockedUntil: null }
-          : {
-              analysisStatus: 'FAILED',
-              analysisLockedUntil: null,
-              analysisFailureCode: code,
-            },
+      data: { analysisStatus: 'PENDING', analysisLockedUntil: null },
     });
   }
 }

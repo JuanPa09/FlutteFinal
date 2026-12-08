@@ -190,6 +190,42 @@ describe('Ingesta: análisis del agente (spec 003)', () => {
     expect((await agent()).analysisStatus).toBeNull();
   });
 
+  /** Simula que el pedido llegó en el mismo milisegundo en que empezó el análisis. */
+  const requestInTheSameMillisecond = async () => {
+    await worker.requestAnalysis(agentId);
+    await ctx.prisma.$executeRaw`
+      UPDATE "agents" SET "analysisRequestedAt" = "analysisStartedAt"
+      WHERE "id" = ${agentId}`;
+  };
+
+  it('CA-16: un pedido en el mismo milisegundo en que empezó el análisis no se pierde', async () => {
+    await upload(catalog);
+    model.next.push(async (docs) => {
+      await requestInTheSameMillisecond();
+      return new FakeKnowledgeModel().analyze(docs);
+    });
+
+    await worker.runUntilIdle();
+
+    expect(model.calls).toHaveLength(2);
+    expect((await agent()).analysisStatus).toBeNull();
+  });
+
+  it('CA-16: si el análisis falla y llegó un pedido en el mismo milisegundo, se repite', async () => {
+    await upload(catalog);
+    model.next.push(async () => {
+      await requestInTheSameMillisecond();
+      throw new KnowledgeModelError('ANALYSIS_REFUSED', false);
+    });
+
+    await worker.runUntilIdle();
+
+    expect(model.calls).toHaveLength(2);
+    const after = await agent();
+    expect(after.analysisStatus).toBeNull();
+    expect(after.currentAnalysis).not.toBeNull();
+  });
+
   it('RN-3.9: la instantánea anterior sigue vigente hasta que termina la nueva, y luego se reemplaza', async () => {
     await upload(catalog);
     await worker.runUntilIdle();
