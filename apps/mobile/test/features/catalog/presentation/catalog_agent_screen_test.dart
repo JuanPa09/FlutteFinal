@@ -5,6 +5,7 @@ import 'package:docagents/core/router/app_routes.dart';
 import 'package:docagents/features/catalog/domain/entities/catalog_entities.dart';
 import 'package:docagents/features/catalog/presentation/catalog_messages.dart';
 import 'package:docagents/features/catalog/presentation/screens/explore_screen.dart';
+import 'package:docagents/features/chat/presentation/screens/chat_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -71,22 +72,27 @@ void main() {
     expect(find.text('Toma pedidos'), findsNothing);
   });
 
-  testWidgets('CA-10: "Conversar" deshabilitado y preguntas sin acción', (
+  testWidgets('spec 006, CA-1: "Conversar" abre el chat del agente', (
     tester,
   ) async {
     await openProfile(tester, () async => catalogAgent());
+    expect(find.text('Disponible pronto'), findsNothing);
 
-    final conversar = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Conversar'),
+    await tester.tap(find.widgetWithText(FilledButton, 'Conversar'));
+    await tester.pumpAndSettle();
+    final chat = tester.widget<ChatScreen>(find.byType(ChatScreen));
+    expect(chat.agentId, 'a1');
+    expect(chat.initialQuestion, isNull);
+  });
+
+  testWidgets('spec 006, CA-3: las preguntas sugeridas se pueden tocar', (
+    tester,
+  ) async {
+    await openProfile(tester, () async => catalogAgent());
+    final chip = tester.widget<ActionChip>(
+      find.widgetWithText(ActionChip, '¿Hacen envíos?'),
     );
-    expect(conversar.onPressed, isNull);
-    expect(find.text('Disponible pronto'), findsOneWidget);
-    expect(
-      tester
-          .widget<ActionChip>(find.widgetWithText(ActionChip, '¿Hacen envíos?'))
-          .onPressed,
-      isNull,
-    );
+    expect(chip.onPressed, isNotNull);
   });
 
   testWidgets('CA-12: el favorito de la ficha se refleja en Explorar', (

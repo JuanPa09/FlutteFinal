@@ -18,7 +18,8 @@ El proyecto se desarrolla con **Spec-Driven Development**. Empieza por:
 | [003](specs/003-ingesta-clasificacion/) | Ingesta y clasificación | ✅ Implementada y validada ([validación](specs/003-ingesta-clasificacion/validation.md)) · evaluación con Claude real pendiente |
 | [004](specs/004-configuracion-publicacion/) | Configuración y publicación | ✅ Implementada y validada ([validación](specs/004-configuracion-publicacion/validation.md)) |
 | [005](specs/005-catalogo-favoritos/) | Catálogo y favoritos | ✅ Implementada y validada ([validación](specs/005-catalogo-favoritos/validation.md)) |
-| 006–010 | Ver [mapa de features](specs/000-producto/spec.md#7-mapa-de-features) | Pendientes |
+| [006](specs/006-chat/) | Chat con agente | ✅ Implementada y validada ([validación](specs/006-chat/validation.md)), incluida la evaluación con Claude real |
+| 007–010 | Ver [mapa de features](specs/000-producto/spec.md#7-mapa-de-features) | Pendientes |
 
 ## Estructura
 
@@ -70,6 +71,12 @@ metadatos como la ubicación GPS) y la sirve por su propio endpoint ([ADR-0007](
 **Búsqueda del catálogo (spec 005).** La búsqueda sin tildes usa la extensión `unaccent` de Postgres; la activa la
 migración y viene incluida en la imagen oficial de Postgres de `docker-compose.yml`.
 
+**Chat (spec 006).** Las respuestas llegan por streaming (SSE) y el servidor las termina y guarda aunque la app se
+desconecte ([ADR-0008](docs/adr/0008-chat-streaming-y-generacion.md)). Cada mensaje llama a Claude: hay un límite de
+`CHAT_DAILY_LIMIT` (50) mensajes por usuario y día, contado en `CHAT_DAY_TIMEZONE`. El modelo del chat se puede
+cambiar con `ANTHROPIC_CHAT_MODEL` y `ANTHROPIC_CHAT_EFFORT` (por defecto, el de `ANTHROPIC_MODEL` con esfuerzo
+`low`). Con `AI_PROVIDER=fake`, el agente responde con un texto de prueba, sin costo.
+
 ### 3. App
 
 ```bash
@@ -93,8 +100,9 @@ en el emulador de Android. Para otro backend: `flutter run --dart-define=API_BAS
 | Backend: e2e (API + Postgres) | `cd apps/backend && npm run test:e2e` | Postgres |
 | App: análisis y formato | `cd apps/mobile && flutter analyze && dart format --set-exit-if-changed lib test` | — |
 | App: unitarias y widgets | `cd apps/mobile && flutter test` | — |
-| **Integración de punta a punta** | `scripts/integration-test.sh <id-dispositivo>` | Postgres + simulador abierto |
+| **Integración de punta a punta** | `scripts/integration-test.sh <id-dispositivo> [archivo]` | Postgres + simulador abierto |
 | Evaluación del análisis con Claude real (**con costo**) | `cd apps/backend && npm run eval:ingestion -- --estimate` (estima, gratis) · `npm run eval:ingestion` (corre) | `ANTHROPIC_API_KEY` |
+| Evaluación del chat con Claude real (**con costo**, ~USD 0,05 con caché) | `cd apps/backend && npm run eval:chat -- --estimate` (estima, gratis) · `npm run eval:chat` (corre) | `ANTHROPIC_API_KEY` |
 
 La prueba de integración maneja la app real en el simulador o emulador contra un backend real temporal
 (puerto 3001, base `docagents_test`, una carpeta de archivos temporal, el worker de ingesta encendido y la IA en modo

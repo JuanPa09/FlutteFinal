@@ -17,6 +17,7 @@ import 'package:docagents/features/agents/presentation/screens/agent_preview_scr
 import 'package:docagents/features/agents/presentation/screens/agents_list_screen.dart';
 import 'package:docagents/features/agents/presentation/widgets/agent_avatar_editor.dart';
 import 'package:docagents/features/auth/presentation/screens/login_screen.dart';
+import 'package:docagents/features/chat/presentation/chat_messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -73,6 +74,7 @@ void main() {
   }
 
   Future<void> tapButton(WidgetTester tester, Finder button) async {
+    await hideKeyboard(tester);
     await tester.ensureVisible(button);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(button);
@@ -196,10 +198,13 @@ void main() {
       tester,
       find.text('¡Hola! Soy el asistente de Jabones Sofía.'),
     );
+    // Spec 006 (CA-25): la pestaña Chat es la conversación de prueba; con conocimiento,
+    // las preguntas sugeridas ya se pueden enviar (lo recorre chat_flow_test.dart).
+    expect(find.text(testChatNotice), findsOneWidget);
     final chip = tester.widget<ActionChip>(
       find.widgetWithText(ActionChip, '¿Qué jabón me recomiendas?'),
     );
-    expect(chip.onPressed, isNull);
+    expect(chip.onPressed, isNotNull);
     await tester.pageBack();
     await waitFor(tester, find.byType(AgentDetailScreen));
 

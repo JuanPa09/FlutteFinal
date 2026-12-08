@@ -23,4 +23,8 @@ abstract final class AppRoutes {
   // Spec 005: área del consumidor (Explorar es `consumer`).
   static const consumerFavorites = '/consumer/favorites';
   static String catalogAgent(String id) => '/consumer/agents/$id';
+
+  // Spec 006: chat del consumidor.
+  static const consumerConversations = '/consumer/conversations';
+  static String agentChat(String id) => '/consumer/agents/$id/chat';
 }

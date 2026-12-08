@@ -8,6 +8,8 @@ import 'package:docagents/features/auth/domain/repositories/auth_repository.dart
 import 'package:docagents/features/catalog/data/catalog_data_providers.dart';
 import 'package:docagents/features/catalog/domain/entities/catalog_entities.dart';
 import 'package:docagents/features/catalog/domain/repositories/catalog_repository.dart';
+import 'package:docagents/features/chat/data/chat_data_providers.dart';
+import 'package:docagents/features/chat/domain/repositories/chat_repository.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -17,6 +19,7 @@ import 'package:mocktail/mocktail.dart';
 
 import 'agents_fixtures.dart';
 import 'catalog_fixtures.dart';
+import 'chat_fixtures.dart';
 
 /// Monta la app completa con repositorios simulados. Ningún widget test hace red real:
 /// si no se indica [agentsRepository], el admin ve una lista de agentes vacía.
@@ -25,6 +28,7 @@ Future<void> pumpApp(
   AuthRepository repository, {
   AgentsRepository? agentsRepository,
   CatalogRepository? catalogRepository,
+  ChatRepository? chatRepository,
   List<Override> overrides = const [],
   bool settle = true,
 
@@ -46,6 +50,9 @@ Future<void> pumpApp(
         ),
         catalogRepositoryProvider.overrideWithValue(
           catalogRepository ?? emptyCatalogRepository(),
+        ),
+        chatRepositoryProvider.overrideWithValue(
+          chatRepository ?? emptyChatRepository(),
         ),
         ...overrides,
       ],

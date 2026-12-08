@@ -1,4 +1,4 @@
-// Utilidades compartidas por las pruebas de integración (specs 001 a 005).
+// Utilidades compartidas por las pruebas de integración (specs 001 a 006).
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -67,6 +67,16 @@ Future<void> type(WidgetTester tester, String label, String text) async {
   await tester.ensureVisible(field(label));
   await tester.enterText(field(label), text);
   await tester.pump();
+}
+
+/// Cierra el teclado del sistema: si el simulador muestra el de pantalla, tapa los
+/// botones de la barra inferior (p. ej. "Guardar" en Comportamiento).
+Future<void> hideKeyboard(WidgetTester tester) async {
+  if (FocusManager.instance.primaryFocus == null) return;
+  FocusManager.instance.primaryFocus!.unfocus();
+  for (var i = 0; i < 5; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
 }
 
 Future<void> tapText(WidgetTester tester, String text) async {
@@ -172,6 +182,24 @@ class ApiSeeder {
     required String name,
     required String description,
     required String document,
+    List<String> suggestedQuestions = const [],
+  }) async {
+    final id = await prepareAgent(
+      name: name,
+      description: description,
+      document: document,
+      suggestedQuestions: suggestedQuestions,
+    );
+    await _dio.post<void>('/agents/$id/publish', options: _auth);
+    return id;
+  }
+
+  /// Spec 006: como [publishAgent], pero lo deja en Borrador (listo para probar).
+  Future<String> prepareAgent({
+    required String name,
+    required String description,
+    required String document,
+    List<String> suggestedQuestions = const [],
   }) async {
     final created = await _dio.post<Map<String, dynamic>>(
       '/agents',
@@ -202,7 +230,16 @@ class ApiSeeder {
       }
       await Future<void>.delayed(const Duration(milliseconds: 500));
     }
-    await _dio.post<void>('/agents/$id/publish', options: _auth);
+    if (suggestedQuestions.isNotEmpty) {
+      await _dio.put<void>(
+        '/agents/$id/config',
+        data: {
+          'tone': 'PROFESSIONAL',
+          'suggestedQuestions': suggestedQuestions,
+        },
+        options: _auth,
+      );
+    }
     return id;
   }
 

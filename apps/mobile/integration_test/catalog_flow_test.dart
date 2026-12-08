@@ -111,19 +111,19 @@ void main() {
     await tester.tap(find.widgetWithText(FilterChip, 'Toman pedidos'));
     await waitFor(tester, find.text('Soporte Ágil'));
 
-    // CA-9, CA-10, CA-12: ficha, "Conversar" deshabilitado y favorito.
+    // CA-9, CA-12: ficha y favorito. Desde la spec 006, "Conversar" está habilitado
+    // (lo recorre chat_flow_test.dart).
     await tester.tap(find.text('Soporte Ágil'));
     await waitFor(tester, find.byType(CatalogAgentScreen));
     await waitFor(
       tester,
       find.text('¡Hola! Soy Soporte Ágil. ¿En qué te puedo ayudar?'),
     );
-    expect(find.text('Disponible pronto'), findsOneWidget);
     expect(
       tester
           .widget<FilledButton>(find.widgetWithText(FilledButton, 'Conversar'))
           .onPressed,
-      isNull,
+      isNotNull,
     );
     await tester.tap(find.byTooltip('Agregar a favoritos'));
     await waitFor(tester, find.byTooltip('Quitar de favoritos'));

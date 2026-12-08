@@ -5,14 +5,31 @@ import 'package:dio/dio.dart';
 
 /// Respuesta simulada: status + body JSON, o bytes crudos (p. ej. una imagen).
 class FakeResponse {
-  const FakeResponse(this.statusCode, [this.body]) : bytes = null;
+  const FakeResponse(this.statusCode, [this.body]) : bytes = null, sse = null;
 
-  const FakeResponse.bytes(this.statusCode, Uint8List this.bytes) : body = null;
+  const FakeResponse.bytes(this.statusCode, Uint8List this.bytes)
+    : body = null,
+      sse = null;
+
+  /// Spec 006: una respuesta `text/event-stream` que llega en fragmentos.
+  const FakeResponse.sse(this.statusCode, Stream<Uint8List> this.sse)
+    : body = null,
+      bytes = null;
 
   final int statusCode;
   final Object? body;
   final Uint8List? bytes;
+  final Stream<Uint8List>? sse;
 }
+
+/// Fragmentos de texto SSE como bytes (cada string es un fragmento de red).
+Stream<Uint8List> sseChunks(List<String> chunks) => Stream.fromIterable([
+  for (final chunk in chunks) Uint8List.fromList(utf8.encode(chunk)),
+]);
+
+/// Un evento SSE con su JSON.
+String sseEvent(String event, Object? data) =>
+    'event: $event\ndata: ${jsonEncode(data)}\n\n';
 
 typedef FakeHandler = Future<FakeResponse> Function(RequestOptions options);
 
@@ -41,6 +58,15 @@ class FakeHttpAdapter implements HttpClientAdapter {
       bodies.add(builder.takeBytes());
     }
     final response = await handler(options);
+    if (response.sse case final stream?) {
+      return ResponseBody(
+        stream,
+        response.statusCode,
+        headers: {
+          Headers.contentTypeHeader: ['text/event-stream'],
+        },
+      );
+    }
     if (response.bytes case final bytes?) {
       return ResponseBody.fromBytes(
         bytes,
