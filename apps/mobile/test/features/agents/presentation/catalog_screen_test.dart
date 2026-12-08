@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:docagents/core/errors/failure.dart';
 import 'package:docagents/core/router/app_routes.dart';
-import 'package:docagents/features/agents/domain/entities/agent_analysis.dart';
+import 'package:docagents/features/agents/domain/entities/catalog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -13,29 +13,30 @@ import '../../../helpers/pump_app.dart';
 
 const _fullCatalog = Catalog(
   currency: 'GTQ',
-  products: [
-    Product(
-      id: 'p1',
+  review: CatalogReview(duplicates: 1),
+  items: [
+    CatalogItem(
+      key: 'p1',
       name: 'Jabón de avena y miel',
       price: '25.00',
       description: 'Jabón artesanal para piel sensible.',
       uses: 'Rostro y cuerpo',
       precautions: 'No usar si hay alergia a la miel',
     ),
-    Product(
-      id: 'p2',
+    CatalogItem(
+      key: 'p2',
       name: 'Miel de abeja 500 g',
       price: '60.00',
-      possibleDuplicate: true,
+      review: CatalogItemReview.duplicate,
     ),
-    Product(
-      id: 'p3',
+    CatalogItem(
+      key: 'p3',
       name: 'Miel de abeja 500 g',
       price: '65.00',
-      possibleDuplicate: true,
+      review: CatalogItemReview.duplicate,
     ),
-    Product(
-      id: 'p4',
+    CatalogItem(
+      key: 'p4',
       name: 'Difusor de bambú',
       price: '1250.50',
       currency: 'USD',
@@ -110,7 +111,7 @@ void main() {
   ) async {
     when(() => agents.getCatalog('a1')).thenAnswer(
       (_) async => const Catalog(
-        products: [Product(id: 'p1', name: 'Vela', price: '12.50')],
+        items: [CatalogItem(key: 'p1', name: 'Vela', price: '12.50')],
       ),
     );
     await openCatalog(tester);
@@ -123,7 +124,7 @@ void main() {
   testWidgets('sin productos muestra un estado vacío', (tester) async {
     when(
       () => agents.getCatalog('a1'),
-    ).thenAnswer((_) async => const Catalog(products: []));
+    ).thenAnswer((_) async => const Catalog());
     await openCatalog(tester);
     expect(
       find.text('Este agente no tiene productos con precio'),

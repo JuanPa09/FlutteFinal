@@ -21,6 +21,12 @@ enum AttentionReason {
   analysisFailed,
   noReadySources,
   currencyMissing,
+
+  /// Spec 011 (RN-11.7): duplicados o precios en conflicto sin resolver.
+  catalogReview,
+
+  /// Spec 011: todos los productos están retirados.
+  noProductsOffered,
   unknown,
 }
 
@@ -44,6 +50,9 @@ abstract class Publication with _$Publication {
     @Default(0) int failedSources,
     @Default(0) int pendingMcpServers,
 
+    /// Spec 011 (P5): duplicados y conflictos del catálogo sin resolver; no bloquean.
+    @Default(0) int catalogReview,
+
     /// CA-16: fecha de la última publicación (se conserva al despublicar).
     DateTime? publishedAt,
     @Default([]) List<AttentionReason> attention,
@@ -57,5 +66,6 @@ abstract class Publication with _$Publication {
   List<PublicationRequirement> get missing =>
       requirements.where((r) => !r.met).toList();
 
-  bool get hasWarnings => failedSources > 0 || pendingMcpServers > 0;
+  bool get hasWarnings =>
+      failedSources > 0 || pendingMcpServers > 0 || catalogReview > 0;
 }

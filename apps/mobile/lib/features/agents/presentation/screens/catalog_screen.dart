@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/presentation/formatters.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/message_banner.dart';
-import '../../domain/entities/agent_analysis.dart';
+import '../../domain/entities/catalog.dart';
 import '../agent_messages.dart';
 import '../controllers/catalog_controller.dart';
 
@@ -17,7 +17,7 @@ class CatalogScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final catalog = ref.watch(catalogProvider(agentId));
-    final count = catalog.value?.products.length;
+    final count = catalog.value?.items.length;
 
     return Scaffold(
       appBar: AppBar(
@@ -44,7 +44,7 @@ class CatalogScreen extends ConsumerWidget {
           describe: agentFailureMessage,
           onRetry: () => ref.invalidate(catalogProvider(agentId)),
         ),
-        data: (catalog) => catalog.products.isEmpty
+        data: (catalog) => catalog.items.isEmpty
             ? const _EmptyCatalog()
             : RefreshIndicator(
                 onRefresh: () => ref.refresh(catalogProvider(agentId).future),
@@ -62,7 +62,7 @@ class _CatalogList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasDuplicates = catalog.products.any((p) => p.possibleDuplicate);
+    final hasDuplicates = catalog.review.duplicates > 0;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -83,7 +83,7 @@ class _CatalogList extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
-        for (final product in catalog.products) ...[
+        for (final product in catalog.items) ...[
           _ProductCard(
             product: product,
             currency: product.currency ?? catalog.currency,
@@ -98,7 +98,7 @@ class _CatalogList extends StatelessWidget {
 class _ProductCard extends StatelessWidget {
   const _ProductCard({required this.product, required this.currency});
 
-  final Product product;
+  final CatalogItem product;
   final String? currency;
 
   @override
@@ -107,7 +107,7 @@ class _ProductCard extends StatelessWidget {
     final colors = theme.colorScheme;
     return Card.outlined(
       margin: EdgeInsets.zero,
-      shape: product.possibleDuplicate
+      shape: product.review == CatalogItemReview.duplicate
           ? RoundedRectangleBorder(
               side: BorderSide(color: colors.error),
               borderRadius: BorderRadius.circular(12),
@@ -126,7 +126,9 @@ class _ProductCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Text(
-                  formatPrice(product.price, currency),
+                  product.price == null
+                      ? 'Por confirmar'
+                      : formatPrice(product.price!, currency),
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: colors.primary,
                     fontWeight: FontWeight.w600,
@@ -134,7 +136,7 @@ class _ProductCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (product.possibleDuplicate) ...[
+            if (product.review == CatalogItemReview.duplicate) ...[
               const SizedBox(height: 6),
               Row(
                 children: [

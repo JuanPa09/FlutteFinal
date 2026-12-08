@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:docagents/core/router/app_routes.dart';
 import 'package:docagents/features/agents/domain/entities/agent.dart';
 import 'package:docagents/features/agents/domain/entities/agent_analysis.dart';
+import 'package:docagents/features/agents/domain/entities/catalog.dart';
 import 'package:docagents/features/agents/domain/entities/source.dart';
 import 'package:docagents/features/agents/presentation/screens/catalog_screen.dart';
 import 'package:flutter/material.dart';
@@ -14,14 +15,14 @@ import '../../../helpers/auth_fixtures.dart';
 import '../../../helpers/pump_app.dart';
 
 final _products = [
-  const Product(id: 'p1', name: 'Jabón de avena', price: '25.00'),
-  const Product(
-    id: 'p2',
+  const CatalogItem(key: 'p1', name: 'Jabón de avena', price: '25.00'),
+  const CatalogItem(
+    key: 'p2',
     name: 'Champú de romero',
     price: '48.50',
-    possibleDuplicate: true,
+    review: CatalogItemReview.duplicate,
   ),
-  const Product(id: 'p3', name: 'Crema de manos', price: '30.00'),
+  const CatalogItem(key: 'p3', name: 'Crema de manos', price: '30.00'),
 ];
 
 AgentAnalysis salesAnalysis({

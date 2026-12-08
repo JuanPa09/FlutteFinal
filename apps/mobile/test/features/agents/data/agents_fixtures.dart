@@ -50,16 +50,20 @@ const analysisReadyJson = {
   'productCount': 4,
   'productsPreview': [
     {
-      'id': 'p1',
+      'key': 'jabon de avena',
       'name': 'Jabón de avena',
       'price': '25.00',
+      'documentPrices': ['25.00'],
+      'corrected': false,
+      'withdrawn': false,
+      'review': 'NONE',
       'currency': null,
       'description': null,
       'uses': 'Piel sensible',
       'precautions': null,
-      'possibleDuplicate': false,
     },
   ],
+  'catalogReview': {'duplicates': 0, 'conflicts': 1, 'waiting': 2},
   'mcpServers': [
     {
       'url': 'https://mcp.tienda.com/mcp',

@@ -14,7 +14,7 @@
 - [x] **T5** — Chat: bloque `<catalogo_vigente>`, reglas nuevas, carga del catálogo en el chat y en la prueba del admin + tests · CA-16, CA-17, CA-19, RN-11.3
 
 ## App (`apps/mobile`)
-- [ ] **T6** — Dominio y datos: `CatalogItem`, `WaitingCorrection`, `CatalogReview`, `parsePriceInput`, `UpdateCatalogItem`, DTOs, errores y atención nueva + tests · CA-4
+- [x] **T6** — Dominio y datos: `CatalogItem`, `WaitingCorrection`, `CatalogReview`, `parsePriceInput`, `UpdateCatalogItem`, DTOs, errores y atención nueva + tests · CA-4
 - [ ] **T7** — Pantalla del catálogo: controlador con acciones, tarjetas, avisos, hoja "Corregir precio", duplicados, conflictos, en espera + tests · CA-1 a CA-14
 - [ ] **T8** — "Lo que aprendió el agente" y atención: vista previa vigente, aviso de revisión, textos de los motivos nuevos + tests · CA-9, RN-11.7
 

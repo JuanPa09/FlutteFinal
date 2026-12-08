@@ -4,6 +4,7 @@ import '../../../../core/errors/failure.dart';
 import '../../domain/entities/agent.dart';
 import '../../domain/entities/agent_analysis.dart';
 import '../../domain/entities/agent_config.dart';
+import '../../domain/entities/catalog.dart';
 import '../../domain/entities/picked_file.dart';
 import '../../domain/entities/source.dart';
 import '../../domain/entities/upload_cancellation.dart';
@@ -79,6 +80,16 @@ class AgentsRepositoryImpl implements AgentsRepository {
   @override
   Future<Catalog> getCatalog(String agentId) =>
       _map(() async => (await _remote.getCatalog(agentId)).toDomain());
+
+  @override
+  Future<Catalog> updateCatalogItem(
+    String agentId,
+    String key,
+    CatalogChange change,
+  ) => _map(
+    () async =>
+        (await _remote.updateCatalogItem(agentId, key, change)).toDomain(),
+  );
 
   @override
   Future<void> retrySource(String agentId, String sourceId) async =>

@@ -8,6 +8,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/message_banner.dart';
 import '../../domain/entities/agent.dart';
 import '../../domain/entities/agent_analysis.dart';
+import '../../domain/entities/catalog.dart';
 import '../agent_messages.dart';
 import '../controllers/agent_detail_controller.dart';
 import '../ingestion_messages.dart';
@@ -362,20 +363,22 @@ class _CatalogPreview extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
               dense: true,
               title: Text(product.name),
-              subtitle: product.possibleDuplicate
+              subtitle: product.review == CatalogItemReview.duplicate
                   ? const Text('Posible duplicado')
                   : null,
-              leading: product.possibleDuplicate
+              leading: product.review == CatalogItemReview.duplicate
                   ? Icon(
                       Icons.warning_amber,
                       color: Theme.of(context).colorScheme.error,
                     )
                   : null,
               trailing: Text(
-                formatPrice(
-                  product.price,
-                  product.currency ?? analysis.currency,
-                ),
+                product.price == null
+                    ? 'Por confirmar'
+                    : formatPrice(
+                        product.price!,
+                        product.currency ?? analysis.currency,
+                      ),
               ),
             ),
           TextButton(
