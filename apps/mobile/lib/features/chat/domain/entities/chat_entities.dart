@@ -56,6 +56,9 @@ abstract class ChatMessage with _$ChatMessage {
     /// Solo en `failed`: el motivo que da el servidor.
     String? failureCode,
     String? failureMessage,
+
+    /// Spec 007, CA-9: la respuesta en curso está consultando el catálogo.
+    @Default(false) bool searchingCatalog,
   }) = _ChatMessage;
 }
 
@@ -121,6 +124,12 @@ final class ReplyStarted extends ReplyEvent {
 final class ReplySnapshot extends ReplyEvent {
   const ReplySnapshot(this.text);
   final String text;
+}
+
+/// Spec 007, CA-9: el agente consulta el catálogo (`searching`) o vuelve a escribir.
+final class ReplyActivity extends ReplyEvent {
+  const ReplyActivity({required this.searching});
+  final bool searching;
 }
 
 final class ReplyDelta extends ReplyEvent {

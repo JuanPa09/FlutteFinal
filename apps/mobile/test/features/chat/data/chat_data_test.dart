@@ -175,6 +175,27 @@ void main() {
     },
   );
 
+  test(
+    'spec 007, CA-9: el evento activity indica si consulta el catálogo',
+    () async {
+      adapter.handler = (_) async => FakeResponse.sse(
+        200,
+        sseChunks([
+          sseEvent('activity', {'state': 'searching'}),
+          sseEvent('activity', {'state': 'writing'}),
+          sseEvent('activity', {'state': 'algo-nuevo'}),
+          sseEvent('done', messageJson('r1', text: 'Hola')),
+        ]),
+      );
+      final events = await repository.resumeReply('r1').toList();
+      expect(events.whereType<ReplyActivity>().map((e) => e.searching), [
+        true,
+        false,
+        false,
+      ]);
+    },
+  );
+
   test('reanudar (CA-8) entrega lo acumulado', () async {
     adapter.handler = (_) async => FakeResponse.sse(
       200,

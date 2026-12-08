@@ -110,6 +110,8 @@ class ChatRemoteDataSource {
         'reply' => ReplyStarted(ChatMessageDto.fromJson(data).toDomain()),
         'snapshot' => ReplySnapshot(data['text'] as String? ?? ''),
         'delta' => ReplyDelta(data['text'] as String? ?? ''),
+        // Spec 007: un estado desconocido se trata como "escribiendo".
+        'activity' => ReplyActivity(searching: data['state'] == 'searching'),
         'done' => ReplyDone(_doneMessage(data)),
         'error' => ReplyFailed(
           code: data['code'] as String? ?? 'AI_ERROR',

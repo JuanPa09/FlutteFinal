@@ -14,7 +14,7 @@
 - [x] **T5** — Runtime: herramientas en el chat y la prueba del admin, evento SSE `activity`, prompt 2026-12-09 (umbral de 50), modelo falso con `[buscar …]` + e2e · CA-3, CA-5, CA-6, CA-9, CA-13 a CA-15
 
 ## App (`apps/mobile`)
-- [ ] **T6** — Evento `activity` (datos, dominio, controladores del chat y de la prueba) + tests · CA-9
+- [x] **T6** — Evento `activity` (datos, dominio, controladores del chat y de la prueba) + tests · CA-9
 - [ ] **T7** — "Consultando el catálogo…" en el chat y en la prueba del admin + tests · CA-9
 
 ## Validación
