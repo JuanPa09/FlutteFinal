@@ -10,7 +10,7 @@
 - [x] **T1** — Dependencia `@modelcontextprotocol/sdk` 1.32.2; `CatalogToolsService`: búsqueda y detalle sobre el catálogo vigente + tests · CA-1 a CA-4, RN-7.1, RN-7.5
 - [x] **T2** — Servidor MCP por agente (`createCatalogMcpServer`) y `McpClientFactory` en memoria + tests con un `Client` · CA-5 a CA-8, CA-17
 - [x] **T3** — `/mcp/agents/:agentId` por Streamable HTTP sin sesión, con acceso por rol + e2e con el cliente del SDK · CA-16, CA-17
-- [ ] **T4** — Ciclo de herramientas en `ClaudeChatModel` (límite, `tool_choice: none`, errores, detener, actividad) + tests · CA-9 a CA-12
+- [x] **T4** — Ciclo de herramientas en `ClaudeChatModel` (límite, `tool_choice: none`, errores, detener, actividad) + tests · CA-9 a CA-12
 - [ ] **T5** — Runtime: herramientas en el chat y la prueba del admin, evento SSE `activity`, prompt 2026-12-09 (umbral de 50), modelo falso con `[buscar …]` + e2e · CA-3, CA-5, CA-6, CA-9, CA-13 a CA-15
 
 ## App (`apps/mobile`)

@@ -66,15 +66,20 @@ export class ChatModelError extends Error {
   }
 }
 
+/** Spec 007, CA-9: el agente consulta el catálogo o vuelve a escribir. */
+export type ReplyActivity = 'searching' | 'writing';
+
 /** Genera la respuesta del agente en fragmentos. */
 export abstract class ChatModel {
   /**
-   * Llama a `onText` con cada fragmento, en orden. Si `signal` se aborta, devuelve
-   * `stopReason: 'aborted'` (no lanza). Ante un fallo lanza `ChatModelError`.
+   * Llama a `onText` con cada fragmento, en orden, y a `onActivity` cuando consulta
+   * herramientas (spec 007). Si `signal` se aborta, devuelve `stopReason: 'aborted'` (no
+   * lanza). Ante un fallo lanza `ChatModelError`.
    */
   abstract streamReply(
     request: ChatRequest,
     onText: (delta: string) => void,
     signal: AbortSignal,
+    onActivity?: (activity: ReplyActivity) => void,
   ): Promise<ChatReplyResult>;
 }

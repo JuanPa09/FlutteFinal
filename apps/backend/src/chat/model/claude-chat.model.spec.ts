@@ -81,7 +81,8 @@ describe('ClaudeChatModel (plan 006 §6.1)', () => {
     expect(params.output_config).toEqual({ effort: 'low' });
     expect(params.cache_control).toEqual({ type: 'ephemeral' });
     expect(params.system).toBe(request.system);
-    expect(params.messages).toBe(request.messages);
+    expect(params.messages).toEqual(request.messages);
+    expect(params.tools).toBeUndefined();
     expect(params.metadata).toEqual({ user_id: opaqueUserId('user-123') });
     expect(JSON.stringify(params)).not.toContain('user-123');
     expect(options).toEqual({ signal: controller.signal });
