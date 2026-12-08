@@ -59,6 +59,7 @@ Orden sugerido de implementación (cada fila tendrá su carpeta `specs/NNN-*`):
 | 008 | Pedidos (consumidor) | Consumidor | Crear pedido desde el chat con confirmación; historial y detalle con estado | 007 |
 | 009 | Pedidos (admin) | Admin | Ver pedidos de sus agentes y avanzar estados | 008 |
 | 010 | MCP externo | Admin/Consumidor | Conectar el agente a MCP declarados en la documentación | 006 |
+| 011 | Corrección del catálogo | Admin | Corregir precios, resolver posibles duplicados y retirar productos; se mantiene tras cada análisis. **Se implementa antes de la 007.** | 006 |
 
 ## 8. Requisitos no funcionales
 - **RNF-1 Seguridad:** las credenciales del LLM y de los MCP nunca llegan al dispositivo.
@@ -97,3 +98,4 @@ Resueltas en la revisión del 2026-11-19. Las specs de cada feature deben respet
 | 2026-11-17 | Creación a partir de la idea inicial |
 | 2026-11-19 | Preguntas abiertas resueltas y convertidas en reglas RN-0.6 a RN-0.14. Spec aprobada. |
 | 2026-12-01 | Mapa: la conversación de prueba del admin pasa de la 004 a la 006 (decisión de la spec 004). |
+| 2026-12-08 | Mapa: se agrega la 011 (corrección del catálogo), pendiente del roadmap de la 003. Se numera al final para no renumerar las demás, pero va antes de la 007. |

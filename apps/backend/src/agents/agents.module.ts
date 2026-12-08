@@ -12,6 +12,8 @@ import { AgentLimits } from './agent-limits.js';
 import { AgentLimitsModule } from './agent-limits.module.js';
 import { AgentsController } from './agents.controller.js';
 import { AgentsService } from './agents.service.js';
+import { CatalogController } from './products/catalog.controller.js';
+import { CatalogService } from './products/catalog.service.js';
 import { SourcesController } from './sources.controller.js';
 import { SourcesService } from './sources.service.js';
 import { UploadLimitFilter } from './upload-limit.filter.js';
@@ -38,11 +40,14 @@ import { UploadLimitFilter } from './upload-limit.filter.js';
     SourcesController,
     AgentIngestionController,
     AgentAvatarController,
+    // Spec 011
+    CatalogController,
   ],
   providers: [
     AgentsService,
     SourcesService,
     AgentIngestionService,
+    CatalogService,
     UploadLimitFilter,
     // Spec 004 (ADR-0007)
     AgentAvatarService,

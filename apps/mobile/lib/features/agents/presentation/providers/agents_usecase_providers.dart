@@ -35,6 +35,10 @@ final deleteSourceProvider = Provider(
 final getCatalogProvider = Provider(
   (ref) => GetCatalog(ref.watch(agentsRepositoryProvider)),
 );
+
+final updateCatalogItemProvider = Provider(
+  (ref) => UpdateCatalogItem(ref.watch(agentsRepositoryProvider)),
+);
 final retrySourceProvider = Provider(
   (ref) => RetrySource(ref.watch(agentsRepositoryProvider)),
 );

@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'catalog.dart';
+
 part 'agent_analysis.freezed.dart';
 
 /// RN-0.1: Informativo o Ventas.
@@ -27,21 +29,6 @@ const supportedCurrencies = [
   'GBP',
 ];
 
-/// Producto del catálogo (CA-11). El precio llega como texto con 2 decimales.
-@freezed
-abstract class Product with _$Product {
-  const factory Product({
-    required String id,
-    required String name,
-    required String price,
-    String? currency,
-    String? description,
-    String? uses,
-    String? precautions,
-    @Default(false) bool possibleDuplicate,
-  }) = _Product;
-}
-
 /// Servidor MCP declarado en la documentación (CA-14).
 @freezed
 abstract class McpServer with _$McpServer {
@@ -68,8 +55,13 @@ abstract class AgentAnalysis with _$AgentAnalysis {
     String? detectedCurrency,
     String? currency,
     @Default(false) bool currencyRequired,
+
+    /// Productos que encontró el análisis (003, CA-10).
     @Default(0) int productCount,
-    @Default([]) List<Product> productsPreview,
+
+    /// Spec 011: los primeros productos del catálogo vigente.
+    @Default([]) List<CatalogItem> productsPreview,
+    @Default(CatalogReview.empty) CatalogReview catalogReview,
     @Default([]) List<McpServer> mcpServers,
     DateTime? analyzedAt,
   }) = _AgentAnalysis;
@@ -84,14 +76,6 @@ abstract class AgentAnalysis with _$AgentAnalysis {
 
   /// Hay una instantánea para mostrar (aunque se esté actualizando).
   bool get hasResult => summary != null;
-}
-
-/// Catálogo completo (CA-11).
-class Catalog {
-  const Catalog({required this.products, this.currency});
-
-  final String? currency;
-  final List<Product> products;
 }
 
 /// CA-12 / CA-13: anular Ventas o volver a la sugerencia del sistema.

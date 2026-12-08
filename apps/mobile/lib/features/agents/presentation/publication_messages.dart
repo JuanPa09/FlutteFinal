@@ -36,6 +36,12 @@ String attentionMessage(AttentionReason reason) => switch (reason) {
         'aprendió antes.',
   AttentionReason.currencyMissing =>
     'Elige la moneda de los precios para que el catálogo se muestre bien.',
+  AttentionReason.catalogReview =>
+    'Hay productos con precios por revisar en el catálogo. Mientras tanto, el '
+        'agente no da el precio de los repetidos.',
+  AttentionReason.noProductsOffered =>
+    'Todos los productos están retirados. Vuelve a ofrecer alguno o cambia el '
+        'agente a Informativo.',
   AttentionReason.unknown => 'Revisa la configuración del agente.',
 };
 
@@ -50,6 +56,11 @@ String pendingMcpWarning(int count) => count == 1
           'aprobación).'
     : 'Se publicará sin conectarse a los $count servidores MCP detectados '
           '(pendientes de aprobación).';
+
+/// Spec 011 (P5): no bloquea publicar.
+String catalogReviewWarning(int count) => count == 1
+    ? '1 producto del catálogo tiene el precio por revisar.'
+    : '$count productos del catálogo tienen el precio por revisar.';
 
 /// CA-16
 String publishMessage(String name) =>

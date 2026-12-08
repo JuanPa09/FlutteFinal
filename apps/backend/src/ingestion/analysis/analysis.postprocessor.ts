@@ -5,6 +5,7 @@ import {
 } from '../../core/security/url-normalizer.js';
 import { UrlSafetyPolicy } from '../../core/security/url-safety-policy.js';
 import { RawAnalysis } from './analysis.schema.js';
+import { productKey } from '../../core/catalog/product-key.js';
 
 /** Monedas que se aceptan (CA-21). Lo que no esté aquí se trata como "sin moneda". */
 export const SUPPORTED_CURRENCIES = [
@@ -159,7 +160,7 @@ function markDuplicates(products: ProcessedProduct[]): ProcessedProduct[] {
   const byName = new Map<string, ProcessedProduct[]>();
   const unique: ProcessedProduct[] = [];
   for (const product of products) {
-    const key = normalizeName(product.name);
+    const key = productKey(product.name);
     const group = byName.get(key) ?? [];
     if (
       group.some(
@@ -199,15 +200,6 @@ function toCurrency(value: string | null): Currency | null {
 export function typeReason(productCount: number): string {
   if (productCount === 0) return 'No encontramos productos con precio';
   return `Encontramos ${productCount} ${productCount === 1 ? 'producto' : 'productos'} con precio`;
-}
-
-function normalizeName(name: string): string {
-  return name
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim();
 }
 
 function clip(value: string | null | undefined, max: number): string | null {

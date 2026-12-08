@@ -21,7 +21,12 @@ export type RequirementReason =
   | 'CURRENCY_MISSING';
 
 export type AttentionReason =
-  'ANALYSIS_FAILED' | 'NO_READY_SOURCES' | 'CURRENCY_MISSING';
+  | 'ANALYSIS_FAILED'
+  | 'NO_READY_SOURCES'
+  | 'CURRENCY_MISSING'
+  // Spec 011 (RN-11.7)
+  | 'CATALOG_REVIEW'
+  | 'NO_PRODUCTS_OFFERED';
 
 export interface Requirement {
   key: RequirementKey;
@@ -33,7 +38,12 @@ export interface PublicationView {
   canPublish: boolean;
   requirements: Requirement[];
   /** CA-15: avisos que no bloquean. */
-  warnings: { failedSources: number; pendingMcpServers: number };
+  warnings: {
+    failedSources: number;
+    pendingMcpServers: number;
+    /** Spec 011 (P5): duplicados y conflictos sin resolver; no bloquean. */
+    catalogReview: number;
+  };
   publishedAt: Date | null;
   /** RN-4.8: solo para un agente Publicado. */
   attention: AttentionReason[];
@@ -52,6 +62,8 @@ export interface PublicationInput {
   /** MCP detectados y permitidos: todos están pendientes de aprobación hasta la spec 010. */
   allowedMcpServers: number;
   publishedAt: Date | null;
+  /** Spec 011: resumen del catálogo vigente. */
+  catalog?: { offered: number; duplicates: number; conflicts: number };
 }
 
 const count = (statuses: SourceStatus[], ...wanted: SourceStatus[]) =>
@@ -117,7 +129,19 @@ export function attentionReasons(input: PublicationInput): AttentionReason[] {
   if (input.effectiveType === 'SALES' && !input.currency) {
     reasons.push('CURRENCY_MISSING');
   }
+  if (input.effectiveType === 'SALES' && catalogReview(input) > 0) {
+    reasons.push('CATALOG_REVIEW');
+  }
+  if (input.effectiveType === 'SALES' && input.catalog?.offered === 0) {
+    reasons.push('NO_PRODUCTS_OFFERED');
+  }
   return reasons;
+}
+
+/** Spec 011, P5: lo que el admin tiene que revisar en el catálogo de un agente de Ventas. */
+function catalogReview(input: PublicationInput): number {
+  if (input.effectiveType !== 'SALES' || !input.catalog) return 0;
+  return input.catalog.duplicates + input.catalog.conflicts;
 }
 
 export function publicationView(input: PublicationInput): PublicationView {
@@ -128,6 +152,7 @@ export function publicationView(input: PublicationInput): PublicationView {
     warnings: {
       failedSources: count(input.sourceStatuses, 'FAILED'),
       pendingMcpServers: input.allowedMcpServers,
+      catalogReview: catalogReview(input),
     },
     publishedAt: input.publishedAt,
     attention: attentionReasons(input),

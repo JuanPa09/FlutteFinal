@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:docagents/core/router/app_routes.dart';
 import 'package:docagents/features/agents/domain/entities/agent.dart';
 import 'package:docagents/features/agents/domain/entities/agent_analysis.dart';
+import 'package:docagents/features/agents/domain/entities/catalog.dart';
 import 'package:docagents/features/agents/domain/entities/source.dart';
 import 'package:docagents/features/agents/presentation/screens/catalog_screen.dart';
 import 'package:flutter/material.dart';
@@ -14,14 +15,14 @@ import '../../../helpers/auth_fixtures.dart';
 import '../../../helpers/pump_app.dart';
 
 final _products = [
-  const Product(id: 'p1', name: 'Jabón de avena', price: '25.00'),
-  const Product(
-    id: 'p2',
+  const CatalogItem(key: 'p1', name: 'Jabón de avena', price: '25.00'),
+  const CatalogItem(
+    key: 'p2',
     name: 'Champú de romero',
     price: '48.50',
-    possibleDuplicate: true,
+    review: CatalogItemReview.duplicate,
   ),
-  const Product(id: 'p3', name: 'Crema de manos', price: '30.00'),
+  const CatalogItem(key: 'p3', name: 'Crema de manos', price: '30.00'),
 ];
 
 AgentAnalysis salesAnalysis({
@@ -227,6 +228,56 @@ void main() {
       );
       expect(find.text('GTQ (detectada en la documentación)'), findsOneWidget);
     });
+
+    testWidgets(
+      'spec 011: la vista previa usa el catálogo vigente y avisa lo pendiente',
+      (tester) async {
+        serve(
+          withAnalysis(
+            salesAnalysis().copyWith(
+              productsPreview: const [
+                CatalogItem(
+                  key: 'vela',
+                  name: 'Vela',
+                  price: '45.00',
+                  corrected: true,
+                ),
+                CatalogItem(
+                  key: 'polen',
+                  name: 'Polen',
+                  price: '45.00',
+                  withdrawn: true,
+                ),
+                CatalogItem(
+                  key: 'miel',
+                  name: 'Miel',
+                  review: CatalogItemReview.duplicate,
+                ),
+              ],
+              catalogReview: const CatalogReview(duplicates: 1, waiting: 2),
+            ),
+          ),
+        );
+        await openDetail(tester);
+        expect(find.text('Precio corregido'), findsOneWidget);
+        expect(find.text('Retirado'), findsOneWidget);
+        expect(find.text('Posible duplicado'), findsOneWidget);
+        expect(find.text('Por confirmar'), findsOneWidget);
+        expect(
+          find.text(
+            'Revisa tu catálogo: 1 producto con precios distintos, '
+            '2 correcciones en espera.',
+          ),
+          findsOneWidget,
+        );
+        when(
+          () => agents.getCatalog('a1'),
+        ).thenAnswer((_) async => const Catalog(currency: 'GTQ'));
+        await tester.tap(find.text('Revisar el catálogo'));
+        await tester.pumpAndSettle();
+        expect(find.byType(CatalogScreen), findsOneWidget);
+      },
+    );
 
     testWidgets('"Ver catálogo completo" abre el catálogo', (tester) async {
       serve(withAnalysis(salesAnalysis()));

@@ -141,7 +141,11 @@ describe('avisos que no bloquean (CA-15)', () => {
         allowedMcpServers: 1,
       }),
     );
-    expect(view.warnings).toEqual({ failedSources: 2, pendingMcpServers: 1 });
+    expect(view.warnings).toEqual({
+      failedSources: 2,
+      pendingMcpServers: 1,
+      catalogReview: 0,
+    });
     expect(view.canPublish).toBe(true);
   });
 });
@@ -194,6 +198,60 @@ describe('"Necesita atención" (RN-4.8)', () => {
     );
     expect(view.publishedAt).toBe(publishedAt);
     expect(view.attention).toEqual(['ANALYSIS_FAILED']);
+  });
+});
+
+describe('catálogo (spec 011, RN-11.7, P5)', () => {
+  const catalog = (overrides = {}) => ({
+    offered: 3,
+    duplicates: 0,
+    conflicts: 0,
+    ...overrides,
+  });
+  const sales = (overrides: Partial<PublicationInput> = {}) =>
+    ready({
+      status: 'PUBLISHED',
+      effectiveType: 'SALES',
+      currency: 'GTQ',
+      catalog: catalog(),
+      ...overrides,
+    });
+
+  it('un catálogo sin pendientes no necesita atención', () => {
+    expect(attentionReasons(sales())).toEqual([]);
+  });
+
+  it.each([
+    [{ duplicates: 1 }, ['CATALOG_REVIEW']],
+    [{ conflicts: 2 }, ['CATALOG_REVIEW']],
+    [{ offered: 0 }, ['NO_PRODUCTS_OFFERED']],
+  ])('%o → %o', (overrides, expected) => {
+    expect(attentionReasons(sales({ catalog: catalog(overrides) }))).toEqual(
+      expected,
+    );
+  });
+
+  it('solo cuenta en agentes de Ventas', () => {
+    expect(
+      attentionReasons(
+        sales({
+          effectiveType: 'INFORMATIVE',
+          catalog: catalog({ duplicates: 1, offered: 0 }),
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it('P5: no bloquea publicar; se muestra como aviso', () => {
+    const view = publicationView(
+      sales({
+        status: 'DRAFT',
+        catalog: catalog({ duplicates: 1, conflicts: 1 }),
+      }),
+    );
+    expect(view.canPublish).toBe(true);
+    expect(view.warnings.catalogReview).toBe(2);
+    expect(view.attention).toEqual([]);
   });
 });
 

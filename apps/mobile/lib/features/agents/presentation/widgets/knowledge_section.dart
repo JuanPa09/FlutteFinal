@@ -8,7 +8,9 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/message_banner.dart';
 import '../../domain/entities/agent.dart';
 import '../../domain/entities/agent_analysis.dart';
+import '../../domain/entities/catalog.dart';
 import '../agent_messages.dart';
+import '../catalog_messages.dart';
 import '../controllers/agent_detail_controller.dart';
 import '../ingestion_messages.dart';
 import 'currency_picker.dart';
@@ -342,7 +344,7 @@ class _CurrencyCard extends StatelessWidget {
   }
 }
 
-/// CA-11
+/// CA-11; spec 011: precios vigentes y lo que el admin tiene pendiente (CA-9).
 class _CatalogPreview extends StatelessWidget {
   const _CatalogPreview({required this.agentId, required this.analysis});
 
@@ -352,39 +354,61 @@ class _CatalogPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final count = analysis.productCount;
+    final colors = Theme.of(context).colorScheme;
+    final review = analysis.catalogReview;
     return _Section(
       title: 'Catálogo ($count ${count == 1 ? 'producto' : 'productos'})',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (review.hasPending) ...[
+            MessageBanner(
+              kind: MessageBannerKind.info,
+              message: catalogReviewNotice(review),
+            ),
+            const SizedBox(height: 8),
+          ],
           for (final product in analysis.productsPreview)
             ListTile(
               contentPadding: EdgeInsets.zero,
               dense: true,
               title: Text(product.name),
-              subtitle: product.possibleDuplicate
-                  ? const Text('Posible duplicado')
-                  : null,
-              leading: product.possibleDuplicate
-                  ? Icon(
-                      Icons.warning_amber,
-                      color: Theme.of(context).colorScheme.error,
-                    )
+              subtitle: switch (_label(product)) {
+                final label? => Text(label),
+                null => null,
+              },
+              leading: product.needsReview
+                  ? Icon(Icons.warning_amber, color: colors.error)
                   : null,
               trailing: Text(
-                formatPrice(
-                  product.price,
-                  product.currency ?? analysis.currency,
-                ),
+                product.price == null
+                    ? pendingPriceLabel
+                    : formatPrice(
+                        product.price!,
+                        product.currency ?? analysis.currency,
+                      ),
               ),
             ),
           TextButton(
             onPressed: () => context.push(AppRoutes.agentCatalog(agentId)),
-            child: Text('Ver catálogo completo ($count)'),
+            child: Text(
+              review.hasPending
+                  ? 'Revisar el catálogo'
+                  : 'Ver catálogo completo ($count)',
+            ),
           ),
         ],
       ),
     );
+  }
+
+  String? _label(CatalogItem item) {
+    if (item.withdrawn) return withdrawnLabel;
+    return switch (item.review) {
+      CatalogItemReview.duplicate => 'Posible duplicado',
+      CatalogItemReview.conflict => 'Precio por revisar',
+      CatalogItemReview.none => item.corrected ? correctedLabel : null,
+    };
   }
 }
 

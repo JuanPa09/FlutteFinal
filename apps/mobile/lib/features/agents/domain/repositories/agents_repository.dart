@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import '../entities/agent.dart';
 import '../entities/agent_analysis.dart';
 import '../entities/agent_config.dart';
+import '../entities/catalog.dart';
 import '../entities/picked_file.dart';
 import '../entities/source.dart';
 import '../entities/upload_cancellation.dart';
@@ -49,6 +50,13 @@ abstract interface class AgentsRepository {
 
   /// CA-11
   Future<Catalog> getCatalog(String agentId);
+
+  /// Spec 011: corrige, retira o descarta un producto; devuelve el catálogo vigente.
+  Future<Catalog> updateCatalogItem(
+    String agentId,
+    String key,
+    CatalogChange change,
+  );
 
   /// CA-7: reintentar una fuente Con error.
   Future<void> retrySource(String agentId, String sourceId);

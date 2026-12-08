@@ -229,6 +229,56 @@ describe('Chat del consumidor (e2e, spec 006)', () => {
       expect(last.messages[2].content).toBe('¿y el otro?');
       expect(last.userId).not.toBe('');
     });
+
+    it('011 CA-16, CA-17, CA-19: el modelo recibe el catálogo vigente con las correcciones', async () => {
+      const sales = await seedAgent(ctx.prisma, validAdmin.email, {
+        name: 'Velas',
+        detectedCurrency: 'GTQ',
+        products: [
+          { name: 'Vela de lavanda', price: '45.00' },
+          { name: 'Vela de eucalipto', price: '48.00' },
+          { name: 'Vela de vainilla', price: '40.00' },
+          { name: 'Vela de vainilla', price: '44.00' },
+        ],
+      });
+      await ctx.prisma.productCorrection.createMany({
+        data: [
+          {
+            agentId: sales,
+            nameKey: 'vela de lavanda',
+            name: 'Vela de lavanda',
+            price: '42.00',
+            documentPrices: ['45.00'],
+          },
+          {
+            agentId: sales,
+            nameKey: 'vela de eucalipto',
+            name: 'Vela de eucalipto',
+            withdrawn: true,
+          },
+        ],
+      });
+      await ctx
+        .http()
+        .post(`/chat/conversations/${sales}/messages`)
+        .set('Authorization', `Bearer ${consumer}`)
+        .send({ clientMessageId: randomUUID(), text: '¿Precios?' })
+        .expect(200);
+
+      const system = recordingModel.requests
+        .at(-1)!
+        .system.map((b) => b.text)
+        .join('\n');
+      expect(system).toContain(
+        '<catalogo_vigente>\n- Vela de lavanda: 42.00\n- Vela de eucalipto: no disponible\n- Vela de vainilla: precio por confirmar\n</catalogo_vigente>',
+      );
+    });
+
+    it('011: un agente Informativo no recibe el bloque del catálogo', async () => {
+      await send('hola').expect(200);
+      // Reglas, documentación y agente: sin el bloque del catálogo.
+      expect(recordingModel.requests.at(-1)!.system).toHaveLength(3);
+    });
   });
 
   describe('detener, desconectarse, reanudar y reintentar', () => {
@@ -398,7 +448,9 @@ describe('Chat del consumidor (e2e, spec 006)', () => {
         send('[lento] dos'),
       ]);
       // El primero termina su respuesta lenta completa; el otro se rechaza.
-      expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+      expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([
+        200, 409,
+      ]);
       expect(
         await ctx.prisma.chatMessage.count({ where: { role: 'USER' } }),
       ).toBe(1);

@@ -108,27 +108,86 @@ Map<String, dynamic> _$AgentDetailDtoToJson(_AgentDetailDto instance) =>
       'publication': instance.publication,
     };
 
-_ProductDto _$ProductDtoFromJson(Map<String, dynamic> json) => _ProductDto(
-  id: json['id'] as String,
-  name: json['name'] as String,
-  price: json['price'] as String,
-  currency: json['currency'] as String?,
-  description: json['description'] as String?,
-  uses: json['uses'] as String?,
-  precautions: json['precautions'] as String?,
-  possibleDuplicate: json['possibleDuplicate'] as bool? ?? false,
-);
+_CatalogItemDto _$CatalogItemDtoFromJson(Map<String, dynamic> json) =>
+    _CatalogItemDto(
+      key: json['key'] as String,
+      name: json['name'] as String,
+      price: json['price'] as String?,
+      documentPrices:
+          (json['documentPrices'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const [],
+      corrected: json['corrected'] as bool? ?? false,
+      withdrawn: json['withdrawn'] as bool? ?? false,
+      review: json['review'] as String? ?? 'NONE',
+      currency: json['currency'] as String?,
+      description: json['description'] as String?,
+      uses: json['uses'] as String?,
+      precautions: json['precautions'] as String?,
+    );
 
-Map<String, dynamic> _$ProductDtoToJson(_ProductDto instance) =>
+Map<String, dynamic> _$CatalogItemDtoToJson(_CatalogItemDto instance) =>
     <String, dynamic>{
-      'id': instance.id,
+      'key': instance.key,
       'name': instance.name,
       'price': instance.price,
+      'documentPrices': instance.documentPrices,
+      'corrected': instance.corrected,
+      'withdrawn': instance.withdrawn,
+      'review': instance.review,
       'currency': instance.currency,
       'description': instance.description,
       'uses': instance.uses,
       'precautions': instance.precautions,
-      'possibleDuplicate': instance.possibleDuplicate,
+    };
+
+_CatalogReviewDto _$CatalogReviewDtoFromJson(Map<String, dynamic> json) =>
+    _CatalogReviewDto(
+      duplicates: (json['duplicates'] as num?)?.toInt() ?? 0,
+      conflicts: (json['conflicts'] as num?)?.toInt() ?? 0,
+      waiting: (json['waiting'] as num?)?.toInt() ?? 0,
+    );
+
+Map<String, dynamic> _$CatalogReviewDtoToJson(_CatalogReviewDto instance) =>
+    <String, dynamic>{
+      'duplicates': instance.duplicates,
+      'conflicts': instance.conflicts,
+      'waiting': instance.waiting,
+    };
+
+_WaitingCorrectionDto _$WaitingCorrectionDtoFromJson(
+  Map<String, dynamic> json,
+) => _WaitingCorrectionDto(
+  key: json['key'] as String,
+  name: json['name'] as String,
+  price: json['price'] as String?,
+  withdrawn: json['withdrawn'] as bool? ?? false,
+);
+
+Map<String, dynamic> _$WaitingCorrectionDtoToJson(
+  _WaitingCorrectionDto instance,
+) => <String, dynamic>{
+  'key': instance.key,
+  'name': instance.name,
+  'price': instance.price,
+  'withdrawn': instance.withdrawn,
+};
+
+_CatalogSummaryDto _$CatalogSummaryDtoFromJson(Map<String, dynamic> json) =>
+    _CatalogSummaryDto(
+      offered: (json['offered'] as num?)?.toInt() ?? 0,
+      duplicates: (json['duplicates'] as num?)?.toInt() ?? 0,
+      conflicts: (json['conflicts'] as num?)?.toInt() ?? 0,
+      waiting: (json['waiting'] as num?)?.toInt() ?? 0,
+    );
+
+Map<String, dynamic> _$CatalogSummaryDtoToJson(_CatalogSummaryDto instance) =>
+    <String, dynamic>{
+      'offered': instance.offered,
+      'duplicates': instance.duplicates,
+      'conflicts': instance.conflicts,
+      'waiting': instance.waiting,
     };
 
 _McpServerDto _$McpServerDtoFromJson(Map<String, dynamic> json) =>
@@ -162,9 +221,14 @@ _AnalysisDto _$AnalysisDtoFromJson(Map<String, dynamic> json) => _AnalysisDto(
   productCount: (json['productCount'] as num?)?.toInt() ?? 0,
   productsPreview:
       (json['productsPreview'] as List<dynamic>?)
-          ?.map((e) => ProductDto.fromJson(e as Map<String, dynamic>))
+          ?.map((e) => CatalogItemDto.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const [],
+  catalogReview: json['catalogReview'] == null
+      ? const CatalogReviewDto()
+      : CatalogReviewDto.fromJson(
+          json['catalogReview'] as Map<String, dynamic>,
+        ),
   mcpServers:
       (json['mcpServers'] as List<dynamic>?)
           ?.map((e) => McpServerDto.fromJson(e as Map<String, dynamic>))
@@ -190,21 +254,34 @@ Map<String, dynamic> _$AnalysisDtoToJson(_AnalysisDto instance) =>
       'currencyRequired': instance.currencyRequired,
       'productCount': instance.productCount,
       'productsPreview': instance.productsPreview,
+      'catalogReview': instance.catalogReview,
       'mcpServers': instance.mcpServers,
       'analyzedAt': instance.analyzedAt?.toIso8601String(),
     };
 
 _CatalogDto _$CatalogDtoFromJson(Map<String, dynamic> json) => _CatalogDto(
-  products: (json['products'] as List<dynamic>)
-      .map((e) => ProductDto.fromJson(e as Map<String, dynamic>))
-      .toList(),
   currency: json['currency'] as String?,
+  items:
+      (json['items'] as List<dynamic>?)
+          ?.map((e) => CatalogItemDto.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+  waiting:
+      (json['waiting'] as List<dynamic>?)
+          ?.map((e) => WaitingCorrectionDto.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+  summary: json['summary'] == null
+      ? const CatalogSummaryDto()
+      : CatalogSummaryDto.fromJson(json['summary'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$CatalogDtoToJson(_CatalogDto instance) =>
     <String, dynamic>{
-      'products': instance.products,
       'currency': instance.currency,
+      'items': instance.items,
+      'waiting': instance.waiting,
+      'summary': instance.summary,
     };
 
 _AgentConfigDto _$AgentConfigDtoFromJson(Map<String, dynamic> json) =>
@@ -250,6 +327,7 @@ _PublicationWarningsDto _$PublicationWarningsDtoFromJson(
 ) => _PublicationWarningsDto(
   failedSources: (json['failedSources'] as num?)?.toInt() ?? 0,
   pendingMcpServers: (json['pendingMcpServers'] as num?)?.toInt() ?? 0,
+  catalogReview: (json['catalogReview'] as num?)?.toInt() ?? 0,
 );
 
 Map<String, dynamic> _$PublicationWarningsDtoToJson(
@@ -257,6 +335,7 @@ Map<String, dynamic> _$PublicationWarningsDtoToJson(
 ) => <String, dynamic>{
   'failedSources': instance.failedSources,
   'pendingMcpServers': instance.pendingMcpServers,
+  'catalogReview': instance.catalogReview,
 };
 
 _PublicationDto _$PublicationDtoFromJson(Map<String, dynamic> json) =>

@@ -5,7 +5,7 @@ import { AppException } from '../core/errors/app-exception.js';
 import { PrismaService } from '../core/prisma/prisma.service.js';
 import { ChatUsageService, UsageReservation } from './chat-usage.service.js';
 import {
-  chatAgentInclude,
+  chatPromptInclude,
   ChatErrors,
   failureMessage,
   MAX_MESSAGE_CHARS,
@@ -70,7 +70,7 @@ export class TestChatService {
     // CA-28: solo sus agentes; para cualquier otro, no existe (como 002, CA-22).
     const agent = await this.prisma.agent.findFirst({
       where: { id: agentId, ownerId: adminId },
-      include: chatAgentInclude,
+      include: chatPromptInclude,
     });
     if (!agent) throw AgentErrors.notFound();
     const input = toPromptInput(agent);

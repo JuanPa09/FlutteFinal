@@ -3,6 +3,7 @@ import 'package:docagents/features/agents/data/datasources/agents_remote_data_so
 import 'package:docagents/features/agents/data/models/agent_dtos.dart';
 import 'package:docagents/features/agents/data/repositories/agents_repository_impl.dart';
 import 'package:docagents/features/agents/domain/entities/agent_analysis.dart';
+import 'package:docagents/features/agents/domain/entities/catalog.dart';
 import 'package:docagents/features/agents/domain/entities/source.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -37,6 +38,11 @@ void main() {
       expect(analysis.typeReason, 'Encontramos 4 productos con precio');
       expect(analysis.currency, 'GTQ');
       expect(analysis.productsPreview.single.price, '25.00');
+      expect(analysis.productsPreview.single.key, 'jabon de avena');
+      expect(
+        analysis.catalogReview,
+        const CatalogReview(conflicts: 1, waiting: 2),
+      );
       expect(analysis.mcpServers.single.allowed, isTrue);
       expect(agent.needsPolling, isFalse);
     });
@@ -87,22 +93,144 @@ void main() {
     expect(agent.processing, isTrue);
   });
 
-  test('CA-11: catálogo completo', () async {
+  test('CA-11, spec 011: catálogo vigente', () async {
     adapter.handler = (_) async => const FakeResponse(200, {
       'currency': 'GTQ',
-      'products': [
+      'items': [
         {
-          'id': 'p1',
-          'name': 'Jabón',
-          'price': '25.00',
-          'possibleDuplicate': true,
+          'key': 'miel',
+          'name': 'Miel',
+          'price': null,
+          'documentPrices': ['60.00', '65.00'],
+          'corrected': false,
+          'withdrawn': false,
+          'review': 'DUPLICATE',
+          'currency': null,
+          'description': null,
+          'uses': null,
+          'precautions': null,
         },
+        {
+          'key': 'polen',
+          'name': 'Polen',
+          'price': '42.00',
+          'documentPrices': ['45.00'],
+          'corrected': true,
+          'withdrawn': true,
+          'review': 'CONFLICT',
+        },
+        {'key': 'x', 'name': 'X', 'price': '1.00', 'review': 'ALGO_NUEVO'},
       ],
+      'waiting': [
+        {'key': 'vela', 'name': 'Vela', 'price': '45.00', 'withdrawn': false},
+      ],
+      'summary': {'offered': 2, 'duplicates': 1, 'conflicts': 0, 'waiting': 1},
     });
     final catalog = await repository.getCatalog('a1');
     expect(adapter.requests.single.path, '/agents/a1/catalog');
     expect(catalog.currency, 'GTQ');
-    expect(catalog.products.single.possibleDuplicate, isTrue);
+    expect(catalog.items[0].review, CatalogItemReview.duplicate);
+    expect(catalog.items[0].price, isNull);
+    expect(catalog.items[0].documentPrices, ['60.00', '65.00']);
+    expect(catalog.items[1].corrected, isTrue);
+    expect(catalog.items[1].withdrawn, isTrue);
+    expect(catalog.items[1].review, CatalogItemReview.conflict);
+    // Un estado nuevo del servidor se muestra como algo a revisar.
+    expect(catalog.items[2].review, CatalogItemReview.conflict);
+    expect(catalog.waiting.single.name, 'Vela');
+    expect(catalog.offered, 2);
+    expect(catalog.review, const CatalogReview(duplicates: 1, waiting: 1));
+  });
+
+  group('spec 011: cambios del catálogo', () {
+    setUp(() {
+      adapter.handler = (_) async =>
+          const FakeResponse(200, {'currency': 'GTQ', 'items': <Object>[]});
+    });
+
+    test('cada cambio envía el cuerpo del plan §5', () async {
+      await repository.updateCatalogItem(
+        'a1',
+        'miel de abeja',
+        const CatalogChange.setPrice('45.50'),
+      );
+      await repository.updateCatalogItem(
+        'a1',
+        'miel',
+        const CatalogChange.usePriceFromDocument(),
+      );
+      await repository.updateCatalogItem(
+        'a1',
+        'miel',
+        const CatalogChange.setWithdrawn(true),
+      );
+      await repository.updateCatalogItem(
+        'a1',
+        'vela',
+        const CatalogChange.discardWaiting(),
+      );
+      expect(adapter.requests.map((r) => '${r.method} ${r.uri.path}').toSet(), {
+        'PATCH /agents/a1/catalog/items',
+      });
+      expect(adapter.requests.map((r) => r.data), [
+        {'key': 'miel de abeja', 'price': '45.50'},
+        {'key': 'miel', 'price': null},
+        {'key': 'miel', 'withdrawn': true},
+        {'key': 'vela', 'price': null, 'withdrawn': false},
+      ]);
+    });
+
+    test(
+      'CA-11: el último producto llega como rechazo con su código',
+      () async {
+        adapter.handler = (_) async => const FakeResponse(409, {
+          'code': 'LAST_PRODUCT',
+          'message': 'No puedes retirar el último producto.',
+        });
+        await expectLater(
+          repository.updateCatalogItem(
+            'a1',
+            'miel',
+            const CatalogChange.setWithdrawn(true),
+          ),
+          throwsA(
+            isA<RejectedFailure>().having(
+              (f) => f.code,
+              'code',
+              'LAST_PRODUCT',
+            ),
+          ),
+        );
+      },
+    );
+
+    test('CA-4: el precio inválido llega como error del campo', () async {
+      adapter.handler = (_) async => const FakeResponse(400, {
+        'code': 'VALIDATION_ERROR',
+        'message': 'Hay campos con errores',
+        'details': {
+          'fields': {
+            'price': [
+              'El precio debe ser mayor que 0 y tener hasta 2 decimales',
+            ],
+          },
+        },
+      });
+      await expectLater(
+        repository.updateCatalogItem(
+          'a1',
+          'miel',
+          const CatalogChange.setPrice('45.00'),
+        ),
+        throwsA(
+          isA<ValidationFailure>().having(
+            (f) => f.fieldErrors['price'],
+            'price',
+            ['El precio debe ser mayor que 0 y tener hasta 2 decimales'],
+          ),
+        ),
+      );
+    });
   });
 
   group('acciones (CA-7, CA-12, CA-13, CA-17, CA-19, CA-21)', () {

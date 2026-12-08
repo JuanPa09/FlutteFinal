@@ -4,6 +4,7 @@ import '../../../../core/errors/failure.dart';
 import '../entities/agent.dart';
 import '../entities/agent_analysis.dart';
 import '../entities/agent_config.dart';
+import '../entities/catalog.dart';
 import '../entities/picked_file.dart';
 import '../entities/source.dart';
 import '../entities/upload_cancellation.dart';
@@ -114,6 +115,26 @@ class GetCatalog {
   final AgentsRepository _repository;
 
   Future<Catalog> call(String agentId) async => _repository.getCatalog(agentId);
+}
+
+/// Spec 011: CA-3 a CA-5, CA-8, CA-10, CA-13, CA-14. El precio llega ya validado con
+/// [parsePriceInput]; se vuelve a validar por si acaso (CA-4).
+class UpdateCatalogItem {
+  const UpdateCatalogItem(this._repository);
+  final AgentsRepository _repository;
+
+  Future<Catalog> call(String agentId, String key, CatalogChange change) async {
+    if (change case SetPriceChange(
+      :final price,
+    ) when parsePriceInput(price) != price) {
+      throw const Failure.validation(
+        fieldErrors: {
+          'price': [invalidPriceMessage],
+        },
+      );
+    }
+    return _repository.updateCatalogItem(agentId, key, change);
+  }
 }
 
 /// CA-7

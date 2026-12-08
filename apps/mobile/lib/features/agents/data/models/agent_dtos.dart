@@ -3,6 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import '../../domain/entities/agent.dart';
 import '../../domain/entities/agent_analysis.dart';
 import '../../domain/entities/agent_config.dart';
+import '../../domain/entities/catalog.dart';
 import '../../domain/entities/publication.dart';
 import '../../domain/entities/source.dart';
 
@@ -136,33 +137,99 @@ AgentStatus agentStatusFromApi(String value) => switch (value) {
 // --- Spec 003 ---
 
 @freezed
-abstract class ProductDto with _$ProductDto {
-  const factory ProductDto({
-    required String id,
+abstract class CatalogItemDto with _$CatalogItemDto {
+  const factory CatalogItemDto({
+    required String key,
     required String name,
-    required String price,
+    String? price,
+    @Default([]) List<String> documentPrices,
+    @Default(false) bool corrected,
+    @Default(false) bool withdrawn,
+    @Default('NONE') String review,
     String? currency,
     String? description,
     String? uses,
     String? precautions,
-    @Default(false) bool possibleDuplicate,
-  }) = _ProductDto;
+  }) = _CatalogItemDto;
 
-  const ProductDto._();
+  const CatalogItemDto._();
 
-  factory ProductDto.fromJson(Map<String, dynamic> json) =>
-      _$ProductDtoFromJson(json);
+  factory CatalogItemDto.fromJson(Map<String, dynamic> json) =>
+      _$CatalogItemDtoFromJson(json);
 
-  Product toDomain() => Product(
-    id: id,
+  CatalogItem toDomain() => CatalogItem(
+    key: key,
     name: name,
     price: price,
+    documentPrices: documentPrices,
+    corrected: corrected,
+    withdrawn: withdrawn,
+    // Un estado nuevo del servidor se muestra como algo a revisar.
+    review: switch (review) {
+      'NONE' => CatalogItemReview.none,
+      'DUPLICATE' => CatalogItemReview.duplicate,
+      _ => CatalogItemReview.conflict,
+    },
     currency: currency,
     description: description,
     uses: uses,
     precautions: precautions,
-    possibleDuplicate: possibleDuplicate,
   );
+}
+
+@freezed
+abstract class CatalogReviewDto with _$CatalogReviewDto {
+  const factory CatalogReviewDto({
+    @Default(0) int duplicates,
+    @Default(0) int conflicts,
+    @Default(0) int waiting,
+  }) = _CatalogReviewDto;
+
+  const CatalogReviewDto._();
+
+  factory CatalogReviewDto.fromJson(Map<String, dynamic> json) =>
+      _$CatalogReviewDtoFromJson(json);
+
+  CatalogReview toDomain() => CatalogReview(
+    duplicates: duplicates,
+    conflicts: conflicts,
+    waiting: waiting,
+  );
+}
+
+@freezed
+abstract class WaitingCorrectionDto with _$WaitingCorrectionDto {
+  const factory WaitingCorrectionDto({
+    required String key,
+    required String name,
+    String? price,
+    @Default(false) bool withdrawn,
+  }) = _WaitingCorrectionDto;
+
+  const WaitingCorrectionDto._();
+
+  factory WaitingCorrectionDto.fromJson(Map<String, dynamic> json) =>
+      _$WaitingCorrectionDtoFromJson(json);
+
+  WaitingCorrection toDomain() => WaitingCorrection(
+    key: key,
+    name: name,
+    price: price,
+    withdrawn: withdrawn,
+  );
+}
+
+@freezed
+abstract class CatalogSummaryDto with _$CatalogSummaryDto {
+  const factory CatalogSummaryDto({
+    @Default(0) int offered,
+    @Default(0) int duplicates,
+    @Default(0) int conflicts,
+    @Default(0) int waiting,
+  }) = _CatalogSummaryDto;
+
+  factory CatalogSummaryDto.fromJson(Map<String, dynamic> json) =>
+      _$CatalogSummaryDtoFromJson(json);
 }
 
 @freezed
@@ -202,7 +269,8 @@ abstract class AnalysisDto with _$AnalysisDto {
     String? currency,
     @Default(false) bool currencyRequired,
     @Default(0) int productCount,
-    @Default([]) List<ProductDto> productsPreview,
+    @Default([]) List<CatalogItemDto> productsPreview,
+    @Default(CatalogReviewDto()) CatalogReviewDto catalogReview,
     @Default([]) List<McpServerDto> mcpServers,
     DateTime? analyzedAt,
   }) = _AnalysisDto;
@@ -233,16 +301,20 @@ abstract class AnalysisDto with _$AnalysisDto {
     currencyRequired: currencyRequired,
     productCount: productCount,
     productsPreview: productsPreview.map((p) => p.toDomain()).toList(),
+    catalogReview: catalogReview.toDomain(),
     mcpServers: mcpServers.map((m) => m.toDomain()).toList(),
     analyzedAt: analyzedAt,
   );
 }
 
+/// `GET /agents/:id/catalog` y la respuesta del `PATCH` (plan 011 §5).
 @freezed
 abstract class CatalogDto with _$CatalogDto {
   const factory CatalogDto({
-    required List<ProductDto> products,
     String? currency,
+    @Default([]) List<CatalogItemDto> items,
+    @Default([]) List<WaitingCorrectionDto> waiting,
+    @Default(CatalogSummaryDto()) CatalogSummaryDto summary,
   }) = _CatalogDto;
 
   const CatalogDto._();
@@ -252,9 +324,27 @@ abstract class CatalogDto with _$CatalogDto {
 
   Catalog toDomain() => Catalog(
     currency: currency,
-    products: products.map((p) => p.toDomain()).toList(),
+    items: items.map((i) => i.toDomain()).toList(),
+    waiting: waiting.map((w) => w.toDomain()).toList(),
+    offered: summary.offered,
+    review: CatalogReview(
+      duplicates: summary.duplicates,
+      conflicts: summary.conflicts,
+      waiting: summary.waiting,
+    ),
   );
 }
+
+/// Cuerpo del `PATCH /agents/:id/catalog/items` (plan 011 §5).
+Map<String, Object?> catalogChangeToJson(String key, CatalogChange change) => {
+  'key': key,
+  ...switch (change) {
+    SetPriceChange(:final price) => {'price': price},
+    UsePriceFromDocument() => {'price': null},
+    SetWithdrawnChange(:final withdrawn) => {'withdrawn': withdrawn},
+    DiscardWaitingChange() => {'price': null, 'withdrawn': false},
+  },
+};
 
 AgentType? agentTypeFromApi(String? value) => switch (value) {
   null => null,
@@ -331,6 +421,7 @@ abstract class PublicationWarningsDto with _$PublicationWarningsDto {
   const factory PublicationWarningsDto({
     @Default(0) int failedSources,
     @Default(0) int pendingMcpServers,
+    @Default(0) int catalogReview,
   }) = _PublicationWarningsDto;
 
   factory PublicationWarningsDto.fromJson(Map<String, dynamic> json) =>
@@ -357,6 +448,7 @@ abstract class PublicationDto with _$PublicationDto {
     requirements: requirements.map((r) => r.toDomain()).toList(),
     failedSources: warnings.failedSources,
     pendingMcpServers: warnings.pendingMcpServers,
+    catalogReview: warnings.catalogReview,
     publishedAt: publishedAt,
     attention: attention.map(attentionReasonFromApi).toList(),
   );
@@ -381,6 +473,8 @@ AttentionReason attentionReasonFromApi(String value) => switch (value) {
   'ANALYSIS_FAILED' => AttentionReason.analysisFailed,
   'NO_READY_SOURCES' => AttentionReason.noReadySources,
   'CURRENCY_MISSING' => AttentionReason.currencyMissing,
+  'CATALOG_REVIEW' => AttentionReason.catalogReview,
+  'NO_PRODUCTS_OFFERED' => AttentionReason.noProductsOffered,
   _ => AttentionReason.unknown,
 };
 

@@ -278,7 +278,8 @@ as RequirementReason?,
 mixin _$Publication {
 
  bool get canPublish; List<PublicationRequirement> get requirements;/// CA-15: avisos que no bloquean.
- int get failedSources; int get pendingMcpServers;/// CA-16: fecha de la última publicación (se conserva al despublicar).
+ int get failedSources; int get pendingMcpServers;/// Spec 011 (P5): duplicados y conflictos del catálogo sin resolver; no bloquean.
+ int get catalogReview;/// CA-16: fecha de la última publicación (se conserva al despublicar).
  DateTime? get publishedAt; List<AttentionReason> get attention;
 /// Create a copy of Publication
 /// with the given fields replaced by the non-null parameter values.
@@ -290,16 +291,16 @@ $PublicationCopyWith<Publication> get copyWith => _$PublicationCopyWithImpl<Publ
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Publication&&(identical(other.canPublish, canPublish) || other.canPublish == canPublish)&&const DeepCollectionEquality().equals(other.requirements, requirements)&&(identical(other.failedSources, failedSources) || other.failedSources == failedSources)&&(identical(other.pendingMcpServers, pendingMcpServers) || other.pendingMcpServers == pendingMcpServers)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&const DeepCollectionEquality().equals(other.attention, attention));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Publication&&(identical(other.canPublish, canPublish) || other.canPublish == canPublish)&&const DeepCollectionEquality().equals(other.requirements, requirements)&&(identical(other.failedSources, failedSources) || other.failedSources == failedSources)&&(identical(other.pendingMcpServers, pendingMcpServers) || other.pendingMcpServers == pendingMcpServers)&&(identical(other.catalogReview, catalogReview) || other.catalogReview == catalogReview)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&const DeepCollectionEquality().equals(other.attention, attention));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,canPublish,const DeepCollectionEquality().hash(requirements),failedSources,pendingMcpServers,publishedAt,const DeepCollectionEquality().hash(attention));
+int get hashCode => Object.hash(runtimeType,canPublish,const DeepCollectionEquality().hash(requirements),failedSources,pendingMcpServers,catalogReview,publishedAt,const DeepCollectionEquality().hash(attention));
 
 @override
 String toString() {
-  return 'Publication(canPublish: $canPublish, requirements: $requirements, failedSources: $failedSources, pendingMcpServers: $pendingMcpServers, publishedAt: $publishedAt, attention: $attention)';
+  return 'Publication(canPublish: $canPublish, requirements: $requirements, failedSources: $failedSources, pendingMcpServers: $pendingMcpServers, catalogReview: $catalogReview, publishedAt: $publishedAt, attention: $attention)';
 }
 
 
@@ -310,7 +311,7 @@ abstract mixin class $PublicationCopyWith<$Res>  {
   factory $PublicationCopyWith(Publication value, $Res Function(Publication) _then) = _$PublicationCopyWithImpl;
 @useResult
 $Res call({
- bool canPublish, List<PublicationRequirement> requirements, int failedSources, int pendingMcpServers, DateTime? publishedAt, List<AttentionReason> attention
+ bool canPublish, List<PublicationRequirement> requirements, int failedSources, int pendingMcpServers, int catalogReview, DateTime? publishedAt, List<AttentionReason> attention
 });
 
 
@@ -327,12 +328,13 @@ class _$PublicationCopyWithImpl<$Res>
 
 /// Create a copy of Publication
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? canPublish = null,Object? requirements = null,Object? failedSources = null,Object? pendingMcpServers = null,Object? publishedAt = freezed,Object? attention = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? canPublish = null,Object? requirements = null,Object? failedSources = null,Object? pendingMcpServers = null,Object? catalogReview = null,Object? publishedAt = freezed,Object? attention = null,}) {
   return _then(_self.copyWith(
 canPublish: null == canPublish ? _self.canPublish : canPublish // ignore: cast_nullable_to_non_nullable
 as bool,requirements: null == requirements ? _self.requirements : requirements // ignore: cast_nullable_to_non_nullable
 as List<PublicationRequirement>,failedSources: null == failedSources ? _self.failedSources : failedSources // ignore: cast_nullable_to_non_nullable
 as int,pendingMcpServers: null == pendingMcpServers ? _self.pendingMcpServers : pendingMcpServers // ignore: cast_nullable_to_non_nullable
+as int,catalogReview: null == catalogReview ? _self.catalogReview : catalogReview // ignore: cast_nullable_to_non_nullable
 as int,publishedAt: freezed == publishedAt ? _self.publishedAt : publishedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,attention: null == attention ? _self.attention : attention // ignore: cast_nullable_to_non_nullable
 as List<AttentionReason>,
@@ -420,10 +422,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool canPublish,  List<PublicationRequirement> requirements,  int failedSources,  int pendingMcpServers,  DateTime? publishedAt,  List<AttentionReason> attention)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool canPublish,  List<PublicationRequirement> requirements,  int failedSources,  int pendingMcpServers,  int catalogReview,  DateTime? publishedAt,  List<AttentionReason> attention)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Publication() when $default != null:
-return $default(_that.canPublish,_that.requirements,_that.failedSources,_that.pendingMcpServers,_that.publishedAt,_that.attention);case _:
+return $default(_that.canPublish,_that.requirements,_that.failedSources,_that.pendingMcpServers,_that.catalogReview,_that.publishedAt,_that.attention);case _:
   return orElse();
 
 }
@@ -441,10 +443,10 @@ return $default(_that.canPublish,_that.requirements,_that.failedSources,_that.pe
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool canPublish,  List<PublicationRequirement> requirements,  int failedSources,  int pendingMcpServers,  DateTime? publishedAt,  List<AttentionReason> attention)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool canPublish,  List<PublicationRequirement> requirements,  int failedSources,  int pendingMcpServers,  int catalogReview,  DateTime? publishedAt,  List<AttentionReason> attention)  $default,) {final _that = this;
 switch (_that) {
 case _Publication():
-return $default(_that.canPublish,_that.requirements,_that.failedSources,_that.pendingMcpServers,_that.publishedAt,_that.attention);case _:
+return $default(_that.canPublish,_that.requirements,_that.failedSources,_that.pendingMcpServers,_that.catalogReview,_that.publishedAt,_that.attention);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -461,10 +463,10 @@ return $default(_that.canPublish,_that.requirements,_that.failedSources,_that.pe
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool canPublish,  List<PublicationRequirement> requirements,  int failedSources,  int pendingMcpServers,  DateTime? publishedAt,  List<AttentionReason> attention)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool canPublish,  List<PublicationRequirement> requirements,  int failedSources,  int pendingMcpServers,  int catalogReview,  DateTime? publishedAt,  List<AttentionReason> attention)?  $default,) {final _that = this;
 switch (_that) {
 case _Publication() when $default != null:
-return $default(_that.canPublish,_that.requirements,_that.failedSources,_that.pendingMcpServers,_that.publishedAt,_that.attention);case _:
+return $default(_that.canPublish,_that.requirements,_that.failedSources,_that.pendingMcpServers,_that.catalogReview,_that.publishedAt,_that.attention);case _:
   return null;
 
 }
@@ -476,7 +478,7 @@ return $default(_that.canPublish,_that.requirements,_that.failedSources,_that.pe
 
 
 class _Publication extends Publication {
-  const _Publication({required this.canPublish, final  List<PublicationRequirement> requirements = const [], this.failedSources = 0, this.pendingMcpServers = 0, this.publishedAt, final  List<AttentionReason> attention = const []}): _requirements = requirements,_attention = attention,super._();
+  const _Publication({required this.canPublish, final  List<PublicationRequirement> requirements = const [], this.failedSources = 0, this.pendingMcpServers = 0, this.catalogReview = 0, this.publishedAt, final  List<AttentionReason> attention = const []}): _requirements = requirements,_attention = attention,super._();
   
 
 @override final  bool canPublish;
@@ -490,6 +492,8 @@ class _Publication extends Publication {
 /// CA-15: avisos que no bloquean.
 @override@JsonKey() final  int failedSources;
 @override@JsonKey() final  int pendingMcpServers;
+/// Spec 011 (P5): duplicados y conflictos del catálogo sin resolver; no bloquean.
+@override@JsonKey() final  int catalogReview;
 /// CA-16: fecha de la última publicación (se conserva al despublicar).
 @override final  DateTime? publishedAt;
  final  List<AttentionReason> _attention;
@@ -510,16 +514,16 @@ _$PublicationCopyWith<_Publication> get copyWith => __$PublicationCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Publication&&(identical(other.canPublish, canPublish) || other.canPublish == canPublish)&&const DeepCollectionEquality().equals(other._requirements, _requirements)&&(identical(other.failedSources, failedSources) || other.failedSources == failedSources)&&(identical(other.pendingMcpServers, pendingMcpServers) || other.pendingMcpServers == pendingMcpServers)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&const DeepCollectionEquality().equals(other._attention, _attention));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Publication&&(identical(other.canPublish, canPublish) || other.canPublish == canPublish)&&const DeepCollectionEquality().equals(other._requirements, _requirements)&&(identical(other.failedSources, failedSources) || other.failedSources == failedSources)&&(identical(other.pendingMcpServers, pendingMcpServers) || other.pendingMcpServers == pendingMcpServers)&&(identical(other.catalogReview, catalogReview) || other.catalogReview == catalogReview)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&const DeepCollectionEquality().equals(other._attention, _attention));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,canPublish,const DeepCollectionEquality().hash(_requirements),failedSources,pendingMcpServers,publishedAt,const DeepCollectionEquality().hash(_attention));
+int get hashCode => Object.hash(runtimeType,canPublish,const DeepCollectionEquality().hash(_requirements),failedSources,pendingMcpServers,catalogReview,publishedAt,const DeepCollectionEquality().hash(_attention));
 
 @override
 String toString() {
-  return 'Publication(canPublish: $canPublish, requirements: $requirements, failedSources: $failedSources, pendingMcpServers: $pendingMcpServers, publishedAt: $publishedAt, attention: $attention)';
+  return 'Publication(canPublish: $canPublish, requirements: $requirements, failedSources: $failedSources, pendingMcpServers: $pendingMcpServers, catalogReview: $catalogReview, publishedAt: $publishedAt, attention: $attention)';
 }
 
 
@@ -530,7 +534,7 @@ abstract mixin class _$PublicationCopyWith<$Res> implements $PublicationCopyWith
   factory _$PublicationCopyWith(_Publication value, $Res Function(_Publication) _then) = __$PublicationCopyWithImpl;
 @override @useResult
 $Res call({
- bool canPublish, List<PublicationRequirement> requirements, int failedSources, int pendingMcpServers, DateTime? publishedAt, List<AttentionReason> attention
+ bool canPublish, List<PublicationRequirement> requirements, int failedSources, int pendingMcpServers, int catalogReview, DateTime? publishedAt, List<AttentionReason> attention
 });
 
 
@@ -547,12 +551,13 @@ class __$PublicationCopyWithImpl<$Res>
 
 /// Create a copy of Publication
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? canPublish = null,Object? requirements = null,Object? failedSources = null,Object? pendingMcpServers = null,Object? publishedAt = freezed,Object? attention = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? canPublish = null,Object? requirements = null,Object? failedSources = null,Object? pendingMcpServers = null,Object? catalogReview = null,Object? publishedAt = freezed,Object? attention = null,}) {
   return _then(_Publication(
 canPublish: null == canPublish ? _self.canPublish : canPublish // ignore: cast_nullable_to_non_nullable
 as bool,requirements: null == requirements ? _self._requirements : requirements // ignore: cast_nullable_to_non_nullable
 as List<PublicationRequirement>,failedSources: null == failedSources ? _self.failedSources : failedSources // ignore: cast_nullable_to_non_nullable
 as int,pendingMcpServers: null == pendingMcpServers ? _self.pendingMcpServers : pendingMcpServers // ignore: cast_nullable_to_non_nullable
+as int,catalogReview: null == catalogReview ? _self.catalogReview : catalogReview // ignore: cast_nullable_to_non_nullable
 as int,publishedAt: freezed == publishedAt ? _self.publishedAt : publishedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,attention: null == attention ? _self._attention : attention // ignore: cast_nullable_to_non_nullable
 as List<AttentionReason>,

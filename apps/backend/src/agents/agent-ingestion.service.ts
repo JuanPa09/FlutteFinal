@@ -4,13 +4,7 @@ import { AppException } from '../core/errors/app-exception.js';
 import { IngestionWorker } from '../ingestion/ingestion.worker.js';
 import { AgentErrors } from './agent-errors.js';
 import { AgentsService } from './agents.service.js';
-import {
-  AnalysisView,
-  detailInclude,
-  ProductView,
-  toAnalysisView,
-  toProductView,
-} from './agents.types.js';
+import { AnalysisView, detailInclude, toAnalysisView } from './agents.types.js';
 
 /**
  * Acciones de la spec 003 sobre un agente. Siempre se verifica primero que sea del admin
@@ -23,24 +17,6 @@ export class AgentIngestionService {
     private readonly agents: AgentsService,
     private readonly worker: IngestionWorker,
   ) {}
-
-  /** CA-11: catálogo completo de la instantánea vigente. */
-  async catalog(
-    ownerId: string,
-    agentId: string,
-  ): Promise<{ currency: string | null; products: ProductView[] }> {
-    const agent = await this.agents.assertOwned(ownerId, agentId);
-    if (!agent.currentAnalysisId)
-      return { currency: agent.currencyOverride, products: [] };
-    const analysis = await this.prisma.agentAnalysis.findUniqueOrThrow({
-      where: { id: agent.currentAnalysisId },
-      include: { products: { orderBy: { position: 'asc' } } },
-    });
-    return {
-      currency: agent.currencyOverride ?? analysis.detectedCurrency,
-      products: analysis.products.map(toProductView),
-    };
-  }
 
   /** CA-7: una fuente Con error vuelve a la cola. */
   async retrySource(

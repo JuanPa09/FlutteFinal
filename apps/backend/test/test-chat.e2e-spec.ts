@@ -98,6 +98,27 @@ describe('Conversación de prueba del admin (e2e)', () => {
     ]);
   });
 
+  it('011: la prueba del admin usa el catálogo vigente', async () => {
+    const sales = await seedAgent(ctx.prisma, validAdmin.email, {
+      name: 'Velas',
+      status: 'DRAFT',
+      products: [{ name: 'Vela', price: '50.00' }],
+    });
+    await ctx
+      .http()
+      .patch(`/agents/${sales}/catalog/items`)
+      .set('Authorization', `Bearer ${admin}`)
+      .send({ key: 'vela', price: '45.00' })
+      .expect(200);
+    await test([{ role: 'user', text: '¿Precio?' }], { agent: sales }).expect(
+      200,
+    );
+    const system = recordingModel.requests[0].system
+      .map((b) => b.text)
+      .join('\n');
+    expect(system).toContain('- Vela: 45.00');
+  });
+
   it('CA-26: no se guarda nada', async () => {
     await test([{ role: 'user', text: 'hola' }]).expect(200);
     expect(await ctx.prisma.conversation.count()).toBe(0);

@@ -7,6 +7,7 @@ import '../../../../core/network/api_error_mapper.dart';
 import '../../../../core/network/bytes_request.dart';
 import '../../domain/entities/agent_analysis.dart';
 import '../../domain/entities/agent_config.dart';
+import '../../domain/entities/catalog.dart';
 import '../../domain/entities/picked_file.dart';
 import '../../domain/entities/upload_cancellation.dart';
 import '../../domain/repositories/agents_repository.dart';
@@ -102,6 +103,19 @@ class AgentsRemoteDataSource {
   Future<CatalogDto> getCatalog(String agentId) => _guard(() async {
     final response = await _dio.get<Map<String, dynamic>>(
       '${_agentPath(agentId)}/catalog',
+    );
+    return CatalogDto.fromJson(_body(response));
+  });
+
+  /// Spec 011, plan §5: responde el catálogo completo.
+  Future<CatalogDto> updateCatalogItem(
+    String agentId,
+    String key,
+    CatalogChange change,
+  ) => _guard(() async {
+    final response = await _dio.patch<Map<String, dynamic>>(
+      '${_agentPath(agentId)}/catalog/items',
+      data: catalogChangeToJson(key, change),
     );
     return CatalogDto.fromJson(_body(response));
   });

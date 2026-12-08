@@ -4,7 +4,7 @@ import { PrismaService } from '../core/prisma/prisma.service.js';
 import type { ChatMessage } from '../generated/prisma/client.js';
 import { ChatUsageService, UsageReservation } from './chat-usage.service.js';
 import {
-  chatAgentInclude,
+  chatPromptInclude,
   ChatErrors,
   ChatMessageView,
   toMessageView,
@@ -259,7 +259,7 @@ export class ReplyService {
         // RN-6.2: configuración y conocimiento vigentes en este momento.
         const agent = await this.prisma.agent.findUnique({
           where: { id: agentId },
-          include: chatAgentInclude,
+          include: chatPromptInclude,
         });
         const input = agent && toPromptInput(agent);
         if (!input)

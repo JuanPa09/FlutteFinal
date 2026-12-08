@@ -35,7 +35,11 @@ export type ErrorCode =
   | 'REPLY_IN_PROGRESS'
   | 'REPLY_NOT_RETRYABLE'
   | 'DAILY_LIMIT_REACHED'
-  | 'NO_KNOWLEDGE';
+  | 'NO_KNOWLEDGE'
+  // Spec 011
+  | 'PRODUCT_NOT_FOUND'
+  | 'PRODUCT_NOT_IN_DOCUMENT'
+  | 'LAST_PRODUCT';
 
 export interface ErrorBody {
   code: ErrorCode;

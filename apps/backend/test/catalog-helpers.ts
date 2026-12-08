@@ -13,6 +13,9 @@ export interface SeedAgent {
   suggestedQuestions?: string[];
   extraInstructions?: string | null;
   fallbackContact?: string | null;
+  /** Spec 011: productos del análisis, en orden ("45.00"). Con productos, el tipo sugerido es Ventas. */
+  products?: { name: string; price: string }[];
+  detectedCurrency?: string | null;
 }
 
 /**
@@ -51,13 +54,22 @@ export async function seedAgent(
     data: {
       agentId: created.id,
       summary: 'Resumen',
-      suggestedType: agent.suggestedType ?? 'INFORMATIVE',
+      suggestedType:
+        agent.suggestedType ??
+        (agent.products?.length ? 'SALES' : 'INFORMATIVE'),
+      detectedCurrency: agent.detectedCurrency ?? null,
       knowledge: 'Conocimiento secreto del agente',
       knowledgeChars: 31,
       sourceIds: [],
       model: 'fake',
       inputTokens: 0,
       outputTokens: 0,
+      products: {
+        create: (agent.products ?? []).map((product, position) => ({
+          ...product,
+          position,
+        })),
+      },
     },
   });
   await prisma.agent.update({

@@ -979,42 +979,42 @@ $PublicationDtoCopyWith<$Res>? get publication {
 
 
 /// @nodoc
-mixin _$ProductDto {
+mixin _$CatalogItemDto {
 
- String get id; String get name; String get price; String? get currency; String? get description; String? get uses; String? get precautions; bool get possibleDuplicate;
-/// Create a copy of ProductDto
+ String get key; String get name; String? get price; List<String> get documentPrices; bool get corrected; bool get withdrawn; String get review; String? get currency; String? get description; String? get uses; String? get precautions;
+/// Create a copy of CatalogItemDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$ProductDtoCopyWith<ProductDto> get copyWith => _$ProductDtoCopyWithImpl<ProductDto>(this as ProductDto, _$identity);
+$CatalogItemDtoCopyWith<CatalogItemDto> get copyWith => _$CatalogItemDtoCopyWithImpl<CatalogItemDto>(this as CatalogItemDto, _$identity);
 
-  /// Serializes this ProductDto to a JSON map.
+  /// Serializes this CatalogItemDto to a JSON map.
   Map<String, dynamic> toJson();
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductDto&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.price, price) || other.price == price)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.description, description) || other.description == description)&&(identical(other.uses, uses) || other.uses == uses)&&(identical(other.precautions, precautions) || other.precautions == precautions)&&(identical(other.possibleDuplicate, possibleDuplicate) || other.possibleDuplicate == possibleDuplicate));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CatalogItemDto&&(identical(other.key, key) || other.key == key)&&(identical(other.name, name) || other.name == name)&&(identical(other.price, price) || other.price == price)&&const DeepCollectionEquality().equals(other.documentPrices, documentPrices)&&(identical(other.corrected, corrected) || other.corrected == corrected)&&(identical(other.withdrawn, withdrawn) || other.withdrawn == withdrawn)&&(identical(other.review, review) || other.review == review)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.description, description) || other.description == description)&&(identical(other.uses, uses) || other.uses == uses)&&(identical(other.precautions, precautions) || other.precautions == precautions));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,price,currency,description,uses,precautions,possibleDuplicate);
+int get hashCode => Object.hash(runtimeType,key,name,price,const DeepCollectionEquality().hash(documentPrices),corrected,withdrawn,review,currency,description,uses,precautions);
 
 @override
 String toString() {
-  return 'ProductDto(id: $id, name: $name, price: $price, currency: $currency, description: $description, uses: $uses, precautions: $precautions, possibleDuplicate: $possibleDuplicate)';
+  return 'CatalogItemDto(key: $key, name: $name, price: $price, documentPrices: $documentPrices, corrected: $corrected, withdrawn: $withdrawn, review: $review, currency: $currency, description: $description, uses: $uses, precautions: $precautions)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $ProductDtoCopyWith<$Res>  {
-  factory $ProductDtoCopyWith(ProductDto value, $Res Function(ProductDto) _then) = _$ProductDtoCopyWithImpl;
+abstract mixin class $CatalogItemDtoCopyWith<$Res>  {
+  factory $CatalogItemDtoCopyWith(CatalogItemDto value, $Res Function(CatalogItemDto) _then) = _$CatalogItemDtoCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String price, String? currency, String? description, String? uses, String? precautions, bool possibleDuplicate
+ String key, String name, String? price, List<String> documentPrices, bool corrected, bool withdrawn, String review, String? currency, String? description, String? uses, String? precautions
 });
 
 
@@ -1022,34 +1022,37 @@ $Res call({
 
 }
 /// @nodoc
-class _$ProductDtoCopyWithImpl<$Res>
-    implements $ProductDtoCopyWith<$Res> {
-  _$ProductDtoCopyWithImpl(this._self, this._then);
+class _$CatalogItemDtoCopyWithImpl<$Res>
+    implements $CatalogItemDtoCopyWith<$Res> {
+  _$CatalogItemDtoCopyWithImpl(this._self, this._then);
 
-  final ProductDto _self;
-  final $Res Function(ProductDto) _then;
+  final CatalogItemDto _self;
+  final $Res Function(CatalogItemDto) _then;
 
-/// Create a copy of ProductDto
+/// Create a copy of CatalogItemDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? price = null,Object? currency = freezed,Object? description = freezed,Object? uses = freezed,Object? precautions = freezed,Object? possibleDuplicate = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? key = null,Object? name = null,Object? price = freezed,Object? documentPrices = null,Object? corrected = null,Object? withdrawn = null,Object? review = null,Object? currency = freezed,Object? description = freezed,Object? uses = freezed,Object? precautions = freezed,}) {
   return _then(_self.copyWith(
-id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
+as String,price: freezed == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
+as String?,documentPrices: null == documentPrices ? _self.documentPrices : documentPrices // ignore: cast_nullable_to_non_nullable
+as List<String>,corrected: null == corrected ? _self.corrected : corrected // ignore: cast_nullable_to_non_nullable
+as bool,withdrawn: null == withdrawn ? _self.withdrawn : withdrawn // ignore: cast_nullable_to_non_nullable
+as bool,review: null == review ? _self.review : review // ignore: cast_nullable_to_non_nullable
 as String,currency: freezed == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
 as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,uses: freezed == uses ? _self.uses : uses // ignore: cast_nullable_to_non_nullable
 as String?,precautions: freezed == precautions ? _self.precautions : precautions // ignore: cast_nullable_to_non_nullable
-as String?,possibleDuplicate: null == possibleDuplicate ? _self.possibleDuplicate : possibleDuplicate // ignore: cast_nullable_to_non_nullable
-as bool,
+as String?,
   ));
 }
 
 }
 
 
-/// Adds pattern-matching-related methods to [ProductDto].
-extension ProductDtoPatterns on ProductDto {
+/// Adds pattern-matching-related methods to [CatalogItemDto].
+extension CatalogItemDtoPatterns on CatalogItemDto {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -1062,10 +1065,10 @@ extension ProductDtoPatterns on ProductDto {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ProductDto value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _CatalogItemDto value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _ProductDto() when $default != null:
+case _CatalogItemDto() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -1084,10 +1087,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ProductDto value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _CatalogItemDto value)  $default,){
 final _that = this;
 switch (_that) {
-case _ProductDto():
+case _CatalogItemDto():
 return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -1105,10 +1108,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ProductDto value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _CatalogItemDto value)?  $default,){
 final _that = this;
 switch (_that) {
-case _ProductDto() when $default != null:
+case _CatalogItemDto() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -1126,10 +1129,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String price,  String? currency,  String? description,  String? uses,  String? precautions,  bool possibleDuplicate)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String key,  String name,  String? price,  List<String> documentPrices,  bool corrected,  bool withdrawn,  String review,  String? currency,  String? description,  String? uses,  String? precautions)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _ProductDto() when $default != null:
-return $default(_that.id,_that.name,_that.price,_that.currency,_that.description,_that.uses,_that.precautions,_that.possibleDuplicate);case _:
+case _CatalogItemDto() when $default != null:
+return $default(_that.key,_that.name,_that.price,_that.documentPrices,_that.corrected,_that.withdrawn,_that.review,_that.currency,_that.description,_that.uses,_that.precautions);case _:
   return orElse();
 
 }
@@ -1147,10 +1150,10 @@ return $default(_that.id,_that.name,_that.price,_that.currency,_that.description
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String price,  String? currency,  String? description,  String? uses,  String? precautions,  bool possibleDuplicate)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String key,  String name,  String? price,  List<String> documentPrices,  bool corrected,  bool withdrawn,  String review,  String? currency,  String? description,  String? uses,  String? precautions)  $default,) {final _that = this;
 switch (_that) {
-case _ProductDto():
-return $default(_that.id,_that.name,_that.price,_that.currency,_that.description,_that.uses,_that.precautions,_that.possibleDuplicate);case _:
+case _CatalogItemDto():
+return $default(_that.key,_that.name,_that.price,_that.documentPrices,_that.corrected,_that.withdrawn,_that.review,_that.currency,_that.description,_that.uses,_that.precautions);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1167,10 +1170,10 @@ return $default(_that.id,_that.name,_that.price,_that.currency,_that.description
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String price,  String? currency,  String? description,  String? uses,  String? precautions,  bool possibleDuplicate)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String key,  String name,  String? price,  List<String> documentPrices,  bool corrected,  bool withdrawn,  String review,  String? currency,  String? description,  String? uses,  String? precautions)?  $default,) {final _that = this;
 switch (_that) {
-case _ProductDto() when $default != null:
-return $default(_that.id,_that.name,_that.price,_that.currency,_that.description,_that.uses,_that.precautions,_that.possibleDuplicate);case _:
+case _CatalogItemDto() when $default != null:
+return $default(_that.key,_that.name,_that.price,_that.documentPrices,_that.corrected,_that.withdrawn,_that.review,_that.currency,_that.description,_that.uses,_that.precautions);case _:
   return null;
 
 }
@@ -1181,53 +1184,62 @@ return $default(_that.id,_that.name,_that.price,_that.currency,_that.description
 /// @nodoc
 @JsonSerializable()
 
-class _ProductDto extends ProductDto {
-  const _ProductDto({required this.id, required this.name, required this.price, this.currency, this.description, this.uses, this.precautions, this.possibleDuplicate = false}): super._();
-  factory _ProductDto.fromJson(Map<String, dynamic> json) => _$ProductDtoFromJson(json);
+class _CatalogItemDto extends CatalogItemDto {
+  const _CatalogItemDto({required this.key, required this.name, this.price, final  List<String> documentPrices = const [], this.corrected = false, this.withdrawn = false, this.review = 'NONE', this.currency, this.description, this.uses, this.precautions}): _documentPrices = documentPrices,super._();
+  factory _CatalogItemDto.fromJson(Map<String, dynamic> json) => _$CatalogItemDtoFromJson(json);
 
-@override final  String id;
+@override final  String key;
 @override final  String name;
-@override final  String price;
+@override final  String? price;
+ final  List<String> _documentPrices;
+@override@JsonKey() List<String> get documentPrices {
+  if (_documentPrices is EqualUnmodifiableListView) return _documentPrices;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_documentPrices);
+}
+
+@override@JsonKey() final  bool corrected;
+@override@JsonKey() final  bool withdrawn;
+@override@JsonKey() final  String review;
 @override final  String? currency;
 @override final  String? description;
 @override final  String? uses;
 @override final  String? precautions;
-@override@JsonKey() final  bool possibleDuplicate;
 
-/// Create a copy of ProductDto
+/// Create a copy of CatalogItemDto
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$ProductDtoCopyWith<_ProductDto> get copyWith => __$ProductDtoCopyWithImpl<_ProductDto>(this, _$identity);
+_$CatalogItemDtoCopyWith<_CatalogItemDto> get copyWith => __$CatalogItemDtoCopyWithImpl<_CatalogItemDto>(this, _$identity);
 
 @override
 Map<String, dynamic> toJson() {
-  return _$ProductDtoToJson(this, );
+  return _$CatalogItemDtoToJson(this, );
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductDto&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.price, price) || other.price == price)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.description, description) || other.description == description)&&(identical(other.uses, uses) || other.uses == uses)&&(identical(other.precautions, precautions) || other.precautions == precautions)&&(identical(other.possibleDuplicate, possibleDuplicate) || other.possibleDuplicate == possibleDuplicate));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CatalogItemDto&&(identical(other.key, key) || other.key == key)&&(identical(other.name, name) || other.name == name)&&(identical(other.price, price) || other.price == price)&&const DeepCollectionEquality().equals(other._documentPrices, _documentPrices)&&(identical(other.corrected, corrected) || other.corrected == corrected)&&(identical(other.withdrawn, withdrawn) || other.withdrawn == withdrawn)&&(identical(other.review, review) || other.review == review)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.description, description) || other.description == description)&&(identical(other.uses, uses) || other.uses == uses)&&(identical(other.precautions, precautions) || other.precautions == precautions));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,price,currency,description,uses,precautions,possibleDuplicate);
+int get hashCode => Object.hash(runtimeType,key,name,price,const DeepCollectionEquality().hash(_documentPrices),corrected,withdrawn,review,currency,description,uses,precautions);
 
 @override
 String toString() {
-  return 'ProductDto(id: $id, name: $name, price: $price, currency: $currency, description: $description, uses: $uses, precautions: $precautions, possibleDuplicate: $possibleDuplicate)';
+  return 'CatalogItemDto(key: $key, name: $name, price: $price, documentPrices: $documentPrices, corrected: $corrected, withdrawn: $withdrawn, review: $review, currency: $currency, description: $description, uses: $uses, precautions: $precautions)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$ProductDtoCopyWith<$Res> implements $ProductDtoCopyWith<$Res> {
-  factory _$ProductDtoCopyWith(_ProductDto value, $Res Function(_ProductDto) _then) = __$ProductDtoCopyWithImpl;
+abstract mixin class _$CatalogItemDtoCopyWith<$Res> implements $CatalogItemDtoCopyWith<$Res> {
+  factory _$CatalogItemDtoCopyWith(_CatalogItemDto value, $Res Function(_CatalogItemDto) _then) = __$CatalogItemDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String price, String? currency, String? description, String? uses, String? precautions, bool possibleDuplicate
+ String key, String name, String? price, List<String> documentPrices, bool corrected, bool withdrawn, String review, String? currency, String? description, String? uses, String? precautions
 });
 
 
@@ -1235,26 +1247,842 @@ $Res call({
 
 }
 /// @nodoc
-class __$ProductDtoCopyWithImpl<$Res>
-    implements _$ProductDtoCopyWith<$Res> {
-  __$ProductDtoCopyWithImpl(this._self, this._then);
+class __$CatalogItemDtoCopyWithImpl<$Res>
+    implements _$CatalogItemDtoCopyWith<$Res> {
+  __$CatalogItemDtoCopyWithImpl(this._self, this._then);
 
-  final _ProductDto _self;
-  final $Res Function(_ProductDto) _then;
+  final _CatalogItemDto _self;
+  final $Res Function(_CatalogItemDto) _then;
 
-/// Create a copy of ProductDto
+/// Create a copy of CatalogItemDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? price = null,Object? currency = freezed,Object? description = freezed,Object? uses = freezed,Object? precautions = freezed,Object? possibleDuplicate = null,}) {
-  return _then(_ProductDto(
-id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+@override @pragma('vm:prefer-inline') $Res call({Object? key = null,Object? name = null,Object? price = freezed,Object? documentPrices = null,Object? corrected = null,Object? withdrawn = null,Object? review = null,Object? currency = freezed,Object? description = freezed,Object? uses = freezed,Object? precautions = freezed,}) {
+  return _then(_CatalogItemDto(
+key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
+as String,price: freezed == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
+as String?,documentPrices: null == documentPrices ? _self._documentPrices : documentPrices // ignore: cast_nullable_to_non_nullable
+as List<String>,corrected: null == corrected ? _self.corrected : corrected // ignore: cast_nullable_to_non_nullable
+as bool,withdrawn: null == withdrawn ? _self.withdrawn : withdrawn // ignore: cast_nullable_to_non_nullable
+as bool,review: null == review ? _self.review : review // ignore: cast_nullable_to_non_nullable
 as String,currency: freezed == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
 as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,uses: freezed == uses ? _self.uses : uses // ignore: cast_nullable_to_non_nullable
 as String?,precautions: freezed == precautions ? _self.precautions : precautions // ignore: cast_nullable_to_non_nullable
-as String?,possibleDuplicate: null == possibleDuplicate ? _self.possibleDuplicate : possibleDuplicate // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$CatalogReviewDto {
+
+ int get duplicates; int get conflicts; int get waiting;
+/// Create a copy of CatalogReviewDto
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CatalogReviewDtoCopyWith<CatalogReviewDto> get copyWith => _$CatalogReviewDtoCopyWithImpl<CatalogReviewDto>(this as CatalogReviewDto, _$identity);
+
+  /// Serializes this CatalogReviewDto to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CatalogReviewDto&&(identical(other.duplicates, duplicates) || other.duplicates == duplicates)&&(identical(other.conflicts, conflicts) || other.conflicts == conflicts)&&(identical(other.waiting, waiting) || other.waiting == waiting));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,duplicates,conflicts,waiting);
+
+@override
+String toString() {
+  return 'CatalogReviewDto(duplicates: $duplicates, conflicts: $conflicts, waiting: $waiting)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $CatalogReviewDtoCopyWith<$Res>  {
+  factory $CatalogReviewDtoCopyWith(CatalogReviewDto value, $Res Function(CatalogReviewDto) _then) = _$CatalogReviewDtoCopyWithImpl;
+@useResult
+$Res call({
+ int duplicates, int conflicts, int waiting
+});
+
+
+
+
+}
+/// @nodoc
+class _$CatalogReviewDtoCopyWithImpl<$Res>
+    implements $CatalogReviewDtoCopyWith<$Res> {
+  _$CatalogReviewDtoCopyWithImpl(this._self, this._then);
+
+  final CatalogReviewDto _self;
+  final $Res Function(CatalogReviewDto) _then;
+
+/// Create a copy of CatalogReviewDto
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? duplicates = null,Object? conflicts = null,Object? waiting = null,}) {
+  return _then(_self.copyWith(
+duplicates: null == duplicates ? _self.duplicates : duplicates // ignore: cast_nullable_to_non_nullable
+as int,conflicts: null == conflicts ? _self.conflicts : conflicts // ignore: cast_nullable_to_non_nullable
+as int,waiting: null == waiting ? _self.waiting : waiting // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [CatalogReviewDto].
+extension CatalogReviewDtoPatterns on CatalogReviewDto {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _CatalogReviewDto value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _CatalogReviewDto() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _CatalogReviewDto value)  $default,){
+final _that = this;
+switch (_that) {
+case _CatalogReviewDto():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _CatalogReviewDto value)?  $default,){
+final _that = this;
+switch (_that) {
+case _CatalogReviewDto() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int duplicates,  int conflicts,  int waiting)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _CatalogReviewDto() when $default != null:
+return $default(_that.duplicates,_that.conflicts,_that.waiting);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int duplicates,  int conflicts,  int waiting)  $default,) {final _that = this;
+switch (_that) {
+case _CatalogReviewDto():
+return $default(_that.duplicates,_that.conflicts,_that.waiting);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int duplicates,  int conflicts,  int waiting)?  $default,) {final _that = this;
+switch (_that) {
+case _CatalogReviewDto() when $default != null:
+return $default(_that.duplicates,_that.conflicts,_that.waiting);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _CatalogReviewDto extends CatalogReviewDto {
+  const _CatalogReviewDto({this.duplicates = 0, this.conflicts = 0, this.waiting = 0}): super._();
+  factory _CatalogReviewDto.fromJson(Map<String, dynamic> json) => _$CatalogReviewDtoFromJson(json);
+
+@override@JsonKey() final  int duplicates;
+@override@JsonKey() final  int conflicts;
+@override@JsonKey() final  int waiting;
+
+/// Create a copy of CatalogReviewDto
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$CatalogReviewDtoCopyWith<_CatalogReviewDto> get copyWith => __$CatalogReviewDtoCopyWithImpl<_CatalogReviewDto>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$CatalogReviewDtoToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CatalogReviewDto&&(identical(other.duplicates, duplicates) || other.duplicates == duplicates)&&(identical(other.conflicts, conflicts) || other.conflicts == conflicts)&&(identical(other.waiting, waiting) || other.waiting == waiting));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,duplicates,conflicts,waiting);
+
+@override
+String toString() {
+  return 'CatalogReviewDto(duplicates: $duplicates, conflicts: $conflicts, waiting: $waiting)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$CatalogReviewDtoCopyWith<$Res> implements $CatalogReviewDtoCopyWith<$Res> {
+  factory _$CatalogReviewDtoCopyWith(_CatalogReviewDto value, $Res Function(_CatalogReviewDto) _then) = __$CatalogReviewDtoCopyWithImpl;
+@override @useResult
+$Res call({
+ int duplicates, int conflicts, int waiting
+});
+
+
+
+
+}
+/// @nodoc
+class __$CatalogReviewDtoCopyWithImpl<$Res>
+    implements _$CatalogReviewDtoCopyWith<$Res> {
+  __$CatalogReviewDtoCopyWithImpl(this._self, this._then);
+
+  final _CatalogReviewDto _self;
+  final $Res Function(_CatalogReviewDto) _then;
+
+/// Create a copy of CatalogReviewDto
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? duplicates = null,Object? conflicts = null,Object? waiting = null,}) {
+  return _then(_CatalogReviewDto(
+duplicates: null == duplicates ? _self.duplicates : duplicates // ignore: cast_nullable_to_non_nullable
+as int,conflicts: null == conflicts ? _self.conflicts : conflicts // ignore: cast_nullable_to_non_nullable
+as int,waiting: null == waiting ? _self.waiting : waiting // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$WaitingCorrectionDto {
+
+ String get key; String get name; String? get price; bool get withdrawn;
+/// Create a copy of WaitingCorrectionDto
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$WaitingCorrectionDtoCopyWith<WaitingCorrectionDto> get copyWith => _$WaitingCorrectionDtoCopyWithImpl<WaitingCorrectionDto>(this as WaitingCorrectionDto, _$identity);
+
+  /// Serializes this WaitingCorrectionDto to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WaitingCorrectionDto&&(identical(other.key, key) || other.key == key)&&(identical(other.name, name) || other.name == name)&&(identical(other.price, price) || other.price == price)&&(identical(other.withdrawn, withdrawn) || other.withdrawn == withdrawn));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,key,name,price,withdrawn);
+
+@override
+String toString() {
+  return 'WaitingCorrectionDto(key: $key, name: $name, price: $price, withdrawn: $withdrawn)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $WaitingCorrectionDtoCopyWith<$Res>  {
+  factory $WaitingCorrectionDtoCopyWith(WaitingCorrectionDto value, $Res Function(WaitingCorrectionDto) _then) = _$WaitingCorrectionDtoCopyWithImpl;
+@useResult
+$Res call({
+ String key, String name, String? price, bool withdrawn
+});
+
+
+
+
+}
+/// @nodoc
+class _$WaitingCorrectionDtoCopyWithImpl<$Res>
+    implements $WaitingCorrectionDtoCopyWith<$Res> {
+  _$WaitingCorrectionDtoCopyWithImpl(this._self, this._then);
+
+  final WaitingCorrectionDto _self;
+  final $Res Function(WaitingCorrectionDto) _then;
+
+/// Create a copy of WaitingCorrectionDto
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? key = null,Object? name = null,Object? price = freezed,Object? withdrawn = null,}) {
+  return _then(_self.copyWith(
+key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,price: freezed == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
+as String?,withdrawn: null == withdrawn ? _self.withdrawn : withdrawn // ignore: cast_nullable_to_non_nullable
 as bool,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [WaitingCorrectionDto].
+extension WaitingCorrectionDtoPatterns on WaitingCorrectionDto {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _WaitingCorrectionDto value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _WaitingCorrectionDto() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _WaitingCorrectionDto value)  $default,){
+final _that = this;
+switch (_that) {
+case _WaitingCorrectionDto():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _WaitingCorrectionDto value)?  $default,){
+final _that = this;
+switch (_that) {
+case _WaitingCorrectionDto() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String key,  String name,  String? price,  bool withdrawn)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _WaitingCorrectionDto() when $default != null:
+return $default(_that.key,_that.name,_that.price,_that.withdrawn);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String key,  String name,  String? price,  bool withdrawn)  $default,) {final _that = this;
+switch (_that) {
+case _WaitingCorrectionDto():
+return $default(_that.key,_that.name,_that.price,_that.withdrawn);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String key,  String name,  String? price,  bool withdrawn)?  $default,) {final _that = this;
+switch (_that) {
+case _WaitingCorrectionDto() when $default != null:
+return $default(_that.key,_that.name,_that.price,_that.withdrawn);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _WaitingCorrectionDto extends WaitingCorrectionDto {
+  const _WaitingCorrectionDto({required this.key, required this.name, this.price, this.withdrawn = false}): super._();
+  factory _WaitingCorrectionDto.fromJson(Map<String, dynamic> json) => _$WaitingCorrectionDtoFromJson(json);
+
+@override final  String key;
+@override final  String name;
+@override final  String? price;
+@override@JsonKey() final  bool withdrawn;
+
+/// Create a copy of WaitingCorrectionDto
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$WaitingCorrectionDtoCopyWith<_WaitingCorrectionDto> get copyWith => __$WaitingCorrectionDtoCopyWithImpl<_WaitingCorrectionDto>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$WaitingCorrectionDtoToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WaitingCorrectionDto&&(identical(other.key, key) || other.key == key)&&(identical(other.name, name) || other.name == name)&&(identical(other.price, price) || other.price == price)&&(identical(other.withdrawn, withdrawn) || other.withdrawn == withdrawn));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,key,name,price,withdrawn);
+
+@override
+String toString() {
+  return 'WaitingCorrectionDto(key: $key, name: $name, price: $price, withdrawn: $withdrawn)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$WaitingCorrectionDtoCopyWith<$Res> implements $WaitingCorrectionDtoCopyWith<$Res> {
+  factory _$WaitingCorrectionDtoCopyWith(_WaitingCorrectionDto value, $Res Function(_WaitingCorrectionDto) _then) = __$WaitingCorrectionDtoCopyWithImpl;
+@override @useResult
+$Res call({
+ String key, String name, String? price, bool withdrawn
+});
+
+
+
+
+}
+/// @nodoc
+class __$WaitingCorrectionDtoCopyWithImpl<$Res>
+    implements _$WaitingCorrectionDtoCopyWith<$Res> {
+  __$WaitingCorrectionDtoCopyWithImpl(this._self, this._then);
+
+  final _WaitingCorrectionDto _self;
+  final $Res Function(_WaitingCorrectionDto) _then;
+
+/// Create a copy of WaitingCorrectionDto
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? key = null,Object? name = null,Object? price = freezed,Object? withdrawn = null,}) {
+  return _then(_WaitingCorrectionDto(
+key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,price: freezed == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
+as String?,withdrawn: null == withdrawn ? _self.withdrawn : withdrawn // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$CatalogSummaryDto {
+
+ int get offered; int get duplicates; int get conflicts; int get waiting;
+/// Create a copy of CatalogSummaryDto
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CatalogSummaryDtoCopyWith<CatalogSummaryDto> get copyWith => _$CatalogSummaryDtoCopyWithImpl<CatalogSummaryDto>(this as CatalogSummaryDto, _$identity);
+
+  /// Serializes this CatalogSummaryDto to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CatalogSummaryDto&&(identical(other.offered, offered) || other.offered == offered)&&(identical(other.duplicates, duplicates) || other.duplicates == duplicates)&&(identical(other.conflicts, conflicts) || other.conflicts == conflicts)&&(identical(other.waiting, waiting) || other.waiting == waiting));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,offered,duplicates,conflicts,waiting);
+
+@override
+String toString() {
+  return 'CatalogSummaryDto(offered: $offered, duplicates: $duplicates, conflicts: $conflicts, waiting: $waiting)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $CatalogSummaryDtoCopyWith<$Res>  {
+  factory $CatalogSummaryDtoCopyWith(CatalogSummaryDto value, $Res Function(CatalogSummaryDto) _then) = _$CatalogSummaryDtoCopyWithImpl;
+@useResult
+$Res call({
+ int offered, int duplicates, int conflicts, int waiting
+});
+
+
+
+
+}
+/// @nodoc
+class _$CatalogSummaryDtoCopyWithImpl<$Res>
+    implements $CatalogSummaryDtoCopyWith<$Res> {
+  _$CatalogSummaryDtoCopyWithImpl(this._self, this._then);
+
+  final CatalogSummaryDto _self;
+  final $Res Function(CatalogSummaryDto) _then;
+
+/// Create a copy of CatalogSummaryDto
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? offered = null,Object? duplicates = null,Object? conflicts = null,Object? waiting = null,}) {
+  return _then(_self.copyWith(
+offered: null == offered ? _self.offered : offered // ignore: cast_nullable_to_non_nullable
+as int,duplicates: null == duplicates ? _self.duplicates : duplicates // ignore: cast_nullable_to_non_nullable
+as int,conflicts: null == conflicts ? _self.conflicts : conflicts // ignore: cast_nullable_to_non_nullable
+as int,waiting: null == waiting ? _self.waiting : waiting // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [CatalogSummaryDto].
+extension CatalogSummaryDtoPatterns on CatalogSummaryDto {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _CatalogSummaryDto value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _CatalogSummaryDto() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _CatalogSummaryDto value)  $default,){
+final _that = this;
+switch (_that) {
+case _CatalogSummaryDto():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _CatalogSummaryDto value)?  $default,){
+final _that = this;
+switch (_that) {
+case _CatalogSummaryDto() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int offered,  int duplicates,  int conflicts,  int waiting)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _CatalogSummaryDto() when $default != null:
+return $default(_that.offered,_that.duplicates,_that.conflicts,_that.waiting);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int offered,  int duplicates,  int conflicts,  int waiting)  $default,) {final _that = this;
+switch (_that) {
+case _CatalogSummaryDto():
+return $default(_that.offered,_that.duplicates,_that.conflicts,_that.waiting);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int offered,  int duplicates,  int conflicts,  int waiting)?  $default,) {final _that = this;
+switch (_that) {
+case _CatalogSummaryDto() when $default != null:
+return $default(_that.offered,_that.duplicates,_that.conflicts,_that.waiting);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _CatalogSummaryDto implements CatalogSummaryDto {
+  const _CatalogSummaryDto({this.offered = 0, this.duplicates = 0, this.conflicts = 0, this.waiting = 0});
+  factory _CatalogSummaryDto.fromJson(Map<String, dynamic> json) => _$CatalogSummaryDtoFromJson(json);
+
+@override@JsonKey() final  int offered;
+@override@JsonKey() final  int duplicates;
+@override@JsonKey() final  int conflicts;
+@override@JsonKey() final  int waiting;
+
+/// Create a copy of CatalogSummaryDto
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$CatalogSummaryDtoCopyWith<_CatalogSummaryDto> get copyWith => __$CatalogSummaryDtoCopyWithImpl<_CatalogSummaryDto>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$CatalogSummaryDtoToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CatalogSummaryDto&&(identical(other.offered, offered) || other.offered == offered)&&(identical(other.duplicates, duplicates) || other.duplicates == duplicates)&&(identical(other.conflicts, conflicts) || other.conflicts == conflicts)&&(identical(other.waiting, waiting) || other.waiting == waiting));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,offered,duplicates,conflicts,waiting);
+
+@override
+String toString() {
+  return 'CatalogSummaryDto(offered: $offered, duplicates: $duplicates, conflicts: $conflicts, waiting: $waiting)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$CatalogSummaryDtoCopyWith<$Res> implements $CatalogSummaryDtoCopyWith<$Res> {
+  factory _$CatalogSummaryDtoCopyWith(_CatalogSummaryDto value, $Res Function(_CatalogSummaryDto) _then) = __$CatalogSummaryDtoCopyWithImpl;
+@override @useResult
+$Res call({
+ int offered, int duplicates, int conflicts, int waiting
+});
+
+
+
+
+}
+/// @nodoc
+class __$CatalogSummaryDtoCopyWithImpl<$Res>
+    implements _$CatalogSummaryDtoCopyWith<$Res> {
+  __$CatalogSummaryDtoCopyWithImpl(this._self, this._then);
+
+  final _CatalogSummaryDto _self;
+  final $Res Function(_CatalogSummaryDto) _then;
+
+/// Create a copy of CatalogSummaryDto
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? offered = null,Object? duplicates = null,Object? conflicts = null,Object? waiting = null,}) {
+  return _then(_CatalogSummaryDto(
+offered: null == offered ? _self.offered : offered // ignore: cast_nullable_to_non_nullable
+as int,duplicates: null == duplicates ? _self.duplicates : duplicates // ignore: cast_nullable_to_non_nullable
+as int,conflicts: null == conflicts ? _self.conflicts : conflicts // ignore: cast_nullable_to_non_nullable
+as int,waiting: null == waiting ? _self.waiting : waiting // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
@@ -1537,7 +2365,7 @@ as String?,
 /// @nodoc
 mixin _$AnalysisDto {
 
- String get status; bool get updating; String? get failureCode; String? get summary; String? get suggestedType; String? get effectiveType; String? get typeOverride; String? get typeReason; String? get detectedCurrency; String? get currency; bool get currencyRequired; int get productCount; List<ProductDto> get productsPreview; List<McpServerDto> get mcpServers; DateTime? get analyzedAt;
+ String get status; bool get updating; String? get failureCode; String? get summary; String? get suggestedType; String? get effectiveType; String? get typeOverride; String? get typeReason; String? get detectedCurrency; String? get currency; bool get currencyRequired; int get productCount; List<CatalogItemDto> get productsPreview; CatalogReviewDto get catalogReview; List<McpServerDto> get mcpServers; DateTime? get analyzedAt;
 /// Create a copy of AnalysisDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1550,16 +2378,16 @@ $AnalysisDtoCopyWith<AnalysisDto> get copyWith => _$AnalysisDtoCopyWithImpl<Anal
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnalysisDto&&(identical(other.status, status) || other.status == status)&&(identical(other.updating, updating) || other.updating == updating)&&(identical(other.failureCode, failureCode) || other.failureCode == failureCode)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.suggestedType, suggestedType) || other.suggestedType == suggestedType)&&(identical(other.effectiveType, effectiveType) || other.effectiveType == effectiveType)&&(identical(other.typeOverride, typeOverride) || other.typeOverride == typeOverride)&&(identical(other.typeReason, typeReason) || other.typeReason == typeReason)&&(identical(other.detectedCurrency, detectedCurrency) || other.detectedCurrency == detectedCurrency)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.currencyRequired, currencyRequired) || other.currencyRequired == currencyRequired)&&(identical(other.productCount, productCount) || other.productCount == productCount)&&const DeepCollectionEquality().equals(other.productsPreview, productsPreview)&&const DeepCollectionEquality().equals(other.mcpServers, mcpServers)&&(identical(other.analyzedAt, analyzedAt) || other.analyzedAt == analyzedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnalysisDto&&(identical(other.status, status) || other.status == status)&&(identical(other.updating, updating) || other.updating == updating)&&(identical(other.failureCode, failureCode) || other.failureCode == failureCode)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.suggestedType, suggestedType) || other.suggestedType == suggestedType)&&(identical(other.effectiveType, effectiveType) || other.effectiveType == effectiveType)&&(identical(other.typeOverride, typeOverride) || other.typeOverride == typeOverride)&&(identical(other.typeReason, typeReason) || other.typeReason == typeReason)&&(identical(other.detectedCurrency, detectedCurrency) || other.detectedCurrency == detectedCurrency)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.currencyRequired, currencyRequired) || other.currencyRequired == currencyRequired)&&(identical(other.productCount, productCount) || other.productCount == productCount)&&const DeepCollectionEquality().equals(other.productsPreview, productsPreview)&&(identical(other.catalogReview, catalogReview) || other.catalogReview == catalogReview)&&const DeepCollectionEquality().equals(other.mcpServers, mcpServers)&&(identical(other.analyzedAt, analyzedAt) || other.analyzedAt == analyzedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,status,updating,failureCode,summary,suggestedType,effectiveType,typeOverride,typeReason,detectedCurrency,currency,currencyRequired,productCount,const DeepCollectionEquality().hash(productsPreview),const DeepCollectionEquality().hash(mcpServers),analyzedAt);
+int get hashCode => Object.hash(runtimeType,status,updating,failureCode,summary,suggestedType,effectiveType,typeOverride,typeReason,detectedCurrency,currency,currencyRequired,productCount,const DeepCollectionEquality().hash(productsPreview),catalogReview,const DeepCollectionEquality().hash(mcpServers),analyzedAt);
 
 @override
 String toString() {
-  return 'AnalysisDto(status: $status, updating: $updating, failureCode: $failureCode, summary: $summary, suggestedType: $suggestedType, effectiveType: $effectiveType, typeOverride: $typeOverride, typeReason: $typeReason, detectedCurrency: $detectedCurrency, currency: $currency, currencyRequired: $currencyRequired, productCount: $productCount, productsPreview: $productsPreview, mcpServers: $mcpServers, analyzedAt: $analyzedAt)';
+  return 'AnalysisDto(status: $status, updating: $updating, failureCode: $failureCode, summary: $summary, suggestedType: $suggestedType, effectiveType: $effectiveType, typeOverride: $typeOverride, typeReason: $typeReason, detectedCurrency: $detectedCurrency, currency: $currency, currencyRequired: $currencyRequired, productCount: $productCount, productsPreview: $productsPreview, catalogReview: $catalogReview, mcpServers: $mcpServers, analyzedAt: $analyzedAt)';
 }
 
 
@@ -1570,11 +2398,11 @@ abstract mixin class $AnalysisDtoCopyWith<$Res>  {
   factory $AnalysisDtoCopyWith(AnalysisDto value, $Res Function(AnalysisDto) _then) = _$AnalysisDtoCopyWithImpl;
 @useResult
 $Res call({
- String status, bool updating, String? failureCode, String? summary, String? suggestedType, String? effectiveType, String? typeOverride, String? typeReason, String? detectedCurrency, String? currency, bool currencyRequired, int productCount, List<ProductDto> productsPreview, List<McpServerDto> mcpServers, DateTime? analyzedAt
+ String status, bool updating, String? failureCode, String? summary, String? suggestedType, String? effectiveType, String? typeOverride, String? typeReason, String? detectedCurrency, String? currency, bool currencyRequired, int productCount, List<CatalogItemDto> productsPreview, CatalogReviewDto catalogReview, List<McpServerDto> mcpServers, DateTime? analyzedAt
 });
 
 
-
+$CatalogReviewDtoCopyWith<$Res> get catalogReview;
 
 }
 /// @nodoc
@@ -1587,7 +2415,7 @@ class _$AnalysisDtoCopyWithImpl<$Res>
 
 /// Create a copy of AnalysisDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? updating = null,Object? failureCode = freezed,Object? summary = freezed,Object? suggestedType = freezed,Object? effectiveType = freezed,Object? typeOverride = freezed,Object? typeReason = freezed,Object? detectedCurrency = freezed,Object? currency = freezed,Object? currencyRequired = null,Object? productCount = null,Object? productsPreview = null,Object? mcpServers = null,Object? analyzedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? updating = null,Object? failureCode = freezed,Object? summary = freezed,Object? suggestedType = freezed,Object? effectiveType = freezed,Object? typeOverride = freezed,Object? typeReason = freezed,Object? detectedCurrency = freezed,Object? currency = freezed,Object? currencyRequired = null,Object? productCount = null,Object? productsPreview = null,Object? catalogReview = null,Object? mcpServers = null,Object? analyzedAt = freezed,}) {
   return _then(_self.copyWith(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String,updating: null == updating ? _self.updating : updating // ignore: cast_nullable_to_non_nullable
@@ -1602,12 +2430,22 @@ as String?,currency: freezed == currency ? _self.currency : currency // ignore: 
 as String?,currencyRequired: null == currencyRequired ? _self.currencyRequired : currencyRequired // ignore: cast_nullable_to_non_nullable
 as bool,productCount: null == productCount ? _self.productCount : productCount // ignore: cast_nullable_to_non_nullable
 as int,productsPreview: null == productsPreview ? _self.productsPreview : productsPreview // ignore: cast_nullable_to_non_nullable
-as List<ProductDto>,mcpServers: null == mcpServers ? _self.mcpServers : mcpServers // ignore: cast_nullable_to_non_nullable
+as List<CatalogItemDto>,catalogReview: null == catalogReview ? _self.catalogReview : catalogReview // ignore: cast_nullable_to_non_nullable
+as CatalogReviewDto,mcpServers: null == mcpServers ? _self.mcpServers : mcpServers // ignore: cast_nullable_to_non_nullable
 as List<McpServerDto>,analyzedAt: freezed == analyzedAt ? _self.analyzedAt : analyzedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }
-
+/// Create a copy of AnalysisDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CatalogReviewDtoCopyWith<$Res> get catalogReview {
+  
+  return $CatalogReviewDtoCopyWith<$Res>(_self.catalogReview, (value) {
+    return _then(_self.copyWith(catalogReview: value));
+  });
+}
 }
 
 
@@ -1689,10 +2527,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String status,  bool updating,  String? failureCode,  String? summary,  String? suggestedType,  String? effectiveType,  String? typeOverride,  String? typeReason,  String? detectedCurrency,  String? currency,  bool currencyRequired,  int productCount,  List<ProductDto> productsPreview,  List<McpServerDto> mcpServers,  DateTime? analyzedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String status,  bool updating,  String? failureCode,  String? summary,  String? suggestedType,  String? effectiveType,  String? typeOverride,  String? typeReason,  String? detectedCurrency,  String? currency,  bool currencyRequired,  int productCount,  List<CatalogItemDto> productsPreview,  CatalogReviewDto catalogReview,  List<McpServerDto> mcpServers,  DateTime? analyzedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AnalysisDto() when $default != null:
-return $default(_that.status,_that.updating,_that.failureCode,_that.summary,_that.suggestedType,_that.effectiveType,_that.typeOverride,_that.typeReason,_that.detectedCurrency,_that.currency,_that.currencyRequired,_that.productCount,_that.productsPreview,_that.mcpServers,_that.analyzedAt);case _:
+return $default(_that.status,_that.updating,_that.failureCode,_that.summary,_that.suggestedType,_that.effectiveType,_that.typeOverride,_that.typeReason,_that.detectedCurrency,_that.currency,_that.currencyRequired,_that.productCount,_that.productsPreview,_that.catalogReview,_that.mcpServers,_that.analyzedAt);case _:
   return orElse();
 
 }
@@ -1710,10 +2548,10 @@ return $default(_that.status,_that.updating,_that.failureCode,_that.summary,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String status,  bool updating,  String? failureCode,  String? summary,  String? suggestedType,  String? effectiveType,  String? typeOverride,  String? typeReason,  String? detectedCurrency,  String? currency,  bool currencyRequired,  int productCount,  List<ProductDto> productsPreview,  List<McpServerDto> mcpServers,  DateTime? analyzedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String status,  bool updating,  String? failureCode,  String? summary,  String? suggestedType,  String? effectiveType,  String? typeOverride,  String? typeReason,  String? detectedCurrency,  String? currency,  bool currencyRequired,  int productCount,  List<CatalogItemDto> productsPreview,  CatalogReviewDto catalogReview,  List<McpServerDto> mcpServers,  DateTime? analyzedAt)  $default,) {final _that = this;
 switch (_that) {
 case _AnalysisDto():
-return $default(_that.status,_that.updating,_that.failureCode,_that.summary,_that.suggestedType,_that.effectiveType,_that.typeOverride,_that.typeReason,_that.detectedCurrency,_that.currency,_that.currencyRequired,_that.productCount,_that.productsPreview,_that.mcpServers,_that.analyzedAt);case _:
+return $default(_that.status,_that.updating,_that.failureCode,_that.summary,_that.suggestedType,_that.effectiveType,_that.typeOverride,_that.typeReason,_that.detectedCurrency,_that.currency,_that.currencyRequired,_that.productCount,_that.productsPreview,_that.catalogReview,_that.mcpServers,_that.analyzedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1730,10 +2568,10 @@ return $default(_that.status,_that.updating,_that.failureCode,_that.summary,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String status,  bool updating,  String? failureCode,  String? summary,  String? suggestedType,  String? effectiveType,  String? typeOverride,  String? typeReason,  String? detectedCurrency,  String? currency,  bool currencyRequired,  int productCount,  List<ProductDto> productsPreview,  List<McpServerDto> mcpServers,  DateTime? analyzedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String status,  bool updating,  String? failureCode,  String? summary,  String? suggestedType,  String? effectiveType,  String? typeOverride,  String? typeReason,  String? detectedCurrency,  String? currency,  bool currencyRequired,  int productCount,  List<CatalogItemDto> productsPreview,  CatalogReviewDto catalogReview,  List<McpServerDto> mcpServers,  DateTime? analyzedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _AnalysisDto() when $default != null:
-return $default(_that.status,_that.updating,_that.failureCode,_that.summary,_that.suggestedType,_that.effectiveType,_that.typeOverride,_that.typeReason,_that.detectedCurrency,_that.currency,_that.currencyRequired,_that.productCount,_that.productsPreview,_that.mcpServers,_that.analyzedAt);case _:
+return $default(_that.status,_that.updating,_that.failureCode,_that.summary,_that.suggestedType,_that.effectiveType,_that.typeOverride,_that.typeReason,_that.detectedCurrency,_that.currency,_that.currencyRequired,_that.productCount,_that.productsPreview,_that.catalogReview,_that.mcpServers,_that.analyzedAt);case _:
   return null;
 
 }
@@ -1745,7 +2583,7 @@ return $default(_that.status,_that.updating,_that.failureCode,_that.summary,_tha
 @JsonSerializable()
 
 class _AnalysisDto extends AnalysisDto {
-  const _AnalysisDto({required this.status, this.updating = false, this.failureCode, this.summary, this.suggestedType, this.effectiveType, this.typeOverride, this.typeReason, this.detectedCurrency, this.currency, this.currencyRequired = false, this.productCount = 0, final  List<ProductDto> productsPreview = const [], final  List<McpServerDto> mcpServers = const [], this.analyzedAt}): _productsPreview = productsPreview,_mcpServers = mcpServers,super._();
+  const _AnalysisDto({required this.status, this.updating = false, this.failureCode, this.summary, this.suggestedType, this.effectiveType, this.typeOverride, this.typeReason, this.detectedCurrency, this.currency, this.currencyRequired = false, this.productCount = 0, final  List<CatalogItemDto> productsPreview = const [], this.catalogReview = const CatalogReviewDto(), final  List<McpServerDto> mcpServers = const [], this.analyzedAt}): _productsPreview = productsPreview,_mcpServers = mcpServers,super._();
   factory _AnalysisDto.fromJson(Map<String, dynamic> json) => _$AnalysisDtoFromJson(json);
 
 @override final  String status;
@@ -1760,13 +2598,14 @@ class _AnalysisDto extends AnalysisDto {
 @override final  String? currency;
 @override@JsonKey() final  bool currencyRequired;
 @override@JsonKey() final  int productCount;
- final  List<ProductDto> _productsPreview;
-@override@JsonKey() List<ProductDto> get productsPreview {
+ final  List<CatalogItemDto> _productsPreview;
+@override@JsonKey() List<CatalogItemDto> get productsPreview {
   if (_productsPreview is EqualUnmodifiableListView) return _productsPreview;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_productsPreview);
 }
 
+@override@JsonKey() final  CatalogReviewDto catalogReview;
  final  List<McpServerDto> _mcpServers;
 @override@JsonKey() List<McpServerDto> get mcpServers {
   if (_mcpServers is EqualUnmodifiableListView) return _mcpServers;
@@ -1789,16 +2628,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AnalysisDto&&(identical(other.status, status) || other.status == status)&&(identical(other.updating, updating) || other.updating == updating)&&(identical(other.failureCode, failureCode) || other.failureCode == failureCode)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.suggestedType, suggestedType) || other.suggestedType == suggestedType)&&(identical(other.effectiveType, effectiveType) || other.effectiveType == effectiveType)&&(identical(other.typeOverride, typeOverride) || other.typeOverride == typeOverride)&&(identical(other.typeReason, typeReason) || other.typeReason == typeReason)&&(identical(other.detectedCurrency, detectedCurrency) || other.detectedCurrency == detectedCurrency)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.currencyRequired, currencyRequired) || other.currencyRequired == currencyRequired)&&(identical(other.productCount, productCount) || other.productCount == productCount)&&const DeepCollectionEquality().equals(other._productsPreview, _productsPreview)&&const DeepCollectionEquality().equals(other._mcpServers, _mcpServers)&&(identical(other.analyzedAt, analyzedAt) || other.analyzedAt == analyzedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AnalysisDto&&(identical(other.status, status) || other.status == status)&&(identical(other.updating, updating) || other.updating == updating)&&(identical(other.failureCode, failureCode) || other.failureCode == failureCode)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.suggestedType, suggestedType) || other.suggestedType == suggestedType)&&(identical(other.effectiveType, effectiveType) || other.effectiveType == effectiveType)&&(identical(other.typeOverride, typeOverride) || other.typeOverride == typeOverride)&&(identical(other.typeReason, typeReason) || other.typeReason == typeReason)&&(identical(other.detectedCurrency, detectedCurrency) || other.detectedCurrency == detectedCurrency)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.currencyRequired, currencyRequired) || other.currencyRequired == currencyRequired)&&(identical(other.productCount, productCount) || other.productCount == productCount)&&const DeepCollectionEquality().equals(other._productsPreview, _productsPreview)&&(identical(other.catalogReview, catalogReview) || other.catalogReview == catalogReview)&&const DeepCollectionEquality().equals(other._mcpServers, _mcpServers)&&(identical(other.analyzedAt, analyzedAt) || other.analyzedAt == analyzedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,status,updating,failureCode,summary,suggestedType,effectiveType,typeOverride,typeReason,detectedCurrency,currency,currencyRequired,productCount,const DeepCollectionEquality().hash(_productsPreview),const DeepCollectionEquality().hash(_mcpServers),analyzedAt);
+int get hashCode => Object.hash(runtimeType,status,updating,failureCode,summary,suggestedType,effectiveType,typeOverride,typeReason,detectedCurrency,currency,currencyRequired,productCount,const DeepCollectionEquality().hash(_productsPreview),catalogReview,const DeepCollectionEquality().hash(_mcpServers),analyzedAt);
 
 @override
 String toString() {
-  return 'AnalysisDto(status: $status, updating: $updating, failureCode: $failureCode, summary: $summary, suggestedType: $suggestedType, effectiveType: $effectiveType, typeOverride: $typeOverride, typeReason: $typeReason, detectedCurrency: $detectedCurrency, currency: $currency, currencyRequired: $currencyRequired, productCount: $productCount, productsPreview: $productsPreview, mcpServers: $mcpServers, analyzedAt: $analyzedAt)';
+  return 'AnalysisDto(status: $status, updating: $updating, failureCode: $failureCode, summary: $summary, suggestedType: $suggestedType, effectiveType: $effectiveType, typeOverride: $typeOverride, typeReason: $typeReason, detectedCurrency: $detectedCurrency, currency: $currency, currencyRequired: $currencyRequired, productCount: $productCount, productsPreview: $productsPreview, catalogReview: $catalogReview, mcpServers: $mcpServers, analyzedAt: $analyzedAt)';
 }
 
 
@@ -1809,11 +2648,11 @@ abstract mixin class _$AnalysisDtoCopyWith<$Res> implements $AnalysisDtoCopyWith
   factory _$AnalysisDtoCopyWith(_AnalysisDto value, $Res Function(_AnalysisDto) _then) = __$AnalysisDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String status, bool updating, String? failureCode, String? summary, String? suggestedType, String? effectiveType, String? typeOverride, String? typeReason, String? detectedCurrency, String? currency, bool currencyRequired, int productCount, List<ProductDto> productsPreview, List<McpServerDto> mcpServers, DateTime? analyzedAt
+ String status, bool updating, String? failureCode, String? summary, String? suggestedType, String? effectiveType, String? typeOverride, String? typeReason, String? detectedCurrency, String? currency, bool currencyRequired, int productCount, List<CatalogItemDto> productsPreview, CatalogReviewDto catalogReview, List<McpServerDto> mcpServers, DateTime? analyzedAt
 });
 
 
-
+@override $CatalogReviewDtoCopyWith<$Res> get catalogReview;
 
 }
 /// @nodoc
@@ -1826,7 +2665,7 @@ class __$AnalysisDtoCopyWithImpl<$Res>
 
 /// Create a copy of AnalysisDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? updating = null,Object? failureCode = freezed,Object? summary = freezed,Object? suggestedType = freezed,Object? effectiveType = freezed,Object? typeOverride = freezed,Object? typeReason = freezed,Object? detectedCurrency = freezed,Object? currency = freezed,Object? currencyRequired = null,Object? productCount = null,Object? productsPreview = null,Object? mcpServers = null,Object? analyzedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? updating = null,Object? failureCode = freezed,Object? summary = freezed,Object? suggestedType = freezed,Object? effectiveType = freezed,Object? typeOverride = freezed,Object? typeReason = freezed,Object? detectedCurrency = freezed,Object? currency = freezed,Object? currencyRequired = null,Object? productCount = null,Object? productsPreview = null,Object? catalogReview = null,Object? mcpServers = null,Object? analyzedAt = freezed,}) {
   return _then(_AnalysisDto(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as String,updating: null == updating ? _self.updating : updating // ignore: cast_nullable_to_non_nullable
@@ -1841,20 +2680,30 @@ as String?,currency: freezed == currency ? _self.currency : currency // ignore: 
 as String?,currencyRequired: null == currencyRequired ? _self.currencyRequired : currencyRequired // ignore: cast_nullable_to_non_nullable
 as bool,productCount: null == productCount ? _self.productCount : productCount // ignore: cast_nullable_to_non_nullable
 as int,productsPreview: null == productsPreview ? _self._productsPreview : productsPreview // ignore: cast_nullable_to_non_nullable
-as List<ProductDto>,mcpServers: null == mcpServers ? _self._mcpServers : mcpServers // ignore: cast_nullable_to_non_nullable
+as List<CatalogItemDto>,catalogReview: null == catalogReview ? _self.catalogReview : catalogReview // ignore: cast_nullable_to_non_nullable
+as CatalogReviewDto,mcpServers: null == mcpServers ? _self._mcpServers : mcpServers // ignore: cast_nullable_to_non_nullable
 as List<McpServerDto>,analyzedAt: freezed == analyzedAt ? _self.analyzedAt : analyzedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }
 
-
+/// Create a copy of AnalysisDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CatalogReviewDtoCopyWith<$Res> get catalogReview {
+  
+  return $CatalogReviewDtoCopyWith<$Res>(_self.catalogReview, (value) {
+    return _then(_self.copyWith(catalogReview: value));
+  });
+}
 }
 
 
 /// @nodoc
 mixin _$CatalogDto {
 
- List<ProductDto> get products; String? get currency;
+ String? get currency; List<CatalogItemDto> get items; List<WaitingCorrectionDto> get waiting; CatalogSummaryDto get summary;
 /// Create a copy of CatalogDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1867,16 +2716,16 @@ $CatalogDtoCopyWith<CatalogDto> get copyWith => _$CatalogDtoCopyWithImpl<Catalog
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CatalogDto&&const DeepCollectionEquality().equals(other.products, products)&&(identical(other.currency, currency) || other.currency == currency));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CatalogDto&&(identical(other.currency, currency) || other.currency == currency)&&const DeepCollectionEquality().equals(other.items, items)&&const DeepCollectionEquality().equals(other.waiting, waiting)&&(identical(other.summary, summary) || other.summary == summary));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(products),currency);
+int get hashCode => Object.hash(runtimeType,currency,const DeepCollectionEquality().hash(items),const DeepCollectionEquality().hash(waiting),summary);
 
 @override
 String toString() {
-  return 'CatalogDto(products: $products, currency: $currency)';
+  return 'CatalogDto(currency: $currency, items: $items, waiting: $waiting, summary: $summary)';
 }
 
 
@@ -1887,11 +2736,11 @@ abstract mixin class $CatalogDtoCopyWith<$Res>  {
   factory $CatalogDtoCopyWith(CatalogDto value, $Res Function(CatalogDto) _then) = _$CatalogDtoCopyWithImpl;
 @useResult
 $Res call({
- List<ProductDto> products, String? currency
+ String? currency, List<CatalogItemDto> items, List<WaitingCorrectionDto> waiting, CatalogSummaryDto summary
 });
 
 
-
+$CatalogSummaryDtoCopyWith<$Res> get summary;
 
 }
 /// @nodoc
@@ -1904,14 +2753,25 @@ class _$CatalogDtoCopyWithImpl<$Res>
 
 /// Create a copy of CatalogDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? products = null,Object? currency = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? currency = freezed,Object? items = null,Object? waiting = null,Object? summary = null,}) {
   return _then(_self.copyWith(
-products: null == products ? _self.products : products // ignore: cast_nullable_to_non_nullable
-as List<ProductDto>,currency: freezed == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
-as String?,
+currency: freezed == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
+as String?,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
+as List<CatalogItemDto>,waiting: null == waiting ? _self.waiting : waiting // ignore: cast_nullable_to_non_nullable
+as List<WaitingCorrectionDto>,summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
+as CatalogSummaryDto,
   ));
 }
-
+/// Create a copy of CatalogDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CatalogSummaryDtoCopyWith<$Res> get summary {
+  
+  return $CatalogSummaryDtoCopyWith<$Res>(_self.summary, (value) {
+    return _then(_self.copyWith(summary: value));
+  });
+}
 }
 
 
@@ -1993,10 +2853,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<ProductDto> products,  String? currency)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? currency,  List<CatalogItemDto> items,  List<WaitingCorrectionDto> waiting,  CatalogSummaryDto summary)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CatalogDto() when $default != null:
-return $default(_that.products,_that.currency);case _:
+return $default(_that.currency,_that.items,_that.waiting,_that.summary);case _:
   return orElse();
 
 }
@@ -2014,10 +2874,10 @@ return $default(_that.products,_that.currency);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<ProductDto> products,  String? currency)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? currency,  List<CatalogItemDto> items,  List<WaitingCorrectionDto> waiting,  CatalogSummaryDto summary)  $default,) {final _that = this;
 switch (_that) {
 case _CatalogDto():
-return $default(_that.products,_that.currency);case _:
+return $default(_that.currency,_that.items,_that.waiting,_that.summary);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2034,10 +2894,10 @@ return $default(_that.products,_that.currency);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<ProductDto> products,  String? currency)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? currency,  List<CatalogItemDto> items,  List<WaitingCorrectionDto> waiting,  CatalogSummaryDto summary)?  $default,) {final _that = this;
 switch (_that) {
 case _CatalogDto() when $default != null:
-return $default(_that.products,_that.currency);case _:
+return $default(_that.currency,_that.items,_that.waiting,_that.summary);case _:
   return null;
 
 }
@@ -2049,17 +2909,25 @@ return $default(_that.products,_that.currency);case _:
 @JsonSerializable()
 
 class _CatalogDto extends CatalogDto {
-  const _CatalogDto({required final  List<ProductDto> products, this.currency}): _products = products,super._();
+  const _CatalogDto({this.currency, final  List<CatalogItemDto> items = const [], final  List<WaitingCorrectionDto> waiting = const [], this.summary = const CatalogSummaryDto()}): _items = items,_waiting = waiting,super._();
   factory _CatalogDto.fromJson(Map<String, dynamic> json) => _$CatalogDtoFromJson(json);
 
- final  List<ProductDto> _products;
-@override List<ProductDto> get products {
-  if (_products is EqualUnmodifiableListView) return _products;
+@override final  String? currency;
+ final  List<CatalogItemDto> _items;
+@override@JsonKey() List<CatalogItemDto> get items {
+  if (_items is EqualUnmodifiableListView) return _items;
   // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_products);
+  return EqualUnmodifiableListView(_items);
 }
 
-@override final  String? currency;
+ final  List<WaitingCorrectionDto> _waiting;
+@override@JsonKey() List<WaitingCorrectionDto> get waiting {
+  if (_waiting is EqualUnmodifiableListView) return _waiting;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_waiting);
+}
+
+@override@JsonKey() final  CatalogSummaryDto summary;
 
 /// Create a copy of CatalogDto
 /// with the given fields replaced by the non-null parameter values.
@@ -2074,16 +2942,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CatalogDto&&const DeepCollectionEquality().equals(other._products, _products)&&(identical(other.currency, currency) || other.currency == currency));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CatalogDto&&(identical(other.currency, currency) || other.currency == currency)&&const DeepCollectionEquality().equals(other._items, _items)&&const DeepCollectionEquality().equals(other._waiting, _waiting)&&(identical(other.summary, summary) || other.summary == summary));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_products),currency);
+int get hashCode => Object.hash(runtimeType,currency,const DeepCollectionEquality().hash(_items),const DeepCollectionEquality().hash(_waiting),summary);
 
 @override
 String toString() {
-  return 'CatalogDto(products: $products, currency: $currency)';
+  return 'CatalogDto(currency: $currency, items: $items, waiting: $waiting, summary: $summary)';
 }
 
 
@@ -2094,11 +2962,11 @@ abstract mixin class _$CatalogDtoCopyWith<$Res> implements $CatalogDtoCopyWith<$
   factory _$CatalogDtoCopyWith(_CatalogDto value, $Res Function(_CatalogDto) _then) = __$CatalogDtoCopyWithImpl;
 @override @useResult
 $Res call({
- List<ProductDto> products, String? currency
+ String? currency, List<CatalogItemDto> items, List<WaitingCorrectionDto> waiting, CatalogSummaryDto summary
 });
 
 
-
+@override $CatalogSummaryDtoCopyWith<$Res> get summary;
 
 }
 /// @nodoc
@@ -2111,15 +2979,26 @@ class __$CatalogDtoCopyWithImpl<$Res>
 
 /// Create a copy of CatalogDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? products = null,Object? currency = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? currency = freezed,Object? items = null,Object? waiting = null,Object? summary = null,}) {
   return _then(_CatalogDto(
-products: null == products ? _self._products : products // ignore: cast_nullable_to_non_nullable
-as List<ProductDto>,currency: freezed == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
-as String?,
+currency: freezed == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
+as String?,items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
+as List<CatalogItemDto>,waiting: null == waiting ? _self._waiting : waiting // ignore: cast_nullable_to_non_nullable
+as List<WaitingCorrectionDto>,summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
+as CatalogSummaryDto,
   ));
 }
 
-
+/// Create a copy of CatalogDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CatalogSummaryDtoCopyWith<$Res> get summary {
+  
+  return $CatalogSummaryDtoCopyWith<$Res>(_self.summary, (value) {
+    return _then(_self.copyWith(summary: value));
+  });
+}
 }
 
 
@@ -2679,7 +3558,7 @@ as String?,
 /// @nodoc
 mixin _$PublicationWarningsDto {
 
- int get failedSources; int get pendingMcpServers;
+ int get failedSources; int get pendingMcpServers; int get catalogReview;
 /// Create a copy of PublicationWarningsDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2692,16 +3571,16 @@ $PublicationWarningsDtoCopyWith<PublicationWarningsDto> get copyWith => _$Public
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PublicationWarningsDto&&(identical(other.failedSources, failedSources) || other.failedSources == failedSources)&&(identical(other.pendingMcpServers, pendingMcpServers) || other.pendingMcpServers == pendingMcpServers));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PublicationWarningsDto&&(identical(other.failedSources, failedSources) || other.failedSources == failedSources)&&(identical(other.pendingMcpServers, pendingMcpServers) || other.pendingMcpServers == pendingMcpServers)&&(identical(other.catalogReview, catalogReview) || other.catalogReview == catalogReview));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,failedSources,pendingMcpServers);
+int get hashCode => Object.hash(runtimeType,failedSources,pendingMcpServers,catalogReview);
 
 @override
 String toString() {
-  return 'PublicationWarningsDto(failedSources: $failedSources, pendingMcpServers: $pendingMcpServers)';
+  return 'PublicationWarningsDto(failedSources: $failedSources, pendingMcpServers: $pendingMcpServers, catalogReview: $catalogReview)';
 }
 
 
@@ -2712,7 +3591,7 @@ abstract mixin class $PublicationWarningsDtoCopyWith<$Res>  {
   factory $PublicationWarningsDtoCopyWith(PublicationWarningsDto value, $Res Function(PublicationWarningsDto) _then) = _$PublicationWarningsDtoCopyWithImpl;
 @useResult
 $Res call({
- int failedSources, int pendingMcpServers
+ int failedSources, int pendingMcpServers, int catalogReview
 });
 
 
@@ -2729,10 +3608,11 @@ class _$PublicationWarningsDtoCopyWithImpl<$Res>
 
 /// Create a copy of PublicationWarningsDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? failedSources = null,Object? pendingMcpServers = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? failedSources = null,Object? pendingMcpServers = null,Object? catalogReview = null,}) {
   return _then(_self.copyWith(
 failedSources: null == failedSources ? _self.failedSources : failedSources // ignore: cast_nullable_to_non_nullable
 as int,pendingMcpServers: null == pendingMcpServers ? _self.pendingMcpServers : pendingMcpServers // ignore: cast_nullable_to_non_nullable
+as int,catalogReview: null == catalogReview ? _self.catalogReview : catalogReview // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -2818,10 +3698,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int failedSources,  int pendingMcpServers)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int failedSources,  int pendingMcpServers,  int catalogReview)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PublicationWarningsDto() when $default != null:
-return $default(_that.failedSources,_that.pendingMcpServers);case _:
+return $default(_that.failedSources,_that.pendingMcpServers,_that.catalogReview);case _:
   return orElse();
 
 }
@@ -2839,10 +3719,10 @@ return $default(_that.failedSources,_that.pendingMcpServers);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int failedSources,  int pendingMcpServers)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int failedSources,  int pendingMcpServers,  int catalogReview)  $default,) {final _that = this;
 switch (_that) {
 case _PublicationWarningsDto():
-return $default(_that.failedSources,_that.pendingMcpServers);case _:
+return $default(_that.failedSources,_that.pendingMcpServers,_that.catalogReview);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2859,10 +3739,10 @@ return $default(_that.failedSources,_that.pendingMcpServers);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int failedSources,  int pendingMcpServers)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int failedSources,  int pendingMcpServers,  int catalogReview)?  $default,) {final _that = this;
 switch (_that) {
 case _PublicationWarningsDto() when $default != null:
-return $default(_that.failedSources,_that.pendingMcpServers);case _:
+return $default(_that.failedSources,_that.pendingMcpServers,_that.catalogReview);case _:
   return null;
 
 }
@@ -2874,11 +3754,12 @@ return $default(_that.failedSources,_that.pendingMcpServers);case _:
 @JsonSerializable()
 
 class _PublicationWarningsDto implements PublicationWarningsDto {
-  const _PublicationWarningsDto({this.failedSources = 0, this.pendingMcpServers = 0});
+  const _PublicationWarningsDto({this.failedSources = 0, this.pendingMcpServers = 0, this.catalogReview = 0});
   factory _PublicationWarningsDto.fromJson(Map<String, dynamic> json) => _$PublicationWarningsDtoFromJson(json);
 
 @override@JsonKey() final  int failedSources;
 @override@JsonKey() final  int pendingMcpServers;
+@override@JsonKey() final  int catalogReview;
 
 /// Create a copy of PublicationWarningsDto
 /// with the given fields replaced by the non-null parameter values.
@@ -2893,16 +3774,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PublicationWarningsDto&&(identical(other.failedSources, failedSources) || other.failedSources == failedSources)&&(identical(other.pendingMcpServers, pendingMcpServers) || other.pendingMcpServers == pendingMcpServers));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PublicationWarningsDto&&(identical(other.failedSources, failedSources) || other.failedSources == failedSources)&&(identical(other.pendingMcpServers, pendingMcpServers) || other.pendingMcpServers == pendingMcpServers)&&(identical(other.catalogReview, catalogReview) || other.catalogReview == catalogReview));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,failedSources,pendingMcpServers);
+int get hashCode => Object.hash(runtimeType,failedSources,pendingMcpServers,catalogReview);
 
 @override
 String toString() {
-  return 'PublicationWarningsDto(failedSources: $failedSources, pendingMcpServers: $pendingMcpServers)';
+  return 'PublicationWarningsDto(failedSources: $failedSources, pendingMcpServers: $pendingMcpServers, catalogReview: $catalogReview)';
 }
 
 
@@ -2913,7 +3794,7 @@ abstract mixin class _$PublicationWarningsDtoCopyWith<$Res> implements $Publicat
   factory _$PublicationWarningsDtoCopyWith(_PublicationWarningsDto value, $Res Function(_PublicationWarningsDto) _then) = __$PublicationWarningsDtoCopyWithImpl;
 @override @useResult
 $Res call({
- int failedSources, int pendingMcpServers
+ int failedSources, int pendingMcpServers, int catalogReview
 });
 
 
@@ -2930,10 +3811,11 @@ class __$PublicationWarningsDtoCopyWithImpl<$Res>
 
 /// Create a copy of PublicationWarningsDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? failedSources = null,Object? pendingMcpServers = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? failedSources = null,Object? pendingMcpServers = null,Object? catalogReview = null,}) {
   return _then(_PublicationWarningsDto(
 failedSources: null == failedSources ? _self.failedSources : failedSources // ignore: cast_nullable_to_non_nullable
 as int,pendingMcpServers: null == pendingMcpServers ? _self.pendingMcpServers : pendingMcpServers // ignore: cast_nullable_to_non_nullable
+as int,catalogReview: null == catalogReview ? _self.catalogReview : catalogReview // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }

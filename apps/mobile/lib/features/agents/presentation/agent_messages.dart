@@ -36,6 +36,14 @@ String? _rejectedMessage(String code, Map<String, Object?> details) {
       'No pudimos abrir tus fotos. Revisa que DocAgents tenga permiso para verlas',
     'AGENT_NOT_PUBLISHABLE' => 'Todavía faltan requisitos para publicar',
     'LAST_READY_SOURCE' => 'Despublica el agente para quitar su última fuente',
+    // Spec 011
+    'LAST_PRODUCT' =>
+      'No puedes retirar el último producto. Si ya no quieres vender, cambia el '
+          'agente a Informativo.',
+    'PRODUCT_NOT_FOUND' => 'Este producto ya no está en el catálogo',
+    'PRODUCT_NOT_IN_DOCUMENT' =>
+      'Este producto ya no está en tu documentación. Solo puedes descartar su '
+          'corrección.',
     _ => null,
   };
 }

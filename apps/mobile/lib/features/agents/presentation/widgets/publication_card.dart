@@ -38,6 +38,9 @@ class _PublicationCardState extends ConsumerState<PublicationCard> {
 
   AgentDetail get _agent => widget.agent;
 
+  /// Spec 011 (RN-11.7)
+  void _openCatalog() => context.push(AppRoutes.agentCatalog(_agent.id));
+
   AgentDetailController get _controller =>
       ref.read(agentDetailProvider(_agent.id).notifier);
 
@@ -132,6 +135,8 @@ class _PublicationCardState extends ConsumerState<PublicationCard> {
       'Elegir moneda',
       _pickCurrency,
     ),
+    AttentionReason.catalogReview || AttentionReason.noProductsOffered =>
+      _Shortcut('Ver catálogo', _openCatalog),
     AttentionReason.unknown => null,
   };
 
@@ -198,6 +203,8 @@ class _PublicationCardState extends ConsumerState<PublicationCard> {
       _WarningRow(failedSourcesWarning(publication.failedSources)),
     if (publication.pendingMcpServers > 0)
       _WarningRow(pendingMcpWarning(publication.pendingMcpServers)),
+    if (publication.catalogReview > 0)
+      _WarningRow(catalogReviewWarning(publication.catalogReview)),
     const SizedBox(height: 12),
     Align(
       alignment: Alignment.centerLeft,
