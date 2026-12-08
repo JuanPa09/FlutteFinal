@@ -101,21 +101,24 @@ model Agent {
 
   // --- Spec 003: análisis (ADR-0006) ---
   /// null = al día o nunca pedido
-  analysisStatus      AnalysisStatus?
+  analysisStatus         AnalysisStatus?
   /// Agrupa cambios (debounce) y detecta pedidos nuevos durante un análisis
-  analysisRequestedAt DateTime?
-  analysisStartedAt   DateTime?
-  analysisLockedUntil DateTime?
-  analysisAttempts    Int             @default(0)
-  analysisFailureCode String?
+  analysisRequestedAt    DateTime?
+  analysisStartedAt      DateTime?
+  analysisLockedUntil    DateTime?
+  analysisAttempts       Int             @default(0)
+  /// Sube con cada pedido de análisis. El worker lo compara al terminar para saber si llegó
+  /// un pedido nuevo mientras corría (CA-16); las fechas no alcanzan: dos pueden caer en el mismo ms.
+  analysisRequestVersion Int             @default(0)
+  analysisFailureCode    String?
   /// Última instantánea buena: la usan las specs 004/006/007 (RN-3.9)
-  currentAnalysisId   String?         @unique
-  currentAnalysis     AgentAnalysis?  @relation("current", fields: [currentAnalysisId], references: [id], onDelete: SetNull)
-  analyses            AgentAnalysis[] @relation("history")
+  currentAnalysisId      String?         @unique
+  currentAnalysis        AgentAnalysis?  @relation("current", fields: [currentAnalysisId], references: [id], onDelete: SetNull)
+  analyses               AgentAnalysis[] @relation("history")
   /// Solo INFORMATIVE (RN-0.1, CA-12/13)
-  typeOverride        AgentType?
+  typeOverride           AgentType?
   /// ISO 4217 elegido por el admin (CA-21)
-  currencyOverride    String?
+  currencyOverride       String?
 
   // --- Spec 004: comportamiento (RN-4.2) ---
   /// null = se usa la bienvenida predeterminada, calculada con el nombre (CA-2)

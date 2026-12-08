@@ -111,4 +111,11 @@ Es lo que pide RN-3.4 ante la duda; el admin la elige (CA-21).
   descargado. Ahora usa un dominio `.invalid`, sin dependencias externas.
 - **Evaluación (2026-12-08):** la corrida con Claude real encontró que el modelo agregaba la fuente al nombre de un
   producto repetido, lo que escondía el posible duplicado. Se corrigió el prompt (§3).
+- **Corrección (2026-12-08), CA-16:** la prueba "si las fuentes cambian durante un análisis, se repite" fallaba a veces
+  con la suite completa (la encontró la validación de la spec 011). Las fechas se guardan con precisión de
+  milisegundos: un pedido que llegaba en el mismo milisegundo en que empezaba el análisis no se distinguía, y el worker
+  daba el agente por al día, así que el cambio de fuentes se perdía. Ahora cada pedido sube un contador
+  (`analysisRequestVersion`) y el worker lo compara al terminar o al fallar, en la misma sentencia que escribe el
+  resultado. Dos pruebas nuevas reproducen el caso de forma determinista (fallaban antes de la corrección); la suite
+  e2e pasó 3 veces seguidas (331/331) y la integración de la ingesta en simulador sigue en verde.
 - **Pendiente del roadmap (decisión de la spec):** evaluar una spec de **corrección manual de precios** antes de la 007.
