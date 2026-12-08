@@ -1,7 +1,6 @@
 import {
   Body,
   Controller,
-  Get,
   HttpCode,
   HttpStatus,
   Param,
@@ -12,7 +11,7 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import type { AuthenticatedUser } from '../auth/decorators/current-user.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { AgentIngestionService } from './agent-ingestion.service.js';
-import { AnalysisView, ProductView } from './agents.types.js';
+import { AnalysisView } from './agents.types.js';
 import { SetCurrencyDto, SetTypeDto } from './dto/ingestion.dto.js';
 
 /** Endpoints de la spec 003 (plan §8). */
@@ -20,14 +19,6 @@ import { SetCurrencyDto, SetTypeDto } from './dto/ingestion.dto.js';
 @Controller('agents/:agentId')
 export class AgentIngestionController {
   constructor(private readonly ingestion: AgentIngestionService) {}
-
-  @Get('catalog')
-  catalog(
-    @CurrentUser() user: AuthenticatedUser,
-    @Param('agentId') agentId: string,
-  ): Promise<{ currency: string | null; products: ProductView[] }> {
-    return this.ingestion.catalog(user.id, agentId);
-  }
 
   @Post('sources/:sourceId/retry')
   @HttpCode(HttpStatus.ACCEPTED)

@@ -164,11 +164,11 @@ describe('API de ingesta (spec 003)', () => {
       .get(`/agents/${agentId}/catalog`)
       .expect(200);
     expect(body.currency).toBe('GTQ');
-    expect(body.products).toHaveLength(4);
-    expect(body.products[3]).toMatchObject({
+    expect(body.items).toHaveLength(4);
+    expect(body.items[3]).toMatchObject({
       name: 'Aceite de coco',
       price: '55.00',
-      possibleDuplicate: false,
+      review: 'NONE',
     });
   });
 
