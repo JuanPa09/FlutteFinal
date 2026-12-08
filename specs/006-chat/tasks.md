@@ -23,4 +23,4 @@
 
 ## Validación
 - [x] **T12** — Integración en simulador con el modelo falso, README, `validation.md`, todas las suites · todos
-- [ ] **T13** — Evaluación con Claude real (`npm run eval:chat`, 12 casos, ~USD 0,19): **script listo**; falta la corrida, que requiere la clave y tu aprobación · CA-10 a CA-16, CA-29, RNF-4
+- [x] **T13** — Evaluación con Claude real (`npm run eval:chat`, 12 casos): **19/19** verificaciones; primer texto con mediana de 964 ms; costo real ~USD 0,05 (2026-12-08) · CA-10 a CA-16, CA-29, RNF-4

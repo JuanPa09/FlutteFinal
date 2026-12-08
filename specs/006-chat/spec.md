@@ -1,8 +1,8 @@
 # Spec 006 — Chat con agente
 
-- **Estado:** Aprobada · **Implementada y validada** ([validation.md](./validation.md)); falta la evaluación con Claude real
+- **Estado:** Aprobada · **Implementada y validada** ([validation.md](./validation.md)), incluida la evaluación con Claude real
 - **Depende de:** 000 (Aprobada), 003 (Implementada), 004 (Implementada), 005 (Implementada)
-- **Última actualización:** 2026-12-07
+- **Última actualización:** 2026-12-08
 
 > Esta spec describe QUÉ y POR QUÉ. No menciona tecnologías, librerías ni endpoints. Eso va en `plan.md`.
 
@@ -125,3 +125,4 @@ Todas las propuestas se aceptaron y ya están incorporadas en la spec:
 | 2026-12-06 | Creación |
 | 2026-12-06 | Preguntas resueltas e incorporadas. Spec aprobada. |
 | 2026-12-07 | Implementación completa (T1–T12). Los 29 CA validados con pruebas automáticas e integración en simulador; la evaluación con Claude real (T13) queda lista para correr. |
+| 2026-12-08 | Evaluación con Claude real (T13): 19/19 verificaciones, primer texto con mediana de 964 ms. Spec cerrada. |

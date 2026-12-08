@@ -18,7 +18,7 @@ El proyecto se desarrolla con **Spec-Driven Development**. Empieza por:
 | [003](specs/003-ingesta-clasificacion/) | Ingesta y clasificación | ✅ Implementada y validada ([validación](specs/003-ingesta-clasificacion/validation.md)) · evaluación con Claude real pendiente |
 | [004](specs/004-configuracion-publicacion/) | Configuración y publicación | ✅ Implementada y validada ([validación](specs/004-configuracion-publicacion/validation.md)) |
 | [005](specs/005-catalogo-favoritos/) | Catálogo y favoritos | ✅ Implementada y validada ([validación](specs/005-catalogo-favoritos/validation.md)) |
-| [006](specs/006-chat/) | Chat con agente | ✅ Implementada y validada ([validación](specs/006-chat/validation.md)); falta la evaluación con Claude real |
+| [006](specs/006-chat/) | Chat con agente | ✅ Implementada y validada ([validación](specs/006-chat/validation.md)), incluida la evaluación con Claude real |
 | 007–010 | Ver [mapa de features](specs/000-producto/spec.md#7-mapa-de-features) | Pendientes |
 
 ## Estructura
@@ -102,7 +102,7 @@ en el emulador de Android. Para otro backend: `flutter run --dart-define=API_BAS
 | App: unitarias y widgets | `cd apps/mobile && flutter test` | — |
 | **Integración de punta a punta** | `scripts/integration-test.sh <id-dispositivo> [archivo]` | Postgres + simulador abierto |
 | Evaluación del análisis con Claude real (**con costo**) | `cd apps/backend && npm run eval:ingestion -- --estimate` (estima, gratis) · `npm run eval:ingestion` (corre) | `ANTHROPIC_API_KEY` |
-| Evaluación del chat con Claude real (**con costo**, ~USD 0,19) | `cd apps/backend && npm run eval:chat -- --estimate` (estima, gratis) · `npm run eval:chat` (corre) | `ANTHROPIC_API_KEY` |
+| Evaluación del chat con Claude real (**con costo**, ~USD 0,05 con caché) | `cd apps/backend && npm run eval:chat -- --estimate` (estima, gratis) · `npm run eval:chat` (corre) | `ANTHROPIC_API_KEY` |
 
 La prueba de integración maneja la app real en el simulador o emulador contra un backend real temporal
 (puerto 3001, base `docagents_test`, una carpeta de archivos temporal, el worker de ingesta encendido y la IA en modo
