@@ -1,8 +1,8 @@
 # Spec 003 — Ingesta y clasificación
 
-- **Estado:** Aprobada · **Implementada y validada** ([validation.md](./validation.md)) · evaluación con Claude real pendiente
+- **Estado:** Aprobada · **Implementada y validada** ([validation.md](./validation.md)), incluida la evaluación con Claude real
 - **Depende de:** 000 (Aprobada), 002 (Implementada)
-- **Última actualización:** 2026-12-01
+- **Última actualización:** 2026-12-08
 
 > Esta spec describe QUÉ y POR QUÉ. No menciona tecnologías, librerías ni endpoints. Eso va en `plan.md`.
 
@@ -109,3 +109,4 @@ Todas las propuestas se aceptaron y ya están incorporadas en la spec:
 | 2026-12-01 | Preguntas resueltas; se agrega CA-21 (elegir moneda). Spec aprobada. |
 | 2026-12-01 | Implementación completa (T1–T14). Los 21 CA validados con pruebas automáticas; la evaluación con Claude real queda pendiente de credenciales. |
 | 2026-12-01 | La spec 004 (RN-4.8) amplía RN-3.9: un agente Publicado conserva su último análisis aunque no le queden fuentes Listas. |
+| 2026-12-08 | Evaluación con Claude real: la primera corrida falló en el caso borde de productos repetidos (el modelo agregaba la fuente al nombre y no se marcaban como posible duplicado). Se corrigió el prompt del análisis (versión 2026-12-08), sin cambiar los requisitos; la segunda corrida pasó 22/22. |

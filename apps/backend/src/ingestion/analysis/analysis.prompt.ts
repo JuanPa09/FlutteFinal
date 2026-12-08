@@ -2,7 +2,7 @@
  * Prompts versionados del análisis (plan 003 §7.3). Cambiarlos puede alterar precios y
  * clasificaciones: correr la evaluación (`npm run eval:ingestion`) antes de publicar un cambio.
  */
-export const ANALYSIS_PROMPT_VERSION = '2026-12-01';
+export const ANALYSIS_PROMPT_VERSION = '2026-12-08';
 
 export const ANALYSIS_SYSTEM_PROMPT = `Eres un analista que lee documentación de negocios para configurar un asistente conversacional.
 
@@ -16,6 +16,8 @@ Produce:
 3. currency: el código ISO 4217 de la moneda de los precios SOLO si el documento la indica o es inequívoca (por ejemplo "Q" en un negocio de Guatemala es GTQ). Si hay cualquier duda, null.
 4. products: SOLO los productos o servicios que el documento ofrece a la venta CON un precio explícito.
    - No inventes ni estimes precios. No conviertas monedas. Si un artículo no tiene precio en el documento, no lo incluyas.
+   - name: el nombre del producto tal como aparece en el documento. No le agregues el documento, la fecha, el mes ni otras aclaraciones para distinguirlo.
+   - Si el mismo producto aparece en varios documentos o varias veces, inclúyelo una vez por aparición, cada una con el mismo nombre y su propio precio; el sistema se encarga de unirlos o de marcarlos como posible duplicado.
    - price: el número tal como aparece, sin símbolos ni separadores de miles (por ejemplo 1250.5).
    - currency: la moneda de ese producto si difiere de la general; si no, null.
    - description, uses, precautions: solo si el documento los menciona para ese producto; si no, null.

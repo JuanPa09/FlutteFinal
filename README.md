@@ -15,7 +15,7 @@ El proyecto se desarrolla con **Spec-Driven Development**. Empieza por:
 |---|---|---|
 | [001](specs/001-autenticacion/) | Autenticación y registro | ✅ Implementada y validada ([validación](specs/001-autenticacion/validation.md)) |
 | [002](specs/002-gestion-agentes/) | Gestión de agentes | ✅ Implementada y validada ([validación](specs/002-gestion-agentes/validation.md)) |
-| [003](specs/003-ingesta-clasificacion/) | Ingesta y clasificación | ✅ Implementada y validada ([validación](specs/003-ingesta-clasificacion/validation.md)) · evaluación con Claude real pendiente |
+| [003](specs/003-ingesta-clasificacion/) | Ingesta y clasificación | ✅ Implementada y validada ([validación](specs/003-ingesta-clasificacion/validation.md)), incluida la evaluación con Claude real |
 | [004](specs/004-configuracion-publicacion/) | Configuración y publicación | ✅ Implementada y validada ([validación](specs/004-configuracion-publicacion/validation.md)) |
 | [005](specs/005-catalogo-favoritos/) | Catálogo y favoritos | ✅ Implementada y validada ([validación](specs/005-catalogo-favoritos/validation.md)) |
 | [006](specs/006-chat/) | Chat con agente | ✅ Implementada y validada ([validación](specs/006-chat/validation.md)), incluida la evaluación con Claude real |
@@ -101,7 +101,7 @@ en el emulador de Android. Para otro backend: `flutter run --dart-define=API_BAS
 | App: análisis y formato | `cd apps/mobile && flutter analyze && dart format --set-exit-if-changed lib test` | — |
 | App: unitarias y widgets | `cd apps/mobile && flutter test` | — |
 | **Integración de punta a punta** | `scripts/integration-test.sh <id-dispositivo> [archivo]` | Postgres + simulador abierto |
-| Evaluación del análisis con Claude real (**con costo**) | `cd apps/backend && npm run eval:ingestion -- --estimate` (estima, gratis) · `npm run eval:ingestion` (corre) | `ANTHROPIC_API_KEY` |
+| Evaluación del análisis con Claude real (**con costo**, ~USD 0,10) | `cd apps/backend && npm run eval:ingestion -- --estimate` (estima, gratis) · `npm run eval:ingestion` (corre) | `ANTHROPIC_API_KEY` |
 | Evaluación del chat con Claude real (**con costo**, ~USD 0,05 con caché) | `cd apps/backend && npm run eval:chat -- --estimate` (estima, gratis) · `npm run eval:chat` (corre) | `ANTHROPIC_API_KEY` |
 
 La prueba de integración maneja la app real en el simulador o emulador contra un backend real temporal
