@@ -20,8 +20,11 @@ import {
 } from './prompt/agent-prompt.js';
 import { ReplyHub } from './reply-hub.js';
 import { SseStream } from './sse.js';
+import { McpClientFactory } from '../mcp/mcp-client.factory.js';
+import { withAgentTools } from './agent-tools.js';
 
 export interface PreparedTest {
+  agentId: string;
   input: AgentPromptInput;
   dto: TestChatDto;
   adminId: string;
@@ -39,6 +42,7 @@ export class TestChatService {
     private readonly hub: ReplyHub,
     private readonly usage: ChatUsageService,
     private readonly model: ChatModel,
+    private readonly mcp: McpClientFactory,
   ) {}
 
   /** Comprobaciones antes de abrir el SSE (errores JSON normales). */
@@ -77,26 +81,31 @@ export class TestChatService {
     if (!input) throw ChatErrors.noKnowledge(); // CA-27
     const reservation = await this.usage.reserve(adminId);
     if (!reservation) throw ChatErrors.dailyLimit();
-    return { input, dto, adminId, reservation };
+    return { agentId: agent.id, input, dto, adminId, reservation };
   }
 
   /** Transmite la respuesta: `delta`… y `done` o `error`. */
   stream(
-    { input, dto, adminId, reservation }: PreparedTest,
+    { agentId, input, dto, adminId, reservation }: PreparedTest,
     sse: SseStream,
   ): void {
     const id = randomUUID();
     this.hub.start(
       id,
-      (onText, signal) =>
-        this.model.streamReply(
-          {
-            system: buildSystemPrompt(input),
-            messages: windowMessages(dto.messages),
-            userId: adminId,
-          },
-          onText,
-          signal,
+      (onText, signal, onActivity) =>
+        // CA-14 (spec 007): las mismas herramientas, también en Borrador.
+        withAgentTools(this.mcp, agentId, (tools) =>
+          this.model.streamReply(
+            {
+              system: buildSystemPrompt(input),
+              messages: windowMessages(dto.messages),
+              userId: adminId,
+              tools,
+            },
+            onText,
+            signal,
+            onActivity,
+          ),
         ),
       async (outcome) => {
         if (outcome.status === 'FAILED') await this.usage.release(reservation);
@@ -106,6 +115,10 @@ export class TestChatService {
     const subscription = this.hub.subscribe(id, (event) => {
       if (event.type === 'delta') {
         sse.send('delta', { text: event.text });
+        return;
+      }
+      if (event.type === 'activity') {
+        sse.send('activity', { state: event.activity });
         return;
       }
       const { outcome } = event;

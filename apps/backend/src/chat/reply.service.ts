@@ -20,6 +20,8 @@ import {
 } from './prompt/agent-prompt.js';
 import { ReplyHub, ReplyOutcome } from './reply-hub.js';
 import { SseStream } from './sse.js';
+import { McpClientFactory } from '../mcp/mcp-client.factory.js';
+import { withAgentTools } from './agent-tools.js';
 
 /** Un envío ya validado y guardado, listo para transmitirse por SSE. */
 export interface PreparedSend {
@@ -38,6 +40,7 @@ export class ReplyService {
     private readonly hub: ReplyHub,
     private readonly usage: ChatUsageService,
     private readonly model: ChatModel,
+    private readonly mcp: McpClientFactory,
   ) {}
 
   /**
@@ -255,7 +258,7 @@ export class ReplyService {
   ): void {
     this.hub.start(
       replyId,
-      async (onText, signal) => {
+      async (onText, signal, onActivity) => {
         // RN-6.2: configuración y conocimiento vigentes en este momento.
         const agent = await this.prisma.agent.findUnique({
           where: { id: agentId },
@@ -268,10 +271,19 @@ export class ReplyService {
             'El agente no tiene conocimiento',
           );
         const messages = windowMessages(await this.history(conversationId));
-        return this.model.streamReply(
-          { system: buildSystemPrompt(input), messages, userId: consumerId },
-          onText,
-          signal,
+        // Spec 007: el catálogo se consulta con el MCP interno de este agente.
+        return withAgentTools(this.mcp, agentId, (tools) =>
+          this.model.streamReply(
+            {
+              system: buildSystemPrompt(input),
+              messages,
+              userId: consumerId,
+              tools,
+            },
+            onText,
+            signal,
+            onActivity,
+          ),
         );
       },
       (outcome) => this.persist(replyId, conversationId, outcome, reservation),
@@ -345,6 +357,8 @@ export class ReplyService {
       (event) => {
         if (event.type === 'delta') {
           sse.send('delta', { text: event.text });
+        } else if (event.type === 'activity') {
+          sse.send('activity', { state: event.activity });
         } else {
           this.sendFinal(sse, event.result);
           sse.end();
@@ -361,6 +375,9 @@ export class ReplyService {
     }
     if (subscription.snapshot)
       sse.send('snapshot', { text: subscription.snapshot });
+    // Spec 007: al reanudar durante una consulta, la app muestra el aviso.
+    if (subscription.activity === 'searching')
+      sse.send('activity', { state: 'searching' });
     // CA-8: desconectarse solo deja de escuchar; la respuesta sigue.
     sse.onClose(subscription.unsubscribe);
   }

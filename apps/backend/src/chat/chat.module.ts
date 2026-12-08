@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { McpModule } from '../mcp/mcp.module.js';
 import { ConfigService } from '@nestjs/config';
 import { ChatRecovery } from './chat-recovery.js';
 import { ConversationsController } from './conversations.controller.js';
@@ -14,6 +15,8 @@ import { ReplyHub } from './reply-hub.js';
 
 /** Spec 006: chat con los agentes y conversación de prueba del admin (plan §5). */
 @Module({
+  // Spec 007: el chat es cliente del MCP interno.
+  imports: [McpModule],
   controllers: [ConversationsController, TestChatController],
   providers: [
     ReplyHub,
