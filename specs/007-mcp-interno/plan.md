@@ -1,7 +1,7 @@
 # Plan 007 — MCP interno
 
 - **Spec:** [spec.md](./spec.md) (Aprobada)
-- **Estado:** Borrador
+- **Estado:** Aprobado (2026-12-08)
 - **ADR:** se crea el [ADR-0009](../../docs/adr/0009-herramientas-del-agente-mcp-interno.md) y el
   [ADR-0002](../../docs/adr/0002-runtime-agente-y-mcp.md) pasa a Aceptado.
 
