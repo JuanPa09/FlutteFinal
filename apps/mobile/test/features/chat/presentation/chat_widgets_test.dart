@@ -178,6 +178,38 @@ void main() {
       expect(find.text(typingLabel), findsOneWidget);
     });
 
+    testWidgets('spec 007, CA-9: consultando el catálogo, con o sin texto', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          MessageBubble(
+            message: msg(
+              'r',
+              text: '',
+              status: MessageStatus.streaming,
+            ).copyWith(searchingCatalog: true),
+          ),
+        ),
+      );
+      expect(find.text(catalogSearchLabel), findsOneWidget);
+      expect(find.text(typingLabel), findsNothing);
+
+      await tester.pumpWidget(
+        host(
+          MessageBubble(
+            message: msg(
+              'r',
+              text: 'Déjame revisar.',
+              status: MessageStatus.streaming,
+            ).copyWith(searchingCatalog: true),
+          ),
+        ),
+      );
+      expect(find.text('Déjame revisar.', findRichText: true), findsOneWidget);
+      expect(find.text(catalogSearchLabel), findsOneWidget);
+    });
+
     testWidgets('CA-5: detenida conserva el texto y lo indica', (tester) async {
       await tester.pumpWidget(
         host(

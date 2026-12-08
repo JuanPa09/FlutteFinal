@@ -96,6 +96,31 @@ void main() {
     },
   );
 
+  testWidgets(
+    'spec 007, CA-9: "Consultando el catálogo…" y luego la respuesta',
+    (tester) async {
+      await openChat(tester);
+      await typeAndSend(tester, '¿Tienen lavanda?');
+      await tester.pump();
+      events
+        ..add(MessageSaved(userMessage('u1', '¿Tienen lavanda?')))
+        ..add(
+          ReplyStarted(
+            chatMessage('r1', text: '', status: MessageStatus.streaming),
+          ),
+        )
+        ..add(const ReplyActivity(searching: true));
+      await tester.pump();
+      expect(find.text(catalogSearchLabel), findsOneWidget);
+      expect(find.text(typingLabel), findsNothing);
+
+      events.add(const ReplyDelta('Sí, a Q45.'));
+      await tester.pump();
+      expect(find.text(catalogSearchLabel), findsNothing);
+      expect(find.text('Sí, a Q45.', findRichText: true), findsOneWidget);
+    },
+  );
+
   testWidgets('CA-4: "Escribiendo…" y luego la respuesta con formato', (
     tester,
   ) async {

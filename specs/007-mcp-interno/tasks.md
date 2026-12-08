@@ -15,7 +15,7 @@
 
 ## App (`apps/mobile`)
 - [x] **T6** — Evento `activity` (datos, dominio, controladores del chat y de la prueba) + tests · CA-9
-- [ ] **T7** — "Consultando el catálogo…" en el chat y en la prueba del admin + tests · CA-9
+- [x] **T7** — "Consultando el catálogo…" en el chat y en la prueba del admin + tests · CA-9
 
 ## Validación
 - [ ] **T8** — Integración en simulador (paso `[buscar …]`), prueba manual con MCP Inspector documentada, README · todos

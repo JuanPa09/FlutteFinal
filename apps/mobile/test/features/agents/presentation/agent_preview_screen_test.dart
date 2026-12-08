@@ -222,6 +222,19 @@ void main() {
       await answer(tester, 'Dos días.');
     });
 
+    testWidgets('spec 007, CA-14: la prueba también avisa la consulta', (
+      tester,
+    ) async {
+      await openTestChat(tester, withKnowledge);
+      await tester.tap(find.widgetWithText(ActionChip, '¿Hacen envíos?'));
+      await tester.pump();
+      replies.add(const ReplyActivity(searching: true));
+      await tester.pump();
+      expect(find.text(catalogSearchLabel), findsOneWidget);
+      await answer(tester, 'Sí, a Q45.');
+      expect(find.text(catalogSearchLabel), findsNothing);
+    });
+
     testWidgets('CA-26: "Detener" corta la respuesta y conserva lo escrito', (
       tester,
     ) async {

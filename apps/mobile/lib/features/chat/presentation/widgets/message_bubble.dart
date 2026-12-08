@@ -27,19 +27,38 @@ class MessageBubble extends StatelessWidget {
     final colors = theme.colorScheme;
     final status = message.status;
 
-    final Widget content = switch (status) {
-      MessageStatus.streaming when message.text.isEmpty => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.more_horiz, color: colors.onSurfaceVariant),
-          const SizedBox(width: 6),
-          Text(
-            typingLabel,
+    Widget indicator(IconData icon, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 20, color: colors.onSurfaceVariant),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            label,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colors.onSurfaceVariant,
             ),
           ),
+        ),
+      ],
+    );
+
+    final Widget content = switch (status) {
+      // Spec 007, CA-9: mientras consulta el catálogo, debajo de lo ya escrito.
+      MessageStatus.streaming when message.searchingCatalog => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (message.text.isNotEmpty) ...[
+            FormattedText(message.text, onLinkTap: onLinkTap),
+            const SizedBox(height: 6),
+          ],
+          indicator(Icons.manage_search, catalogSearchLabel),
         ],
+      ),
+      MessageStatus.streaming when message.text.isEmpty => indicator(
+        Icons.more_horiz,
+        typingLabel,
       ),
       MessageStatus.failed => const SizedBox.shrink(),
       _ when _isUser => Text(
