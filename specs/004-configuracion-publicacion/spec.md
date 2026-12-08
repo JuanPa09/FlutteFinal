@@ -133,3 +133,4 @@ Todas las propuestas se aceptaron y ya están incorporadas en la spec:
 | 2026-12-01 | Implementación completa (T1–T13). Los 21 CA validados con pruebas automáticas, incluida la integración en simulador. |
 | 2026-12-01 | La spec 005 agrega el **nombre del negocio** a la tarjeta del catálogo (CA-11), como acordó la 001; la vista previa lo muestra también. |
 | 2026-12-07 | La spec 006 convierte la pestaña "Chat" de la vista previa en la **conversación de prueba** (CA-25 a CA-27): con conocimiento, las preguntas sugeridas ya se pueden enviar (cambia CA-12 en esa pestaña). La tarjeta del catálogo sigue igual. |
+| 2026-12-08 | La spec 011 (RN-11.7) amplía RN-4.8: un agente Publicado de Ventas también **necesita atención** con posibles duplicados sin resolver o correcciones de precio en conflicto con la documentación. |

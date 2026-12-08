@@ -126,3 +126,4 @@ Todas las propuestas se aceptaron y ya están incorporadas en la spec:
 | 2026-12-06 | Preguntas resueltas e incorporadas. Spec aprobada. |
 | 2026-12-07 | Implementación completa (T1–T12). Los 29 CA validados con pruebas automáticas e integración en simulador; la evaluación con Claude real (T13) queda lista para correr. |
 | 2026-12-08 | Evaluación con Claude real (T13): 19/19 verificaciones, primer texto con mediana de 964 ms. Spec cerrada. |
+| 2026-12-08 | La spec 011 cambia de dónde salen los precios (CA-10, CA-15): el agente usa el **catálogo vigente**, con las correcciones del admin, por encima de la documentación; no ofrece productos retirados ni da el precio de un posible duplicado sin resolver (011, CA-16, CA-17, CA-19). |

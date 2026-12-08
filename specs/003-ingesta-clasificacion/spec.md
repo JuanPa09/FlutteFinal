@@ -110,3 +110,4 @@ Todas las propuestas se aceptaron y ya están incorporadas en la spec:
 | 2026-12-01 | Implementación completa (T1–T14). Los 21 CA validados con pruebas automáticas; la evaluación con Claude real queda pendiente de credenciales. |
 | 2026-12-01 | La spec 004 (RN-4.8) amplía RN-3.9: un agente Publicado conserva su último análisis aunque no le queden fuentes Listas. |
 | 2026-12-08 | Evaluación con Claude real: la primera corrida falló en el caso borde de productos repetidos (el modelo agregaba la fuente al nombre y no se marcaban como posible duplicado). Se corrigió el prompt del análisis (versión 2026-12-08), sin cambiar los requisitos; la segunda corrida pasó 22/22. |
+| 2026-12-08 | La spec 011 cubre el pendiente del roadmap (§8): el admin corrige precios y retira productos sin editar el documento. Deja sin efecto, para el precio y el retiro, la línea "Editar a mano el catálogo extraído" de §7. |
