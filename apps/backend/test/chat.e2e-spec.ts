@@ -398,7 +398,9 @@ describe('Chat del consumidor (e2e, spec 006)', () => {
         send('[lento] dos'),
       ]);
       // El primero termina su respuesta lenta completa; el otro se rechaza.
-      expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+      expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([
+        200, 409,
+      ]);
       expect(
         await ctx.prisma.chatMessage.count({ where: { role: 'USER' } }),
       ).toBe(1);
