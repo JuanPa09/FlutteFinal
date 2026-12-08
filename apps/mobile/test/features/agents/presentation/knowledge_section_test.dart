@@ -229,6 +229,56 @@ void main() {
       expect(find.text('GTQ (detectada en la documentación)'), findsOneWidget);
     });
 
+    testWidgets(
+      'spec 011: la vista previa usa el catálogo vigente y avisa lo pendiente',
+      (tester) async {
+        serve(
+          withAnalysis(
+            salesAnalysis().copyWith(
+              productsPreview: const [
+                CatalogItem(
+                  key: 'vela',
+                  name: 'Vela',
+                  price: '45.00',
+                  corrected: true,
+                ),
+                CatalogItem(
+                  key: 'polen',
+                  name: 'Polen',
+                  price: '45.00',
+                  withdrawn: true,
+                ),
+                CatalogItem(
+                  key: 'miel',
+                  name: 'Miel',
+                  review: CatalogItemReview.duplicate,
+                ),
+              ],
+              catalogReview: const CatalogReview(duplicates: 1, waiting: 2),
+            ),
+          ),
+        );
+        await openDetail(tester);
+        expect(find.text('Precio corregido'), findsOneWidget);
+        expect(find.text('Retirado'), findsOneWidget);
+        expect(find.text('Posible duplicado'), findsOneWidget);
+        expect(find.text('Por confirmar'), findsOneWidget);
+        expect(
+          find.text(
+            'Revisa tu catálogo: 1 producto con precios distintos, '
+            '2 correcciones en espera.',
+          ),
+          findsOneWidget,
+        );
+        when(
+          () => agents.getCatalog('a1'),
+        ).thenAnswer((_) async => const Catalog(currency: 'GTQ'));
+        await tester.tap(find.text('Revisar el catálogo'));
+        await tester.pumpAndSettle();
+        expect(find.byType(CatalogScreen), findsOneWidget);
+      },
+    );
+
     testWidgets('"Ver catálogo completo" abre el catálogo', (tester) async {
       serve(withAnalysis(salesAnalysis()));
       await openDetail(tester);

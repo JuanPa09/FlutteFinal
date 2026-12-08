@@ -16,7 +16,7 @@
 ## App (`apps/mobile`)
 - [x] **T6** — Dominio y datos: `CatalogItem`, `WaitingCorrection`, `CatalogReview`, `parsePriceInput`, `UpdateCatalogItem`, DTOs, errores y atención nueva + tests · CA-4
 - [x] **T7** — Pantalla del catálogo: controlador con acciones, tarjetas, avisos, hoja "Corregir precio", duplicados, conflictos, en espera + tests · CA-1 a CA-14
-- [ ] **T8** — "Lo que aprendió el agente" y atención: vista previa vigente, aviso de revisión, textos de los motivos nuevos + tests · CA-9, RN-11.7
+- [x] **T8** — "Lo que aprendió el agente" y atención: vista previa vigente, aviso de revisión, textos de los motivos nuevos + tests · CA-9, RN-11.7
 
 ## Validación
 - [ ] **T9** — Integración en simulador, README, `validation.md`, todas las suites · todos

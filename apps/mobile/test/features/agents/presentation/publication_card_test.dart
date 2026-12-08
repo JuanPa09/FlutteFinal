@@ -4,10 +4,12 @@ import 'package:docagents/core/errors/failure.dart';
 import 'package:docagents/core/router/app_routes.dart';
 import 'package:docagents/features/agents/domain/entities/agent.dart';
 import 'package:docagents/features/agents/domain/entities/agent_analysis.dart';
+import 'package:docagents/features/agents/domain/entities/catalog.dart';
 import 'package:docagents/features/agents/domain/entities/publication.dart';
 import 'package:docagents/features/agents/domain/entities/source.dart';
 import 'package:docagents/features/agents/presentation/publication_messages.dart';
 import 'package:docagents/features/agents/presentation/screens/agent_form_screen.dart';
+import 'package:docagents/features/agents/presentation/screens/catalog_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -281,11 +283,14 @@ void main() {
           publication: readyToPublish.copyWith(
             failedSources: 2,
             pendingMcpServers: 1,
+            catalogReview: 2,
           ),
         ),
       );
       expect(find.text(failedSourcesWarning(2)), findsOneWidget);
       expect(find.text(pendingMcpWarning(1)), findsOneWidget);
+      // Spec 011 (P5): el catálogo por revisar avisa, pero no bloquea.
+      expect(find.text(catalogReviewWarning(2)), findsOneWidget);
       expect(tester.widget<FilledButton>(publishButton).onPressed, isNotNull);
     });
   });
@@ -408,6 +413,35 @@ void main() {
         expect(find.text('Elegir moneda'), findsOneWidget);
       },
     );
+
+    testWidgets('spec 011 (RN-11.7): motivos del catálogo con "Ver catálogo"', (
+      tester,
+    ) async {
+      when(
+        () => agents.getCatalog('a1'),
+      ).thenAnswer((_) async => const Catalog(currency: 'GTQ'));
+      await openDetail(
+        tester,
+        published(
+          attention: const [
+            AttentionReason.catalogReview,
+            AttentionReason.noProductsOffered,
+          ],
+        ),
+      );
+      expect(
+        find.text(attentionMessage(AttentionReason.catalogReview)),
+        findsOneWidget,
+      );
+      expect(
+        find.text(attentionMessage(AttentionReason.noProductsOffered)),
+        findsOneWidget,
+      );
+      expect(find.text('Ver catálogo'), findsNWidgets(2));
+      await tester.tap(find.text('Ver catálogo').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(CatalogScreen), findsOneWidget);
+    });
   });
 
   group('bloqueos de un Publicado (CA-18, CA-20)', () {
