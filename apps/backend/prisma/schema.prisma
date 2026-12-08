@@ -138,9 +138,11 @@ model Agent {
   publishedAt DateTime?
 
   /// Spec 005: consumidores que lo marcaron como favorito
-  favorites     Favorite[]
+  favorites          Favorite[]
   /// Spec 006: se borran con el agente (CA-22)
-  conversations Conversation[]
+  conversations      Conversation[]
+  /// Spec 011: correcciones del catálogo; pertenecen al agente, no al análisis (RN-11.2)
+  productCorrections ProductCorrection[]
 
   @@unique([ownerId, nameKey])
   @@index([ownerId, updatedAt])
@@ -336,4 +338,26 @@ model ChatUsage {
 
   @@id([userId, day])
   @@map("chat_usage")
+}
+
+// --- Spec 011: corrección del catálogo ---
+
+model ProductCorrection {
+  id             String   @id @default(uuid())
+  agentId        String
+  agent          Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  /// productKey(name): sin tildes, minúsculas y sin espacios repetidos (RN-11.2)
+  nameKey        String
+  /// Nombre visible al corregir: se muestra si el producto ya no aparece (CA-14)
+  name           String
+  /// null = sin corrección de precio (solo retirado)
+  price          Decimal? @db.Decimal(12, 2)
+  /// Precios que decía la documentación cuando el admin decidió ("60.00"), ordenados (CA-13, CA-15)
+  documentPrices String[] @default([])
+  withdrawn      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([agentId, nameKey])
+  @@map("product_corrections")
 }

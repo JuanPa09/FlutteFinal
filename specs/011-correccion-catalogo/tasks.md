@@ -7,7 +7,7 @@
 > la evaluación con Claude real (T10) tiene costo y se corre solo con aprobación.
 
 ## Backend (`apps/backend`)
-- [ ] **T1** — Prisma: `ProductCorrection` + migración; `productKey` a `core/catalog` (la ingesta la sigue usando igual) · RN-11.2
+- [x] **T1** — Prisma: `ProductCorrection` + migración; `productKey` a `core/catalog` (la ingesta la sigue usando igual) · RN-11.2
 - [ ] **T2** — `effectiveCatalog`: agrupar, aplicar correcciones, revisión (`DUPLICATE`, `CONFLICT`), en espera y resumen + tests · CA-1, CA-2, CA-7, CA-12 a CA-15, RN-11.8
 - [ ] **T3** — `GET /agents/:id/catalog` con la forma nueva y `PATCH /agents/:id/catalog/items` + e2e · CA-1 a CA-5, CA-7, CA-8, CA-10, CA-11, CA-14, CA-18, RN-11.4, RN-11.5
 - [ ] **T4** — Detalle del agente (vista previa vigente y `catalogReview`), atención `CATALOG_REVIEW` y `NO_PRODUCTS_OFFERED`, aviso al publicar + tests; e2e de correcciones a través de un nuevo análisis · CA-9, CA-12 a CA-15, RN-11.6, RN-11.7
