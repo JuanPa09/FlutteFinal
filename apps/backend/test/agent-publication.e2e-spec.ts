@@ -120,7 +120,7 @@ describe('Publicación (spec 004)', () => {
           { key: 'KNOWLEDGE', met: false, reason: 'NO_READY_SOURCES' },
           { key: 'IDLE', met: true, reason: null },
         ],
-        warnings: { failedSources: 0, pendingMcpServers: 0 },
+        warnings: { failedSources: 0, pendingMcpServers: 0, catalogReview: 0 },
         publishedAt: null,
         attention: [],
       });
@@ -141,6 +141,7 @@ describe('Publicación (spec 004)', () => {
       expect(body.publication.warnings).toEqual({
         failedSources: 0,
         pendingMcpServers: 1,
+        catalogReview: 0,
       });
     });
 

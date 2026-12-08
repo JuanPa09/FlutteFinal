@@ -1,13 +1,10 @@
 import {
   Agent,
-  AgentAnalysis,
   AgentStatus,
   AgentTone,
   AgentType,
   AnalysisStatus,
-  DetectedMcpServer,
   Prisma,
-  Product,
   Source,
   SourceStatus,
   SourceType,
@@ -21,6 +18,18 @@ import {
   PublicationView,
   publicationView,
 } from './publication.rules.js';
+import {
+  catalogProductMinimalSelect,
+  catalogProductSelect,
+  correctionSelect,
+  toCatalogProductInput,
+  toCorrectionInput,
+} from './products/catalog.types.js';
+import {
+  CatalogItem,
+  effectiveCatalog,
+  EffectiveCatalog,
+} from './products/effective-catalog.js';
 
 export interface SourceView {
   id: string;
@@ -62,18 +71,6 @@ export interface AgentConfigView {
   fallbackContact: string | null;
 }
 
-export interface ProductView {
-  id: string;
-  name: string;
-  /** Con 2 decimales como texto: nunca se pierde precisión en el camino. */
-  price: string;
-  currency: string | null;
-  description: string | null;
-  uses: string | null;
-  precautions: string | null;
-  possibleDuplicate: boolean;
-}
-
 export interface McpServerView {
   url: string;
   description: string;
@@ -96,8 +93,12 @@ export interface AnalysisView {
   currency: string | null;
   /** Ventas sin moneda: el admin debe elegirla (CA-21). */
   currencyRequired: boolean;
+  /** Productos que encontró el análisis (003, CA-10). */
   productCount: number;
-  productsPreview: ProductView[];
+  /** Spec 011: los primeros ítems del catálogo vigente. */
+  productsPreview: CatalogItem[];
+  /** Spec 011, CA-9, CA-13, CA-14: lo que el admin tiene pendiente en el catálogo. */
+  catalogReview: { duplicates: number; conflicts: number; waiting: number };
   mcpServers: McpServerView[];
   analyzedAt: Date | null;
 }
@@ -118,37 +119,46 @@ export const detailInclude = {
   sources: { orderBy: { createdAt: 'desc' } },
   currentAnalysis: {
     include: {
-      products: { orderBy: { position: 'asc' }, take: PREVIEW_PRODUCTS },
+      // Spec 011: todo el catálogo, para aplicar las correcciones y calcular la atención.
+      products: { select: catalogProductSelect, orderBy: { position: 'asc' } },
       mcpServers: true,
       _count: { select: { products: true } },
     },
   },
+  productCorrections: { select: correctionSelect },
 } satisfies Prisma.AgentInclude;
 
 /** Hasta 20 fuentes por agente (RN-2.6): leer sus estados es barato (plan 004 §9). */
 export const summaryInclude = {
   sources: { select: { status: true } },
-  currentAnalysis: { select: { suggestedType: true, detectedCurrency: true } },
+  currentAnalysis: {
+    select: {
+      suggestedType: true,
+      detectedCurrency: true,
+      // Spec 011 (RN-11.7): solo nombre y precio, para la atención (plan 011 §9).
+      products: { select: catalogProductMinimalSelect },
+    },
+  },
+  productCorrections: { select: correctionSelect },
 } satisfies Prisma.AgentInclude;
 
-type AgentWithDetail = Agent & {
-  sources: Source[];
-  currentAnalysis:
-    | (AgentAnalysis & {
-        products: Product[];
-        mcpServers: DetectedMcpServer[];
-        _count: { products: number };
-      })
-    | null;
-};
+type AgentWithDetail = Prisma.AgentGetPayload<{
+  include: typeof detailInclude;
+}>;
 
-type AgentWithSummary = Agent & {
-  sources: { status: SourceStatus }[];
-  currentAnalysis: {
-    suggestedType: AgentType;
-    detectedCurrency: string | null;
-  } | null;
-};
+type AgentWithSummary = Prisma.AgentGetPayload<{
+  include: typeof summaryInclude;
+}>;
+
+/** Spec 011: el catálogo vigente de un agente cargado con sus productos y correcciones. */
+function catalogOf(
+  agent: AgentWithSummary | AgentWithDetail,
+): EffectiveCatalog {
+  return effectiveCatalog(
+    agent.currentAnalysis?.products.map(toCatalogProductInput) ?? [],
+    agent.productCorrections.map(toCorrectionInput),
+  );
+}
 
 /** Nunca expone storageKey, mimeType ni el texto extraído (RN-2.7). */
 export function toSourceView(source: Source): SourceView {
@@ -161,19 +171,6 @@ export function toSourceView(source: Source): SourceView {
     sizeBytes: source.sizeBytes,
     url: source.url,
     createdAt: source.createdAt,
-  };
-}
-
-export function toProductView(product: Product): ProductView {
-  return {
-    id: product.id,
-    name: product.name,
-    price: product.price.toFixed(2),
-    currency: product.currency,
-    description: product.description,
-    uses: product.uses,
-    precautions: product.precautions,
-    possibleDuplicate: product.possibleDuplicate,
   };
 }
 
@@ -197,6 +194,7 @@ function currencyOf(
 function publicationInputOf(
   agent: AgentWithSummary | AgentWithDetail,
   allowedMcpServers: number,
+  catalog: EffectiveCatalog,
 ): PublicationInput {
   return {
     status: agent.status,
@@ -211,11 +209,12 @@ function publicationInputOf(
     currency: currencyOf(agent, agent.currentAnalysis),
     allowedMcpServers,
     publishedAt: agent.publishedAt,
+    catalog: catalog.summary,
   };
 }
 
 export function toSummary(agent: AgentWithSummary): AgentSummary {
-  const input = publicationInputOf(agent, 0);
+  const input = publicationInputOf(agent, 0, catalogOf(agent));
   return {
     id: agent.id,
     name: agent.name,
@@ -241,7 +240,10 @@ export function toConfigView(agent: Agent): AgentConfigView {
   };
 }
 
-export function toAnalysisView(agent: AgentWithDetail): AnalysisView {
+export function toAnalysisView(
+  agent: AgentWithDetail,
+  catalog: EffectiveCatalog = catalogOf(agent),
+): AnalysisView {
   const current = agent.currentAnalysis;
   const status: AnalysisView['status'] =
     agent.analysisStatus ?? (current ? 'READY' : 'NONE');
@@ -267,7 +269,12 @@ export function toAnalysisView(agent: AgentWithDetail): AnalysisView {
     currency,
     currencyRequired: effectiveType === 'SALES' && currency === null,
     productCount,
-    productsPreview: current?.products.map(toProductView) ?? [],
+    productsPreview: catalog.items.slice(0, PREVIEW_PRODUCTS),
+    catalogReview: {
+      duplicates: catalog.summary.duplicates,
+      conflicts: catalog.summary.conflicts,
+      waiting: catalog.summary.waiting,
+    },
     mcpServers:
       current?.mcpServers.map((m) => ({
         url: m.url,
@@ -282,7 +289,8 @@ export function toAnalysisView(agent: AgentWithDetail): AnalysisView {
 export function toDetail(agent: AgentWithDetail): AgentDetail {
   const allowedMcpServers =
     agent.currentAnalysis?.mcpServers.filter((m) => m.allowed).length ?? 0;
-  const input = publicationInputOf(agent, allowedMcpServers);
+  const catalog = catalogOf(agent);
+  const input = publicationInputOf(agent, allowedMcpServers, catalog);
   const publication = publicationView(input);
   return {
     id: agent.id,
@@ -297,7 +305,7 @@ export function toDetail(agent: AgentWithDetail): AgentDetail {
     attention: publication.attention,
     createdAt: agent.createdAt,
     sources: agent.sources.map(toSourceView),
-    analysis: toAnalysisView(agent),
+    analysis: toAnalysisView(agent, catalog),
     config: toConfigView(agent),
     publication,
   };
