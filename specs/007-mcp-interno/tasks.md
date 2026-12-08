@@ -7,7 +7,7 @@
 > falsos; la evaluación con Claude real (T10) tiene costo y se corre solo con aprobación.
 
 ## Backend (`apps/backend`)
-- [ ] **T1** — Dependencia `@modelcontextprotocol/sdk` 1.32.2; `CatalogToolsService`: búsqueda y detalle sobre el catálogo vigente + tests · CA-1 a CA-4, RN-7.1, RN-7.5
+- [x] **T1** — Dependencia `@modelcontextprotocol/sdk` 1.32.2; `CatalogToolsService`: búsqueda y detalle sobre el catálogo vigente + tests · CA-1 a CA-4, RN-7.1, RN-7.5
 - [ ] **T2** — Servidor MCP por agente (`createCatalogMcpServer`) y `McpClientFactory` en memoria + tests con un `Client` · CA-5 a CA-8, CA-17
 - [ ] **T3** — `/mcp/agents/:agentId` por Streamable HTTP sin sesión, con acceso por rol + e2e con el cliente del SDK · CA-16, CA-17
 - [ ] **T4** — Ciclo de herramientas en `ClaudeChatModel` (límite, `tool_choice: none`, errores, detener, actividad) + tests · CA-9 a CA-12
