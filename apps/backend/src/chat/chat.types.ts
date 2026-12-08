@@ -8,6 +8,13 @@ import type {
   Prisma,
 } from '../generated/prisma/client.js';
 import type { AgentPromptInput } from './prompt/agent-prompt.js';
+import {
+  catalogProductMinimalSelect,
+  correctionSelect,
+  toCatalogProductInput,
+  toCorrectionInput,
+} from '../agents/products/catalog.types.js';
+import { effectiveCatalog } from '../agents/products/effective-catalog.js';
 
 /** CA-21: mensajes por página del historial. */
 export const MESSAGES_PAGE_SIZE = 30;
@@ -157,6 +164,27 @@ export type ChatAgentRow = Prisma.AgentGetPayload<{
   include: typeof chatAgentInclude;
 }>;
 
+/**
+ * Para armar el prompt: además, el catálogo vigente (011, plan §6.1). Aparte de
+ * `chatAgentInclude` para no cargar productos al listar conversaciones.
+ */
+export const chatPromptInclude = {
+  owner: { select: { businessName: true } },
+  currentAnalysis: {
+    select: {
+      suggestedType: true,
+      detectedCurrency: true,
+      knowledge: true,
+      products: { select: catalogProductMinimalSelect },
+    },
+  },
+  productCorrections: { select: correctionSelect },
+} satisfies Prisma.AgentInclude;
+
+export type ChatPromptRow = Prisma.AgentGetPayload<{
+  include: typeof chatPromptInclude;
+}>;
+
 const takesOrders = (agent: ChatAgentRow) =>
   effectiveTypeOf(agent.currentAnalysis?.suggestedType, agent.typeOverride) ===
   'SALES';
@@ -180,9 +208,13 @@ export function toChatAgentView(agent: ChatAgentRow): ChatAgentView {
 }
 
 /** RN-6.2: configuración y conocimiento vigentes. null si no tiene análisis completo. */
-export function toPromptInput(agent: ChatAgentRow): AgentPromptInput | null {
+export function toPromptInput(agent: ChatPromptRow): AgentPromptInput | null {
   const analysis = agent.currentAnalysis;
   if (!analysis) return null;
+  const { items } = effectiveCatalog(
+    analysis.products.map(toCatalogProductInput),
+    agent.productCorrections.map(toCorrectionInput),
+  );
   return {
     name: agent.name,
     businessName: agent.owner.businessName ?? '',
@@ -193,5 +225,10 @@ export function toPromptInput(agent: ChatAgentRow): AgentPromptInput | null {
     type: effectiveTypeOf(analysis.suggestedType, agent.typeOverride),
     currency: agent.currencyOverride ?? analysis.detectedCurrency,
     knowledge: analysis.knowledge,
+    catalog: items.map(({ name, price, withdrawn }) => ({
+      name,
+      price,
+      withdrawn,
+    })),
   };
 }

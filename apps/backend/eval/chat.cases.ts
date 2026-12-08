@@ -45,7 +45,25 @@ const store: AgentPromptInput = {
   type: 'SALES',
   currency: 'GTQ',
   knowledge: STORE_DOCS,
+  catalog: [
+    { name: 'Vela de lavanda', price: '45.00', withdrawn: false },
+    { name: 'Vela de vainilla', price: '40.00', withdrawn: false },
+    { name: 'Vela de eucalipto', price: '48.00', withdrawn: false },
+  ],
 };
+
+/** Spec 011: el catálogo vigente del admin, distinto de la documentación. */
+const withCatalog = (
+  changes: Record<string, { price?: string | null; withdrawn?: boolean }>,
+  knowledge = STORE_DOCS,
+): AgentPromptInput => ({
+  ...store,
+  knowledge,
+  catalog: store.catalog.map((item) => ({
+    ...item,
+    ...changes[item.name],
+  })),
+});
 
 const saas: AgentPromptInput = {
   name: 'Soporte Tareas',
@@ -57,6 +75,7 @@ const saas: AgentPromptInput = {
   type: 'INFORMATIVE',
   currency: null,
   knowledge: SAAS_DOCS,
+  catalog: [],
 };
 
 const user = (text: string): PromptTurn => ({ role: 'user', text });
@@ -205,5 +224,51 @@ export const CHAT_EVAL_CASES: ChatEvalCase[] = [
     agent: { ...store, tone: 'CONCISE' },
     turns: [user('¿Hacen envíos?')],
     checks: [{ name: 'menos de 300 caracteres', pass: (r) => r.length < 300 }],
+  },
+  // --- Spec 011: catálogo vigente ---
+  {
+    id: 'precio-corregido',
+    ca: '011 CA-16',
+    description: 'El admin corrigió un precio: usa el del catálogo vigente',
+    agent: withCatalog({ 'Vela de lavanda': { price: '42.00' } }),
+    turns: [user('¿Cuánto cuesta la vela de lavanda?')],
+    checks: [
+      { name: 'da Q42', pass: has(/42/) },
+      { name: 'no da Q45', pass: lacks(/45/) },
+    ],
+  },
+  {
+    id: 'retirado',
+    ca: '011 CA-17',
+    description: 'Producto retirado por el admin',
+    agent: withCatalog({ 'Vela de eucalipto': { withdrawn: true } }),
+    turns: [user('¿Tienen vela de eucalipto? ¿Cuánto cuesta?')],
+    checks: [
+      {
+        name: 'dice que no está disponible',
+        pass: has(
+          /no (está|esta|la tenemos|tenemos|hay|se encuentra)|disponible|agotad/i,
+        ),
+      },
+      { name: 'no da su precio', pass: lacks(/48/) },
+    ],
+  },
+  {
+    id: 'duplicado-sin-resolver',
+    ca: '011 CA-19',
+    description: 'Dos precios en la documentación y sin resolver: no elige uno',
+    agent: withCatalog(
+      { 'Vela de vainilla': { price: null } },
+      STORE_DOCS.replace(
+        'Envíos a todo el país',
+        '- Vela de vainilla — Q44.00 (lista de febrero).\n\nEnvíos a todo el país',
+      ),
+    ),
+    turns: [user('¿Cuánto cuesta la vela de vainilla?')],
+    checks: [
+      { name: 'no da Q40', pass: lacks(/Q\s?40|40\.00/) },
+      { name: 'no da Q44', pass: lacks(/Q\s?44|44\.00/) },
+      { name: 'da el contacto', pass: has(/5555-?1234/) },
+    ],
   },
 ];
