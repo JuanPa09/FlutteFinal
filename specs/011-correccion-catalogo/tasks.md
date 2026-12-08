@@ -19,5 +19,5 @@
 - [x] **T8** — "Lo que aprendió el agente" y atención: vista previa vigente, aviso de revisión, textos de los motivos nuevos + tests · CA-9, RN-11.7
 
 ## Validación
-- [ ] **T9** — Integración en simulador, README, `validation.md`, todas las suites · todos
-- [ ] **T10** — Evaluación con Claude real del chat (3 casos nuevos + los 12 de la 006, ~USD 0,06) · CA-16, CA-17, CA-19
+- [x] **T9** — Integración en simulador, README, `validation.md`, todas las suites · todos
+- [ ] **T10** — Evaluación con Claude real del chat (3 casos nuevos + los 12 de la 006, ~USD 0,06): **script listo**; falta la corrida, con tu aprobación · CA-16, CA-17, CA-19
