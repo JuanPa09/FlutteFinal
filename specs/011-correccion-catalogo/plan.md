@@ -1,7 +1,7 @@
 # Plan 011 — Corrección del catálogo
 
 - **Spec:** [spec.md](./spec.md) (Aprobada)
-- **Estado:** Borrador
+- **Estado:** Aprobado (2026-12-08)
 
 > Este documento describe CÓMO se implementa la spec. Debe cumplir con `CLAUDE.md`.
 
