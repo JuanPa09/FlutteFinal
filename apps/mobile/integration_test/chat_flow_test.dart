@@ -1,4 +1,4 @@
-// Prueba de punta a punta de la spec 006 en simulador contra el backend real, con el
+// Prueba de punta a punta de las specs 006 y 007 en simulador contra el backend real, con el
 // modelo falso (AI_PROVIDER=fake, sin costo). El comportamiento real de Claude se valida
 // con la evaluación (`npm run eval:chat`).
 //
@@ -133,6 +133,15 @@ void main() {
     );
     await tester.tap(find.text('Cancelar'));
     await tester.pump(const Duration(milliseconds: 500));
+
+    // Spec 007, CA-1, CA-9: el agente consulta el catálogo con el MCP interno.
+    await send(tester, '[buscar lavanda]');
+    await waitFor(tester, find.text(catalogSearchLabel));
+    await waitFor(
+      tester,
+      richText('Encontré 1 producto: Vela de lavanda (Q45.00)'),
+    );
+    expect(find.text(catalogSearchLabel), findsNothing);
 
     // CA-17, CA-18: la conversación aparece en "Conversaciones".
     await tester.pageBack(); // chat → ficha

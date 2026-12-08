@@ -18,6 +18,6 @@
 - [x] **T7** — "Consultando el catálogo…" en el chat y en la prueba del admin + tests · CA-9
 
 ## Validación
-- [ ] **T8** — Integración en simulador (paso `[buscar …]`), prueba manual con MCP Inspector documentada, README · todos
+- [x] **T8** — Integración en simulador (paso `[buscar …]`), prueba manual con MCP Inspector documentada, README · todos
 - [ ] **T9** — `validation.md` y todas las suites · todos
 - [ ] **T10** — Evaluación con Claude real (casos nuevos con 60 productos + los 15 actuales, ~USD 0,15) · CA-1 a CA-4, CA-8, CA-10
