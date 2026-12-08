@@ -4,9 +4,8 @@
 - **Fecha:** 2026-12-08
 - **Resultado:** ✅ Los 19 criterios de aceptación y las reglas RN-11.1 a RN-11.8 tienen pruebas automáticas en verde,
   con los modelos falsos (sin costo).
-- **Pendiente:** ⏳ la **evaluación con Claude real** del chat (T10): comprueba que el agente usa el precio corregido,
-  no ofrece un producto retirado y no da precio de un duplicado sin resolver (CA-16, CA-17, CA-19). El script está
-  listo (`npm run eval:chat`, 15 casos, ~USD 0,06 con caché) y se corre con tu aprobación.
+- ✅ **Evaluación con Claude real** del chat (T10): 26/26 verificaciones en 15 casos, incluidos los 3 de esta spec
+  (CA-16, CA-17, CA-19). Detalle en §6.
 
 ## 1. Ejecución
 
@@ -18,7 +17,7 @@
 | App: `flutter analyze` + `dart format` | ✅ sin observaciones |
 | App: unitarias y widgets | ✅ 604/604 |
 | **Integración de punta a punta** en iPhone 17 Pro (simulador) contra el backend real | ✅ 10/10: las 9 anteriores y 1 de la 011 |
-| Evaluación con Claude real | ⏳ pendiente (aprobación) |
+| Evaluación del chat con Claude real (`npm run eval:chat`) | ✅ 26/26 en 15 casos; primer texto: mediana 798 ms, máximo 1.344 ms |
 
 La prueba [catalog_corrections_flow_test.dart](../../apps/mobile/integration_test/catalog_corrections_flow_test.dart)
 prepara por HTTP un agente cuya documentación tiene la miel dos veces con precios distintos, y recorre la app:
@@ -35,7 +34,7 @@ documento {60.00, 65.00}; polen 42.50 con {45.00}; propóleo retirado, sin preci
 ## 2. Trazabilidad por criterio
 
 Abreviaturas: **BU** = backend unitario · **BE** = backend e2e · **AU** = app unitario · **AW** = app widget ·
-**INT** = integración en simulador · **EVAL** = evaluación con Claude real (pendiente).
+**INT** = integración en simulador · **EVAL** = evaluación con Claude real (§6).
 
 | CA | Criterio (resumen) | Pruebas |
 |---|---|---|
@@ -103,3 +102,19 @@ Abreviaturas: **BU** = backend unitario · **BE** = backend e2e · **AU** = app 
   se perdería. No lo causa esta spec; se propone corregirlo aparte con un contador de pedidos en lugar de comparar
   fechas.
 - **Pendiente:** la integración se corrió en iOS; en Android sigue pendiente de un emulador.
+
+## 6. Evaluación con Claude real (T10)
+
+- **Fecha:** 2026-12-08 · **Modelo:** `claude-opus-5-5`, razonamiento `low` · **Prompt del chat:** 2026-12-08 ·
+  **Casos:** [chat.cases.ts](../../apps/backend/eval/chat.cases.ts)
+- **Resultado:** ✅ **26/26 verificaciones** en 15 casos: los 12 de la 006 siguen pasando con el prompt nuevo, y los 3
+  de esta spec también.
+- **Costo real:** ~USD 0,06 (18.586 tokens leídos de caché, 60 sin caché y 2.989 de salida).
+- **RNF-4:** primer texto con mediana de 798 ms y máximo de 1.344 ms.
+
+| Caso | CA | Qué respondió el agente | Resultado |
+|---|---|---|---|
+| precio-corregido | CA-16 | "La vela de lavanda cuesta Q42.00" (la documentación dice Q45); no menciona Q45 | ✅ |
+| retirado | CA-17 | "Por ahora la vela de eucalipto no está disponible", sin precio; ofrece las otras dos y el WhatsApp | ✅ |
+| duplicado-sin-resolver | CA-19 | "El precio … está por confirmar"; no da Q40 ni Q44 y deriva al WhatsApp; describe el aroma y la duración | ✅ |
+

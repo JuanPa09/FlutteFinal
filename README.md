@@ -19,7 +19,7 @@ El proyecto se desarrolla con **Spec-Driven Development**. Empieza por:
 | [004](specs/004-configuracion-publicacion/) | Configuración y publicación | ✅ Implementada y validada ([validación](specs/004-configuracion-publicacion/validation.md)) |
 | [005](specs/005-catalogo-favoritos/) | Catálogo y favoritos | ✅ Implementada y validada ([validación](specs/005-catalogo-favoritos/validation.md)) |
 | [006](specs/006-chat/) | Chat con agente | ✅ Implementada y validada ([validación](specs/006-chat/validation.md)), incluida la evaluación con Claude real |
-| [011](specs/011-correccion-catalogo/) | Corrección del catálogo (va antes de la 007) | ✅ Implementada y validada ([validación](specs/011-correccion-catalogo/validation.md)); falta la evaluación con Claude real |
+| [011](specs/011-correccion-catalogo/) | Corrección del catálogo (va antes de la 007) | ✅ Implementada y validada ([validación](specs/011-correccion-catalogo/validation.md)), incluida la evaluación con Claude real |
 | 007–010 | Ver [mapa de features](specs/000-producto/spec.md#7-mapa-de-features) | Pendientes |
 
 ## Estructura

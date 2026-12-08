@@ -1,6 +1,6 @@
 # Spec 011 — Corrección del catálogo
 
-- **Estado:** Aprobada · **Implementada y validada** ([validation.md](./validation.md)); falta la evaluación con Claude real
+- **Estado:** Aprobada · **Implementada y validada** ([validation.md](./validation.md)), incluida la evaluación con Claude real
 - **Depende de:** 000 (Aprobada), 003 (Implementada), 004 (Implementada), 006 (Implementada)
 - **Se implementa antes de:** 007 (MCP interno), que expone el catálogo, y 008 (pedidos), que usa sus precios
 - **Última actualización:** 2026-12-08
@@ -155,3 +155,4 @@ Todas las propuestas se aceptaron y ya están incorporadas en la spec:
 | 2026-12-08 | Preguntas P1 a P5 resueltas e incorporadas (CA-19, RN-11.7 y RN-11.8 nuevos). Spec aprobada. |
 | 2026-12-08 | Aclaración al escribir el plan: un análisis que deja solo productos retirados → necesita atención (§6, RN-11.7). |
 | 2026-12-08 | Implementación completa (T1–T9). Los 19 CA validados con pruebas automáticas e integración en simulador; la evaluación con Claude real del chat (T10) queda lista para correr. |
+| 2026-12-08 | Evaluación con Claude real (T10): 26/26 verificaciones. Spec cerrada. |
