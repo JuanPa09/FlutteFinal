@@ -7,6 +7,7 @@ import {
   chatPromptInclude,
   ChatErrors,
   ChatMessageView,
+  messageInclude,
   toMessageView,
   toPromptInput,
 } from './chat.types.js';
@@ -180,6 +181,7 @@ export class ReplyService {
     return toMessageView(
       await this.prisma.chatMessage.findUniqueOrThrow({
         where: { id: messageId },
+        include: messageInclude,
       }),
     );
   }
@@ -259,7 +261,7 @@ export class ReplyService {
   ): void {
     this.hub.start(
       replyId,
-      async (onText, signal, onActivity) => {
+      async (onText, signal, onActivity, onProposal) => {
         // RN-6.2: configuración y conocimiento vigentes en este momento.
         const agent = await this.prisma.agent.findUnique({
           where: { id: agentId },
@@ -280,6 +282,7 @@ export class ReplyService {
           consumerId,
           conversationId,
           replyId,
+          onProposal,
         };
         return withAgentTools(this.mcp, context, (tools) =>
           this.model.streamReply(
@@ -323,6 +326,8 @@ export class ReplyService {
     const completedAt = new Date();
     if (outcome.status === 'FAILED') {
       await this.usage.release(reservation); // solo cuentan las que tienen respuesta
+      // Spec 008 (RN-6.7): de una respuesta fallida no queda nada, tampoco su propuesta.
+      await this.prisma.orderProposal.deleteMany({ where: { replyId } });
       await this.prisma.chatMessage.updateMany({
         where: { id: replyId },
         data: {
@@ -352,6 +357,7 @@ export class ReplyService {
     }
     const saved = await this.prisma.chatMessage.findUnique({
       where: { id: replyId },
+      include: messageInclude,
     });
     return saved ? toMessageView(saved) : null;
   }
@@ -368,6 +374,8 @@ export class ReplyService {
           sse.send('delta', { text: event.text });
         } else if (event.type === 'activity') {
           sse.send('activity', { state: event.activity });
+        } else if (event.type === 'proposal') {
+          sse.send('proposal', event.proposal);
         } else {
           this.sendFinal(sse, event.result);
           sse.end();
@@ -377,6 +385,7 @@ export class ReplyService {
     if (!subscription) {
       const saved = await this.prisma.chatMessage.findUnique({
         where: { id: replyId },
+        include: messageInclude,
       });
       this.sendFinal(sse, saved ? toMessageView(saved) : null);
       sse.end();
@@ -387,6 +396,8 @@ export class ReplyService {
     // Spec 007: al reanudar durante una consulta, la app muestra el aviso.
     if (subscription.activity === 'searching')
       sse.send('activity', { state: 'searching' });
+    // Spec 008: la propuesta que ya armó esta respuesta.
+    if (subscription.proposal) sse.send('proposal', subscription.proposal);
     // CA-8: desconectarse solo deja de escuchar; la respuesta sigue.
     sse.onClose(subscription.unsubscribe);
   }

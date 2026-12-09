@@ -92,20 +92,23 @@ export class TestChatService {
     const id = randomUUID();
     this.hub.start(
       id,
-      (onText, signal, onActivity) =>
+      (onText, signal, onActivity, onProposal) =>
         // CA-14 (spec 007): las mismas herramientas, también en Borrador.
-        withAgentTools(this.mcp, { kind: 'test', agentId }, (tools) =>
-          this.model.streamReply(
-            {
-              system: buildSystemPrompt(input),
-              messages: windowMessages(dto.messages),
-              userId: adminId,
-              tools,
-            },
-            onText,
-            signal,
-            onActivity,
-          ),
+        withAgentTools(
+          this.mcp,
+          { kind: 'test', agentId, onProposal },
+          (tools) =>
+            this.model.streamReply(
+              {
+                system: buildSystemPrompt(input),
+                messages: windowMessages(dto.messages),
+                userId: adminId,
+                tools,
+              },
+              onText,
+              signal,
+              onActivity,
+            ),
         ),
       async (outcome) => {
         if (outcome.status === 'FAILED') await this.usage.release(reservation);
@@ -119,6 +122,10 @@ export class TestChatService {
       }
       if (event.type === 'activity') {
         sse.send('activity', { state: event.activity });
+        return;
+      }
+      if (event.type === 'proposal') {
+        sse.send('proposal', event.proposal);
         return;
       }
       const { outcome } = event;

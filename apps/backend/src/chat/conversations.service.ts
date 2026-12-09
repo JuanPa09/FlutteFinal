@@ -8,6 +8,7 @@ import {
   MESSAGES_PAGE_SIZE,
   SNIPPET_LENGTH,
   toChatAgentView,
+  messageInclude,
   toMessageView,
 } from './chat.types.js';
 import { ReplyHub } from './reply-hub.js';
@@ -97,6 +98,7 @@ export class ConversationsService {
       where: { conversationId: conversation.id, ...older },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: MESSAGES_PAGE_SIZE + 1,
+      include: messageInclude,
     });
     const hasMore = page.length > MESSAGES_PAGE_SIZE;
     const messages = page.slice(0, MESSAGES_PAGE_SIZE).reverse();
