@@ -431,4 +431,71 @@ describe('Pedidos del admin (e2e)', () => {
     await advance(orders[1].id, 'pending').expect(200);
     expect((await confirm()).status).toBe(201);
   });
+
+  describe('el consumidor y el agente (CA-11, CA-13b, CA-14)', () => {
+    it('CA-11, CA-13b, CA-7: el consumidor ve el estado, el historial y el motivo', async () => {
+      const { id } = await seedOrder(ctx.prisma, consumerId, agentId);
+      await advance(id, 'pending').expect(200);
+      let { body } = await get(`/orders/${id}`, consumer).expect(200);
+      expect(body.status).toBe('confirmed');
+      expect(body.history.map((h: { status: string }) => h.status)).toEqual([
+        'pending',
+        'confirmed',
+      ]);
+      expect(body.cancelReason).toBeNull();
+
+      await cancel(id, 'confirmed', 'Se agotó la vela de lavanda').expect(200);
+      ({ body } = await get(`/orders/${id}`, consumer).expect(200));
+      expect(body).toMatchObject({
+        status: 'cancelled',
+        cancelReason: 'Se agotó la vela de lavanda',
+      });
+      expect(body.history.at(-1).status).toBe('cancelled');
+      const list = await get('/orders', consumer).expect(200);
+      expect(list.body.orders[0].status).toBe('cancelled');
+    });
+
+    it('CA-14: el agente informa cuántos pedidos sin entregar tiene', async () => {
+      await seedOrder(ctx.prisma, consumerId, agentId);
+      await seedOrder(ctx.prisma, consumerId, agentId, { status: 'CONFIRMED' });
+      await seedOrder(ctx.prisma, consumerId, agentId, { status: 'SHIPPED' });
+      await seedOrder(ctx.prisma, consumerId, agentId, { status: 'DELIVERED' });
+      await seedOrder(ctx.prisma, consumerId, agentId, {
+        status: 'CANCELLED',
+      });
+      const { body } = await get(`/agents/${agentId}`).expect(200);
+      expect(body.undeliveredOrders).toBe(3);
+      const empty = await get(`/agents/${secondAgentId}`).expect(200);
+      expect(empty.body.undeliveredOrders).toBe(0);
+    });
+
+    it('CA-14: al eliminar el agente, sus pedidos siguen visibles y se pueden avanzar', async () => {
+      const { id } = await seedOrder(ctx.prisma, consumerId, agentId);
+      await ctx.prisma.agent.update({
+        where: { id: agentId },
+        data: { status: 'DRAFT' },
+      });
+      await ctx
+        .http()
+        .delete(`/agents/${agentId}`)
+        .set('Authorization', `Bearer ${admin}`)
+        .expect(204);
+
+      const { body } = await get('/business/orders').expect(200);
+      expect(body.orders).toHaveLength(1);
+      expect(body.orders[0]).toMatchObject({
+        id,
+        agentId: null,
+        agentName: 'Velas',
+      });
+      expect(
+        (await get('/business/orders/pending-count').expect(200)).body,
+      ).toEqual({ pending: 1 });
+      await advance(id, 'pending').expect(200);
+      // El filtro por un agente eliminado ya no aplica.
+      await get(`/business/orders?agentId=${agentId}`).expect(404);
+      // El consumidor también lo sigue viendo.
+      await get(`/orders/${id}`, consumer).expect(200);
+    });
+  });
 });

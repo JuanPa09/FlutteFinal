@@ -110,6 +110,8 @@ export interface AgentDetail extends AgentSummary {
   /** Spec 004 */
   config: AgentConfigView;
   publication: PublicationView;
+  /** Spec 009 (CA-14): pedidos Pendientes, Confirmados o Enviados; se avisa al eliminar. */
+  undeliveredOrders: number;
 }
 
 export const PREVIEW_PRODUCTS = 3;
@@ -126,6 +128,13 @@ export const detailInclude = {
     },
   },
   productCorrections: { select: correctionSelect },
+  _count: {
+    select: {
+      orders: {
+        where: { status: { in: ['PENDING', 'CONFIRMED', 'SHIPPED'] } },
+      },
+    },
+  },
 } satisfies Prisma.AgentInclude;
 
 /** Hasta 20 fuentes por agente (RN-2.6): leer sus estados es barato (plan 004 §9). */
@@ -308,6 +317,7 @@ export function toDetail(agent: AgentWithDetail): AgentDetail {
     analysis: toAnalysisView(agent, catalog),
     config: toConfigView(agent),
     publication,
+    undeliveredOrders: agent._count.orders,
   };
 }
 

@@ -93,6 +93,10 @@ export interface OrderView extends OrderSummaryView {
   note: string | null;
   /** CA-16: el contacto del negocio para pedir cambios, si el agente sigue existiendo. */
   fallbackContact: string | null;
+  /** Spec 009 (CA-7): cuándo pasó a cada estado. */
+  history: StatusChange[];
+  /** Spec 009 (CA-13b): el motivo que escribió el negocio, si se canceló. */
+  cancelReason: string | null;
 }
 
 export function toOrderSummary(order: Order): OrderSummaryView {
@@ -129,6 +133,8 @@ export function toOrderView(
     address: order.address,
     note: order.note,
     fallbackContact,
+    history: statusHistory(order),
+    cancelReason: order.cancelReason,
   };
 }
 
@@ -137,11 +143,8 @@ export interface BusinessOrderSummaryView extends OrderSummaryView {
   customerName: string;
 }
 
-/** Spec 009 (CA-5, CA-7, CA-13): el detalle del admin, con el historial y el motivo. */
-export interface BusinessOrderView extends Omit<OrderView, 'fallbackContact'> {
-  history: StatusChange[];
-  cancelReason: string | null;
-}
+/** Spec 009 (CA-5, CA-7, CA-13): el detalle del admin; el contacto de respaldo no aplica. */
+export type BusinessOrderView = Omit<OrderView, 'fallbackContact'>;
 
 export const toBusinessOrderSummary = (
   order: Order,
@@ -154,11 +157,7 @@ export function toBusinessOrderView(
   order: Order & { items: OrderItem[] },
 ): BusinessOrderView {
   const { fallbackContact: _, ...view } = toOrderView(order, null);
-  return {
-    ...view,
-    history: statusHistory(order),
-    cancelReason: order.cancelReason,
-  };
+  return view;
 }
 
 /** Errores de las specs 008 y 009 con los textos de la app. */
