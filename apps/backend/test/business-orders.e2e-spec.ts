@@ -223,4 +223,212 @@ describe('Pedidos del admin (e2e)', () => {
       await ctx.http().get('/business/orders').expect(401);
     });
   });
+
+  const post = (path: string, body: object, token = admin) =>
+    ctx.http().post(path).set('Authorization', `Bearer ${token}`).send(body);
+  const advance = (id: string, from: string, token = admin) =>
+    post(`/business/orders/${id}/advance`, { from }, token);
+  const cancel = (id: string, from: string, reason: string, token = admin) =>
+    post(`/business/orders/${id}/cancel`, { from, reason }, token);
+
+  describe('avanzar (CA-8 a CA-10, CA-12)', () => {
+    it('CA-8, RN-9.3: Pendiente → Confirmado → Enviado → Entregado, con la fecha de cada uno', async () => {
+      const { id } = await seedOrder(ctx.prisma, consumerId, agentId);
+      for (const [from, to] of [
+        ['pending', 'confirmed'],
+        ['confirmed', 'shipped'],
+        ['shipped', 'delivered'],
+      ]) {
+        const { body } = await advance(id, from).expect(200);
+        expect(body.status).toBe(to);
+        expect(body.history.at(-1).status).toBe(to);
+      }
+      const saved = await ctx.prisma.order.findUniqueOrThrow({ where: { id } });
+      expect(saved.confirmedAt).not.toBeNull();
+      expect(saved.shippedAt).not.toBeNull();
+      expect(saved.deliveredAt).not.toBeNull();
+      // RN-9.2: Entregado es final.
+      const { body } = await advance(id, 'delivered').expect(409);
+      expect(body.code).toBe('ORDER_STATUS_CHANGED');
+      expect(body.details.order.status).toBe('delivered');
+    });
+
+    it('CA-10: repetir la misma acción no avanza dos veces', async () => {
+      const { id } = await seedOrder(ctx.prisma, consumerId, agentId);
+      await advance(id, 'pending').expect(200);
+      const { body } = await advance(id, 'pending').expect(200);
+      expect(body.status).toBe('confirmed');
+    });
+
+    it('CA-10: un estado viejo no salta ni retrocede → 409 con el pedido actual', async () => {
+      const { id } = await seedOrder(ctx.prisma, consumerId, agentId, {
+        status: 'SHIPPED',
+        confirmedAt: minutesAgo(2),
+        shippedAt: minutesAgo(1),
+      });
+      const { body } = await advance(id, 'pending').expect(409);
+      expect(body.code).toBe('ORDER_STATUS_CHANGED');
+      expect(body.message).toBe('Este pedido ya está Enviado.');
+      expect(body.details.order).toMatchObject({ id, status: 'shipped' });
+      const saved = await ctx.prisma.order.findUniqueOrThrow({ where: { id } });
+      expect(saved.status).toBe('SHIPPED');
+    });
+
+    it('CA-10: varios avances a la vez desde el mismo estado → un solo Confirmado', async () => {
+      const { id } = await seedOrder(ctx.prisma, consumerId, agentId);
+      const responses = await Promise.all(
+        Array.from({ length: 8 }, () => advance(id, 'pending')),
+      );
+      expect(responses.map((r) => r.status)).toEqual(Array(8).fill(200));
+      expect(new Set(responses.map((r) => r.body.status))).toEqual(
+        new Set(['confirmed']),
+      );
+    });
+
+    it('ADR-0011: avanzar y cancelar a la vez → gana uno solo, sin mezclar estados', async () => {
+      for (let round = 0; round < 3; round++) {
+        const { id } = await seedOrder(ctx.prisma, consumerId, agentId);
+        const responses = await Promise.all(
+          Array.from({ length: 8 }, (_, i) =>
+            i % 2 ? advance(id, 'pending') : cancel(id, 'pending', 'Agotado'),
+          ),
+        );
+        const saved = await ctx.prisma.order.findUniqueOrThrow({
+          where: { id },
+        });
+        // Nunca las dos fechas: o se confirmó o se canceló.
+        expect(saved.confirmedAt === null || saved.cancelledAt === null).toBe(
+          true,
+        );
+        for (const r of responses) {
+          const status =
+            r.status === 200 ? r.body.status : r.body.details.order.status;
+          expect(status).toBe(saved.status.toLowerCase());
+        }
+      }
+    });
+
+    it('CA-12: se avanza aunque el agente esté despublicado o sea Informativo', async () => {
+      const { id } = await seedOrder(ctx.prisma, consumerId, agentId);
+      await ctx.prisma.agent.update({
+        where: { id: agentId },
+        data: { status: 'DRAFT', typeOverride: 'INFORMATIVE' },
+      });
+      await advance(id, 'pending').expect(200);
+    });
+
+    it('CA-15: el pedido de otro admin no se avanza ni se cancela', async () => {
+      const { id } = await seedOrder(ctx.prisma, consumerId, foreignAgentId);
+      await advance(id, 'pending').expect(404);
+      await cancel(id, 'pending', 'No').expect(404);
+      await advance(id, 'pending', consumer).expect(403);
+      const saved = await ctx.prisma.order.findUniqueOrThrow({ where: { id } });
+      expect(saved.status).toBe('PENDING');
+    });
+
+    it('un estado inválido → 400', async () => {
+      const { id } = await seedOrder(ctx.prisma, consumerId, agentId);
+      await advance(id, 'lost').expect(400);
+      await post(`/business/orders/${id}/advance`, {}).expect(400);
+    });
+  });
+
+  describe('cancelar (CA-13, CA-13c)', () => {
+    it.each(['pending', 'confirmed'])(
+      'CA-13: desde %s, con motivo; queda final',
+      async (from) => {
+        const { id } = await seedOrder(ctx.prisma, consumerId, agentId, {
+          status: from.toUpperCase() as 'PENDING' | 'CONFIRMED',
+        });
+        const { body } = await cancel(
+          id,
+          from,
+          '  Se agotó la vela de lavanda  ',
+        ).expect(200);
+        expect(body).toMatchObject({
+          status: 'cancelled',
+          cancelReason: 'Se agotó la vela de lavanda',
+        });
+        expect(body.history.at(-1).status).toBe('cancelled');
+        // Repetir responde lo mismo; avanzar ya no se puede.
+        await cancel(id, from, 'Otra vez').expect(200);
+        const saved = await ctx.prisma.order.findUniqueOrThrow({
+          where: { id },
+        });
+        expect(saved.cancelReason).toBe('Se agotó la vela de lavanda');
+        await advance(id, 'cancelled').expect(409);
+        await advance(id, from).expect(409);
+      },
+    );
+
+    it('CA-13c: un pedido Enviado no se cancela → 409', async () => {
+      const { id } = await seedOrder(ctx.prisma, consumerId, agentId, {
+        status: 'SHIPPED',
+      });
+      const { body } = await cancel(id, 'confirmed', 'Agotado').expect(409);
+      expect(body.details.order.status).toBe('shipped');
+      await cancel(id, 'shipped', 'Agotado').expect(409);
+    });
+
+    it.each([
+      ['vacío', '   '],
+      ['de más de 300 caracteres', 'x'.repeat(301)],
+    ])('CA-13: motivo %s → 400', async (_, reason) => {
+      const { id } = await seedOrder(ctx.prisma, consumerId, agentId);
+      const { body } = await cancel(id, 'pending', reason).expect(400);
+      expect(body.code).toBe('VALIDATION_ERROR');
+    });
+  });
+
+  it('RN-9.6: confirmar o cancelar libera el límite de 10 pendientes', async () => {
+    const orders = [];
+    for (let i = 0; i < 10; i++) {
+      orders.push(await seedOrder(ctx.prisma, consumerId, agentId));
+    }
+    const conversation = await ctx.prisma.conversation.create({
+      data: { consumerId, agentId },
+    });
+    const reply = await ctx.prisma.chatMessage.create({
+      data: {
+        conversationId: conversation.id,
+        role: 'ASSISTANT',
+        text: 'Listo',
+      },
+    });
+    const proposal = () =>
+      ctx.prisma.orderProposal.create({
+        data: {
+          conversationId: conversation.id,
+          replyId: reply.id,
+          agentId,
+          consumerId,
+          items: [
+            {
+              productKey: 'vela de lavanda',
+              name: 'Vela de lavanda',
+              quantity: 1,
+              unitPrice: '45.00',
+            },
+          ],
+          currency: 'GTQ',
+          total: '45.00',
+          expiresAt: new Date(Date.now() + 3600_000),
+        },
+      });
+    const confirm = async () =>
+      post(
+        '/orders',
+        {
+          proposalId: (await proposal()).id,
+          phone: '5555-1234',
+          address: 'Zona 1',
+        },
+        consumer,
+      );
+    expect((await (await confirm()).body).code).toBe('PENDING_LIMIT');
+    await cancel(orders[0].id, 'pending', 'Agotado').expect(200);
+    expect((await confirm()).status).toBe(201);
+    await advance(orders[1].id, 'pending').expect(200);
+    expect((await confirm()).status).toBe(201);
+  });
 });

@@ -11,7 +11,7 @@
   relleno; `confirm` guarda `ownerId` · CA-14, CA-15, RN-9.3
 - [x] **T2** — Reglas puras de transición e historial + tests · CA-7, CA-8, CA-10, CA-13, RN-9.1, RN-9.2
 - [x] **T3** — `business/orders`: lista con filtros, conteo de Pendientes y detalle + e2e · CA-1 a CA-5, CA-7, CA-15
-- [ ] **T4** — `business/orders`: avanzar y cancelar, condicionados al estado + e2e (concurrencia con mutación) ·
+- [x] **T4** — `business/orders`: avanzar y cancelar, condicionados al estado + e2e (concurrencia con mutación) ·
   CA-8 a CA-10, CA-12, CA-13, CA-13c, RN-9.6
 - [ ] **T5** — Consumidor y agente: historial y motivo en la vista de la 008; `get_order_status` con el motivo; regla
   8 del prompt; `undeliveredOrders` en el agente; el pedido de un agente eliminado sigue visible + e2e · CA-7, CA-11,

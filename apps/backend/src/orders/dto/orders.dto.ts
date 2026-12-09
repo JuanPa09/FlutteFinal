@@ -68,3 +68,19 @@ export class ListBusinessOrdersQueryDto extends ListOrdersQueryDto {
   @IsUUID('all', { message: 'El agente no es válido' })
   agentId?: string;
 }
+
+/** Spec 009 (ADR-0011): el estado que ve la app; el cambio solo se aplica si sigue igual. */
+export class AdvanceOrderDto {
+  @IsIn(ORDER_STATUS_VALUES, { message: 'El estado no es válido' })
+  from!: OrderStatusValue;
+}
+
+/** Spec 009 (CA-13): cancelar con un motivo que ve el consumidor. */
+export class CancelOrderDto extends AdvanceOrderDto {
+  @Transform(trim)
+  @IsString({ message: 'Escribe el motivo de la cancelación' })
+  @Length(1, 300, {
+    message: 'Escribe el motivo de la cancelación (hasta 300 caracteres)',
+  })
+  reason!: string;
+}

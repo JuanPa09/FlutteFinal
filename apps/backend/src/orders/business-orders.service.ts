@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../core/prisma/prisma.service.js';
 import type { OrderStatus, Prisma } from '../generated/prisma/client.js';
 import type { OrderStatusValue } from './dto/orders.dto.js';
+import { canCancel, nextStatus, transitionData } from './order-status.js';
 import {
   BusinessOrderSummaryView,
   BusinessOrderView,
@@ -86,5 +87,48 @@ export class BusinessOrdersService {
     });
     if (!order) throw OrderErrors.notFound();
     return toBusinessOrderView(order);
+  }
+
+  /**
+   * CA-8 a CA-10 (ADR-0011): avanza al siguiente estado solo si el pedido sigue en `from`.
+   * Si ya está en el siguiente, responde el pedido (repetir no avanza dos veces); si no, 409.
+   */
+  async advance(
+    ownerId: string,
+    orderId: string,
+    from: OrderStatusValue,
+  ): Promise<BusinessOrderView> {
+    const expected = from.toUpperCase() as OrderStatus;
+    const to = nextStatus(expected);
+    if (to) {
+      const { count } = await this.prisma.order.updateMany({
+        where: { id: orderId, ownerId, status: expected },
+        data: transitionData(to as 'CONFIRMED' | 'SHIPPED' | 'DELIVERED'),
+      });
+      if (count === 1) return this.get(ownerId, orderId);
+    }
+    const current = await this.get(ownerId, orderId);
+    if (to && current.status === to.toLowerCase()) return current;
+    throw OrderErrors.statusChanged(current);
+  }
+
+  /** CA-13, CA-13c (ADR-0011): solo desde Pendiente o Confirmado, si el pedido sigue en `from`. */
+  async cancel(
+    ownerId: string,
+    orderId: string,
+    from: OrderStatusValue,
+    reason: string,
+  ): Promise<BusinessOrderView> {
+    const expected = from.toUpperCase() as OrderStatus;
+    if (canCancel(expected)) {
+      const { count } = await this.prisma.order.updateMany({
+        where: { id: orderId, ownerId, status: expected },
+        data: { ...transitionData('CANCELLED'), cancelReason: reason },
+      });
+      if (count === 1) return this.get(ownerId, orderId);
+    }
+    const current = await this.get(ownerId, orderId);
+    if (current.status === 'cancelled') return current;
+    throw OrderErrors.statusChanged(current);
   }
 }

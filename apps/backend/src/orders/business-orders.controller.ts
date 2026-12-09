@@ -1,9 +1,23 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import type { AuthenticatedUser } from '../auth/decorators/current-user.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { BusinessOrdersService } from './business-orders.service.js';
-import { ListBusinessOrdersQueryDto } from './dto/orders.dto.js';
+import {
+  AdvanceOrderDto,
+  CancelOrderDto,
+  ListBusinessOrdersQueryDto,
+} from './dto/orders.dto.js';
 import type {
   BusinessOrderSummaryView,
   BusinessOrderView,
@@ -41,5 +55,29 @@ export class BusinessOrdersController {
     id: string,
   ): Promise<BusinessOrderView> {
     return this.orders.get(user.id, id);
+  }
+
+  /** CA-8 a CA-10 */
+  @Post(':id/advance')
+  @HttpCode(HttpStatus.OK)
+  advance(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', new ParseUUIDPipe({ exceptionFactory: OrderErrors.notFound }))
+    id: string,
+    @Body() dto: AdvanceOrderDto,
+  ): Promise<BusinessOrderView> {
+    return this.orders.advance(user.id, id, dto.from);
+  }
+
+  /** CA-13, CA-13c */
+  @Post(':id/cancel')
+  @HttpCode(HttpStatus.OK)
+  cancel(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', new ParseUUIDPipe({ exceptionFactory: OrderErrors.notFound }))
+    id: string,
+    @Body() dto: CancelOrderDto,
+  ): Promise<BusinessOrderView> {
+    return this.orders.cancel(user.id, id, dto.from, dto.reason);
   }
 }
