@@ -299,6 +299,7 @@ export class ReplyService {
         );
       },
       (outcome) => this.persist(replyId, conversationId, outcome, reservation),
+      { kind: 'chat', agentId },
     );
   }
 

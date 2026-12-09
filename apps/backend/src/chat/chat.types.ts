@@ -78,9 +78,15 @@ export const ChatErrors = {
 
 /** CA-7: lo que ve el consumidor cuando una respuesta falla. */
 export function failureMessage(code: string | null): string {
-  return code === 'AI_REFUSED'
-    ? 'El agente no puede responder a ese mensaje.'
-    : 'No pudimos generar la respuesta. Inténtalo de nuevo en unos minutos.';
+  switch (code) {
+    case 'AI_REFUSED':
+      return 'El agente no puede responder a ese mensaje.';
+    // Spec 012 (CA-5)
+    case 'AI_INVALID_REPLY':
+      return 'El agente no pudo responder. Intenta de nuevo.';
+    default:
+      return 'No pudimos generar la respuesta. Inténtalo de nuevo en unos minutos.';
+  }
 }
 
 // --- Vistas (campos explícitos, CA-28, CA-29) ---
