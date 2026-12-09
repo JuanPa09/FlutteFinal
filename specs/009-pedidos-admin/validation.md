@@ -94,7 +94,8 @@ estado en el `UPDATE`, fallan 5 pruebas, entre ellas esta.
   admin queda en su área y no ve la barra del consumidor.
 - **T11, el chip "Cancelado" queda fuera de la pantalla** en el teléfono: la fila de chips se desplaza en horizontal.
   La prueba lo hace visible antes de tocarlo; en la app es el comportamiento esperado de una fila desplazable.
-- **Pendiente:** la integración se corrió en iOS; en Android sigue pendiente de un emulador.
+- **Android (2026-12-09):** la integración completa también pasó en el emulador de Android (S23, Android 16, API 36):
+  12/12, con el código de la 012 ya en `main`.
 
 ## 6. Evaluación con Claude real (T12)
 

@@ -107,7 +107,8 @@ Abreviaturas: **BU** = backend unitario · **BE** = backend e2e · **AU** = app 
   se cuenta al empezar. Ahora verifica que la respuesta terminó `aborted` enseguida; la mutación lo confirma.
 - **T12, teclado del simulador:** el simulador empezó a mostrar el teclado en pantalla, que tapaba "Guardar" en la
   prueba de la 004. La prueba ahora cierra el teclado antes de tocar el botón; no era una regresión del código.
-- **Pendiente:** la integración se corrió en iOS; en Android sigue pendiente de un emulador.
+- **Android (2026-12-09):** la integración completa también pasó en el emulador de Android (S23, Android 16, API 36):
+  12/12, con el código de la 012 ya en `main`.
 
 ## 6. Evaluación con Claude real (T13)
 

@@ -91,4 +91,5 @@ Abreviaturas: **BU** = backend unitario · **BE** = backend e2e · **AU** = app 
 - **T3, prueba con fechas iguales:** dos favoritos marcados en el mismo milisegundo podían ordenarse distinto; la
   prueba fija las fechas.
 - **Pruebas de la 001 ajustadas** (T7): la pantalla provisional del consumidor fue reemplazada por Explorar.
-- **Pendiente:** la integración se corrió en iOS; en Android sigue pendiente de un emulador.
+- **Android (2026-12-09):** la integración completa también pasó en el emulador de Android (S23, Android 16, API 36):
+  12/12, con el código de la 012 ya en `main`.
