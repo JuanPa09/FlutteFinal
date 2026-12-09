@@ -44,7 +44,9 @@ export type ErrorCode =
   | 'PROPOSAL_CLOSED'
   | 'PROPOSAL_CHANGED'
   | 'AGENT_NOT_TAKING_ORDERS'
-  | 'PENDING_LIMIT';
+  | 'PENDING_LIMIT'
+  // Spec 009
+  | 'ORDER_STATUS_CHANGED';
 
 export interface ErrorBody {
   code: ErrorCode;

@@ -7,6 +7,7 @@ import type {
   OrderStatus,
 } from '../generated/prisma/client.js';
 import { orderNumberLabel, ProposalLine, subtotalOf } from './order-rules.js';
+import { StatusChange, statusHistory } from './order-status.js';
 
 /** Plan 008 §5. "expired" no se guarda: se calcula con `expiresAt` (CA-9). */
 export type ProposalStatusView =
@@ -131,7 +132,36 @@ export function toOrderView(
   };
 }
 
-/** Errores de la spec 008 con los textos de la app. */
+/** Spec 009 (CA-1): la fila del admin suma el nombre del consumidor. */
+export interface BusinessOrderSummaryView extends OrderSummaryView {
+  customerName: string;
+}
+
+/** Spec 009 (CA-5, CA-7, CA-13): el detalle del admin, con el historial y el motivo. */
+export interface BusinessOrderView extends Omit<OrderView, 'fallbackContact'> {
+  history: StatusChange[];
+  cancelReason: string | null;
+}
+
+export const toBusinessOrderSummary = (
+  order: Order,
+): BusinessOrderSummaryView => ({
+  ...toOrderSummary(order),
+  customerName: order.customerName,
+});
+
+export function toBusinessOrderView(
+  order: Order & { items: OrderItem[] },
+): BusinessOrderView {
+  const { fallbackContact: _, ...view } = toOrderView(order, null);
+  return {
+    ...view,
+    history: statusHistory(order),
+    cancelReason: order.cancelReason,
+  };
+}
+
+/** Errores de las specs 008 y 009 con los textos de la app. */
 export const OrderErrors = {
   notFound: () =>
     new AppException(
@@ -171,6 +201,21 @@ export const OrderErrors = {
       'AGENT_NOT_TAKING_ORDERS',
       'Este agente ya no toma pedidos.',
       HttpStatus.CONFLICT,
+    ),
+  /** Spec 009: filtro por un agente que no existe o es de otro admin. */
+  agentNotFound: () =>
+    new AppException(
+      'NOT_FOUND',
+      'No encontramos este agente',
+      HttpStatus.NOT_FOUND,
+    ),
+  /** Spec 009 (CA-10, CA-13c): el pedido ya cambió; se responde el actual. */
+  statusChanged: (order: BusinessOrderView) =>
+    new AppException(
+      'ORDER_STATUS_CHANGED',
+      `Este pedido ya está ${ORDER_STATUS_LABELS[order.status.toUpperCase() as OrderStatus]}.`,
+      HttpStatus.CONFLICT,
+      { order },
     ),
   /** RN-8.6 */
   pendingLimit: (max: number) =>

@@ -1,5 +1,6 @@
 import { Transform } from 'class-transformer';
 import {
+  IsIn,
   IsOptional,
   IsString,
   IsUUID,
@@ -45,4 +46,25 @@ export class ListOrdersQueryDto {
   @IsOptional()
   @IsUUID('all', { message: 'El cursor no es válido' })
   before?: string;
+}
+
+/** Spec 009: los estados como los ve la app. */
+export const ORDER_STATUS_VALUES = [
+  'pending',
+  'confirmed',
+  'shipped',
+  'delivered',
+  'cancelled',
+] as const;
+export type OrderStatusValue = (typeof ORDER_STATUS_VALUES)[number];
+
+/** Spec 009 (CA-1, CA-2): lista del admin con filtros. */
+export class ListBusinessOrdersQueryDto extends ListOrdersQueryDto {
+  @IsOptional()
+  @IsIn(ORDER_STATUS_VALUES, { message: 'El estado no es válido' })
+  status?: OrderStatusValue;
+
+  @IsOptional()
+  @IsUUID('all', { message: 'El agente no es válido' })
+  agentId?: string;
 }
