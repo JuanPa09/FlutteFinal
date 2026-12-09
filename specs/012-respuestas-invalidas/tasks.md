@@ -6,7 +6,7 @@
 > cubre. Un commit por tarea. Todo se prueba con el modelo falso; no hay evaluación con Claude real (plan §8).
 
 ## Backend (`apps/backend`)
-- [ ] **T1** — `control-marks.ts`: `ControlMarkFilter` y `stripControlMarks` + unitarias (incluye todos los cortes
+- [x] **T1** — `control-marks.ts`: `ControlMarkFilter` y `stripControlMarks` + unitarias (incluye todos los cortes
   posibles de fragmentos) · CA-1, CA-2, RN-12.1
 - [ ] **T2** — `ReplyHub`: filtro por intento, un reintento si queda vacío y sin propuesta, `AI_INVALID_REPLY`, uso
   sumado y registro + unitarias · CA-3 a CA-8, RN-12.2

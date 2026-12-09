@@ -1,7 +1,7 @@
 # Plan 012 — Protección contra respuestas inválidas del modelo
 
 - **Spec:** [spec.md](./spec.md) (Aprobada)
-- **Estado:** Borrador
+- **Estado:** Aprobado
 
 > Este documento describe CÓMO se implementa la spec. Debe cumplir con `CLAUDE.md`.
 
