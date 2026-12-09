@@ -63,6 +63,7 @@ _OrderSummaryDto _$OrderSummaryDtoFromJson(Map<String, dynamic> json) =>
       total: json['total'] as String,
       currency: json['currency'] as String,
       status: json['status'] as String,
+      customerName: json['customerName'] as String?,
     );
 
 Map<String, dynamic> _$OrderSummaryDtoToJson(_OrderSummaryDto instance) =>
@@ -76,7 +77,22 @@ Map<String, dynamic> _$OrderSummaryDtoToJson(_OrderSummaryDto instance) =>
       'total': instance.total,
       'currency': instance.currency,
       'status': instance.status,
+      'customerName': instance.customerName,
     };
+
+_OrderStatusChangeDto _$OrderStatusChangeDtoFromJson(
+  Map<String, dynamic> json,
+) => _OrderStatusChangeDto(
+  status: json['status'] as String,
+  at: DateTime.parse(json['at'] as String),
+);
+
+Map<String, dynamic> _$OrderStatusChangeDtoToJson(
+  _OrderStatusChangeDto instance,
+) => <String, dynamic>{
+  'status': instance.status,
+  'at': instance.at.toIso8601String(),
+};
 
 _OrdersPageDto _$OrdersPageDtoFromJson(Map<String, dynamic> json) =>
     _OrdersPageDto(
@@ -110,6 +126,12 @@ _OrderDto _$OrderDtoFromJson(Map<String, dynamic> json) => _OrderDto(
   address: json['address'] as String,
   note: json['note'] as String?,
   fallbackContact: json['fallbackContact'] as String?,
+  history:
+      (json['history'] as List<dynamic>?)
+          ?.map((e) => OrderStatusChangeDto.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+  cancelReason: json['cancelReason'] as String?,
 );
 
 Map<String, dynamic> _$OrderDtoToJson(_OrderDto instance) => <String, dynamic>{
@@ -128,4 +150,6 @@ Map<String, dynamic> _$OrderDtoToJson(_OrderDto instance) => <String, dynamic>{
   'address': instance.address,
   'note': instance.note,
   'fallbackContact': instance.fallbackContact,
+  'history': instance.history,
+  'cancelReason': instance.cancelReason,
 };

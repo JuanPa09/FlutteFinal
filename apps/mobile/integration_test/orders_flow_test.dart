@@ -97,7 +97,8 @@ void main() {
     await tester.tap(find.text(viewOrderLabel));
     await waitFor(tester, find.byType(OrderDetailScreen));
     await waitFor(tester, find.text('Zona 10, Ciudad de Guatemala'));
-    expect(find.text('Pendiente'), findsOneWidget);
+    // El chip y, desde la spec 009, el historial (CA-7).
+    expect(find.text('Pendiente'), findsNWidgets(2));
     expect(find.textContaining('2 × Vela de lavanda'), findsOneWidget);
     await tester.pageBack();
     await waitFor(tester, find.byType(ChatScreen));

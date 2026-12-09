@@ -12,6 +12,7 @@ import 'package:docagents/features/chat/data/chat_data_providers.dart';
 import 'package:docagents/features/chat/domain/repositories/chat_repository.dart';
 import 'package:docagents/features/orders/data/orders_data_providers.dart';
 import 'package:docagents/features/orders/domain/entities/order_entities.dart';
+import 'package:docagents/features/orders/domain/repositories/business_orders_repository.dart';
 import 'package:docagents/features/orders/domain/repositories/orders_repository.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,6 +35,7 @@ Future<void> pumpApp(
   CatalogRepository? catalogRepository,
   ChatRepository? chatRepository,
   OrdersRepository? ordersRepository,
+  BusinessOrdersRepository? businessOrdersRepository,
   List<Override> overrides = const [],
   bool settle = true,
 
@@ -61,6 +63,9 @@ Future<void> pumpApp(
         ),
         ordersRepositoryProvider.overrideWithValue(
           ordersRepository ?? emptyOrdersRepository(),
+        ),
+        businessOrdersRepositoryProvider.overrideWithValue(
+          businessOrdersRepository ?? emptyBusinessOrdersRepository(),
         ),
         ...overrides,
       ],
@@ -109,5 +114,19 @@ MockOrdersRepository emptyOrdersRepository() {
   when(
     repository.deliveryDefaults,
   ).thenAnswer((_) async => const DeliveryDefaults());
+  return repository;
+}
+
+/// Spec 009: el admin sin pedidos.
+MockBusinessOrdersRepository emptyBusinessOrdersRepository() {
+  registerOrdersFallbacks();
+  final repository = MockBusinessOrdersRepository();
+  when(
+    () => repository.listOrders(
+      filter: any(named: 'filter'),
+      before: any(named: 'before'),
+    ),
+  ).thenAnswer((_) async => const OrdersPage(orders: []));
+  when(repository.pendingCount).thenAnswer((_) async => 0);
   return repository;
 }

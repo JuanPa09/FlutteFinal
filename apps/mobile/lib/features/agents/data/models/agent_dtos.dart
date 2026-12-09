@@ -103,6 +103,7 @@ abstract class AgentDetailDto with _$AgentDetailDto {
     @Default([]) List<String> attention,
     AgentConfigDto? config,
     PublicationDto? publication,
+    @Default(0) int undeliveredOrders,
   }) = _AgentDetailDto;
 
   const AgentDetailDto._();
@@ -125,6 +126,7 @@ abstract class AgentDetailDto with _$AgentDetailDto {
     attention: attention.map(attentionReasonFromApi).toList(),
     config: config?.toDomain() ?? AgentConfig.empty,
     publication: publication?.toDomain() ?? Publication.empty,
+    undeliveredOrders: undeliveredOrders,
   );
 }
 
@@ -420,7 +422,6 @@ abstract class RequirementDto with _$RequirementDto {
 abstract class PublicationWarningsDto with _$PublicationWarningsDto {
   const factory PublicationWarningsDto({
     @Default(0) int failedSources,
-    @Default(0) int pendingMcpServers,
     @Default(0) int catalogReview,
   }) = _PublicationWarningsDto;
 
@@ -447,7 +448,6 @@ abstract class PublicationDto with _$PublicationDto {
     canPublish: canPublish,
     requirements: requirements.map((r) => r.toDomain()).toList(),
     failedSources: warnings.failedSources,
-    pendingMcpServers: warnings.pendingMcpServers,
     catalogReview: warnings.catalogReview,
     publishedAt: publishedAt,
     attention: attention.map(attentionReasonFromApi).toList(),

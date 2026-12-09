@@ -315,7 +315,8 @@ mixin _$AgentDetail {
 
  String get id; String get name; AgentStatus get status; DateTime get createdAt; DateTime get updatedAt; List<Source> get sources; String? get description;/// Spec 003
  AgentType? get effectiveType; bool get processing; AgentAnalysis get analysis;/// Spec 004
- String? get avatarVersion; List<AttentionReason> get attention; AgentConfig get config; Publication get publication;
+ String? get avatarVersion; List<AttentionReason> get attention; AgentConfig get config; Publication get publication;/// Spec 009 (CA-14): pedidos Pendientes, Confirmados o Enviados.
+ int get undeliveredOrders;
 /// Create a copy of AgentDetail
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -326,16 +327,16 @@ $AgentDetailCopyWith<AgentDetail> get copyWith => _$AgentDetailCopyWithImpl<Agen
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentDetail&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other.sources, sources)&&(identical(other.description, description) || other.description == description)&&(identical(other.effectiveType, effectiveType) || other.effectiveType == effectiveType)&&(identical(other.processing, processing) || other.processing == processing)&&(identical(other.analysis, analysis) || other.analysis == analysis)&&(identical(other.avatarVersion, avatarVersion) || other.avatarVersion == avatarVersion)&&const DeepCollectionEquality().equals(other.attention, attention)&&(identical(other.config, config) || other.config == config)&&(identical(other.publication, publication) || other.publication == publication));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentDetail&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other.sources, sources)&&(identical(other.description, description) || other.description == description)&&(identical(other.effectiveType, effectiveType) || other.effectiveType == effectiveType)&&(identical(other.processing, processing) || other.processing == processing)&&(identical(other.analysis, analysis) || other.analysis == analysis)&&(identical(other.avatarVersion, avatarVersion) || other.avatarVersion == avatarVersion)&&const DeepCollectionEquality().equals(other.attention, attention)&&(identical(other.config, config) || other.config == config)&&(identical(other.publication, publication) || other.publication == publication)&&(identical(other.undeliveredOrders, undeliveredOrders) || other.undeliveredOrders == undeliveredOrders));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,name,status,createdAt,updatedAt,const DeepCollectionEquality().hash(sources),description,effectiveType,processing,analysis,avatarVersion,const DeepCollectionEquality().hash(attention),config,publication);
+int get hashCode => Object.hash(runtimeType,id,name,status,createdAt,updatedAt,const DeepCollectionEquality().hash(sources),description,effectiveType,processing,analysis,avatarVersion,const DeepCollectionEquality().hash(attention),config,publication,undeliveredOrders);
 
 @override
 String toString() {
-  return 'AgentDetail(id: $id, name: $name, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, sources: $sources, description: $description, effectiveType: $effectiveType, processing: $processing, analysis: $analysis, avatarVersion: $avatarVersion, attention: $attention, config: $config, publication: $publication)';
+  return 'AgentDetail(id: $id, name: $name, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, sources: $sources, description: $description, effectiveType: $effectiveType, processing: $processing, analysis: $analysis, avatarVersion: $avatarVersion, attention: $attention, config: $config, publication: $publication, undeliveredOrders: $undeliveredOrders)';
 }
 
 
@@ -346,7 +347,7 @@ abstract mixin class $AgentDetailCopyWith<$Res>  {
   factory $AgentDetailCopyWith(AgentDetail value, $Res Function(AgentDetail) _then) = _$AgentDetailCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, AgentStatus status, DateTime createdAt, DateTime updatedAt, List<Source> sources, String? description, AgentType? effectiveType, bool processing, AgentAnalysis analysis, String? avatarVersion, List<AttentionReason> attention, AgentConfig config, Publication publication
+ String id, String name, AgentStatus status, DateTime createdAt, DateTime updatedAt, List<Source> sources, String? description, AgentType? effectiveType, bool processing, AgentAnalysis analysis, String? avatarVersion, List<AttentionReason> attention, AgentConfig config, Publication publication, int undeliveredOrders
 });
 
 
@@ -363,7 +364,7 @@ class _$AgentDetailCopyWithImpl<$Res>
 
 /// Create a copy of AgentDetail
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? status = null,Object? createdAt = null,Object? updatedAt = null,Object? sources = null,Object? description = freezed,Object? effectiveType = freezed,Object? processing = null,Object? analysis = null,Object? avatarVersion = freezed,Object? attention = null,Object? config = null,Object? publication = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? status = null,Object? createdAt = null,Object? updatedAt = null,Object? sources = null,Object? description = freezed,Object? effectiveType = freezed,Object? processing = null,Object? analysis = null,Object? avatarVersion = freezed,Object? attention = null,Object? config = null,Object? publication = null,Object? undeliveredOrders = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -379,7 +380,8 @@ as AgentAnalysis,avatarVersion: freezed == avatarVersion ? _self.avatarVersion :
 as String?,attention: null == attention ? _self.attention : attention // ignore: cast_nullable_to_non_nullable
 as List<AttentionReason>,config: null == config ? _self.config : config // ignore: cast_nullable_to_non_nullable
 as AgentConfig,publication: null == publication ? _self.publication : publication // ignore: cast_nullable_to_non_nullable
-as Publication,
+as Publication,undeliveredOrders: null == undeliveredOrders ? _self.undeliveredOrders : undeliveredOrders // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 /// Create a copy of AgentDetail
@@ -491,10 +493,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  AgentStatus status,  DateTime createdAt,  DateTime updatedAt,  List<Source> sources,  String? description,  AgentType? effectiveType,  bool processing,  AgentAnalysis analysis,  String? avatarVersion,  List<AttentionReason> attention,  AgentConfig config,  Publication publication)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  AgentStatus status,  DateTime createdAt,  DateTime updatedAt,  List<Source> sources,  String? description,  AgentType? effectiveType,  bool processing,  AgentAnalysis analysis,  String? avatarVersion,  List<AttentionReason> attention,  AgentConfig config,  Publication publication,  int undeliveredOrders)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AgentDetail() when $default != null:
-return $default(_that.id,_that.name,_that.status,_that.createdAt,_that.updatedAt,_that.sources,_that.description,_that.effectiveType,_that.processing,_that.analysis,_that.avatarVersion,_that.attention,_that.config,_that.publication);case _:
+return $default(_that.id,_that.name,_that.status,_that.createdAt,_that.updatedAt,_that.sources,_that.description,_that.effectiveType,_that.processing,_that.analysis,_that.avatarVersion,_that.attention,_that.config,_that.publication,_that.undeliveredOrders);case _:
   return orElse();
 
 }
@@ -512,10 +514,10 @@ return $default(_that.id,_that.name,_that.status,_that.createdAt,_that.updatedAt
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  AgentStatus status,  DateTime createdAt,  DateTime updatedAt,  List<Source> sources,  String? description,  AgentType? effectiveType,  bool processing,  AgentAnalysis analysis,  String? avatarVersion,  List<AttentionReason> attention,  AgentConfig config,  Publication publication)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  AgentStatus status,  DateTime createdAt,  DateTime updatedAt,  List<Source> sources,  String? description,  AgentType? effectiveType,  bool processing,  AgentAnalysis analysis,  String? avatarVersion,  List<AttentionReason> attention,  AgentConfig config,  Publication publication,  int undeliveredOrders)  $default,) {final _that = this;
 switch (_that) {
 case _AgentDetail():
-return $default(_that.id,_that.name,_that.status,_that.createdAt,_that.updatedAt,_that.sources,_that.description,_that.effectiveType,_that.processing,_that.analysis,_that.avatarVersion,_that.attention,_that.config,_that.publication);case _:
+return $default(_that.id,_that.name,_that.status,_that.createdAt,_that.updatedAt,_that.sources,_that.description,_that.effectiveType,_that.processing,_that.analysis,_that.avatarVersion,_that.attention,_that.config,_that.publication,_that.undeliveredOrders);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -532,10 +534,10 @@ return $default(_that.id,_that.name,_that.status,_that.createdAt,_that.updatedAt
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  AgentStatus status,  DateTime createdAt,  DateTime updatedAt,  List<Source> sources,  String? description,  AgentType? effectiveType,  bool processing,  AgentAnalysis analysis,  String? avatarVersion,  List<AttentionReason> attention,  AgentConfig config,  Publication publication)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  AgentStatus status,  DateTime createdAt,  DateTime updatedAt,  List<Source> sources,  String? description,  AgentType? effectiveType,  bool processing,  AgentAnalysis analysis,  String? avatarVersion,  List<AttentionReason> attention,  AgentConfig config,  Publication publication,  int undeliveredOrders)?  $default,) {final _that = this;
 switch (_that) {
 case _AgentDetail() when $default != null:
-return $default(_that.id,_that.name,_that.status,_that.createdAt,_that.updatedAt,_that.sources,_that.description,_that.effectiveType,_that.processing,_that.analysis,_that.avatarVersion,_that.attention,_that.config,_that.publication);case _:
+return $default(_that.id,_that.name,_that.status,_that.createdAt,_that.updatedAt,_that.sources,_that.description,_that.effectiveType,_that.processing,_that.analysis,_that.avatarVersion,_that.attention,_that.config,_that.publication,_that.undeliveredOrders);case _:
   return null;
 
 }
@@ -547,7 +549,7 @@ return $default(_that.id,_that.name,_that.status,_that.createdAt,_that.updatedAt
 
 
 class _AgentDetail extends AgentDetail {
-  const _AgentDetail({required this.id, required this.name, required this.status, required this.createdAt, required this.updatedAt, required final  List<Source> sources, this.description, this.effectiveType, this.processing = false, this.analysis = AgentAnalysis.empty, this.avatarVersion, final  List<AttentionReason> attention = const [], this.config = AgentConfig.empty, this.publication = Publication.empty}): _sources = sources,_attention = attention,super._();
+  const _AgentDetail({required this.id, required this.name, required this.status, required this.createdAt, required this.updatedAt, required final  List<Source> sources, this.description, this.effectiveType, this.processing = false, this.analysis = AgentAnalysis.empty, this.avatarVersion, final  List<AttentionReason> attention = const [], this.config = AgentConfig.empty, this.publication = Publication.empty, this.undeliveredOrders = 0}): _sources = sources,_attention = attention,super._();
   
 
 @override final  String id;
@@ -578,6 +580,8 @@ class _AgentDetail extends AgentDetail {
 
 @override@JsonKey() final  AgentConfig config;
 @override@JsonKey() final  Publication publication;
+/// Spec 009 (CA-14): pedidos Pendientes, Confirmados o Enviados.
+@override@JsonKey() final  int undeliveredOrders;
 
 /// Create a copy of AgentDetail
 /// with the given fields replaced by the non-null parameter values.
@@ -589,16 +593,16 @@ _$AgentDetailCopyWith<_AgentDetail> get copyWith => __$AgentDetailCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgentDetail&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other._sources, _sources)&&(identical(other.description, description) || other.description == description)&&(identical(other.effectiveType, effectiveType) || other.effectiveType == effectiveType)&&(identical(other.processing, processing) || other.processing == processing)&&(identical(other.analysis, analysis) || other.analysis == analysis)&&(identical(other.avatarVersion, avatarVersion) || other.avatarVersion == avatarVersion)&&const DeepCollectionEquality().equals(other._attention, _attention)&&(identical(other.config, config) || other.config == config)&&(identical(other.publication, publication) || other.publication == publication));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgentDetail&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other._sources, _sources)&&(identical(other.description, description) || other.description == description)&&(identical(other.effectiveType, effectiveType) || other.effectiveType == effectiveType)&&(identical(other.processing, processing) || other.processing == processing)&&(identical(other.analysis, analysis) || other.analysis == analysis)&&(identical(other.avatarVersion, avatarVersion) || other.avatarVersion == avatarVersion)&&const DeepCollectionEquality().equals(other._attention, _attention)&&(identical(other.config, config) || other.config == config)&&(identical(other.publication, publication) || other.publication == publication)&&(identical(other.undeliveredOrders, undeliveredOrders) || other.undeliveredOrders == undeliveredOrders));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,name,status,createdAt,updatedAt,const DeepCollectionEquality().hash(_sources),description,effectiveType,processing,analysis,avatarVersion,const DeepCollectionEquality().hash(_attention),config,publication);
+int get hashCode => Object.hash(runtimeType,id,name,status,createdAt,updatedAt,const DeepCollectionEquality().hash(_sources),description,effectiveType,processing,analysis,avatarVersion,const DeepCollectionEquality().hash(_attention),config,publication,undeliveredOrders);
 
 @override
 String toString() {
-  return 'AgentDetail(id: $id, name: $name, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, sources: $sources, description: $description, effectiveType: $effectiveType, processing: $processing, analysis: $analysis, avatarVersion: $avatarVersion, attention: $attention, config: $config, publication: $publication)';
+  return 'AgentDetail(id: $id, name: $name, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, sources: $sources, description: $description, effectiveType: $effectiveType, processing: $processing, analysis: $analysis, avatarVersion: $avatarVersion, attention: $attention, config: $config, publication: $publication, undeliveredOrders: $undeliveredOrders)';
 }
 
 
@@ -609,7 +613,7 @@ abstract mixin class _$AgentDetailCopyWith<$Res> implements $AgentDetailCopyWith
   factory _$AgentDetailCopyWith(_AgentDetail value, $Res Function(_AgentDetail) _then) = __$AgentDetailCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, AgentStatus status, DateTime createdAt, DateTime updatedAt, List<Source> sources, String? description, AgentType? effectiveType, bool processing, AgentAnalysis analysis, String? avatarVersion, List<AttentionReason> attention, AgentConfig config, Publication publication
+ String id, String name, AgentStatus status, DateTime createdAt, DateTime updatedAt, List<Source> sources, String? description, AgentType? effectiveType, bool processing, AgentAnalysis analysis, String? avatarVersion, List<AttentionReason> attention, AgentConfig config, Publication publication, int undeliveredOrders
 });
 
 
@@ -626,7 +630,7 @@ class __$AgentDetailCopyWithImpl<$Res>
 
 /// Create a copy of AgentDetail
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? status = null,Object? createdAt = null,Object? updatedAt = null,Object? sources = null,Object? description = freezed,Object? effectiveType = freezed,Object? processing = null,Object? analysis = null,Object? avatarVersion = freezed,Object? attention = null,Object? config = null,Object? publication = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? status = null,Object? createdAt = null,Object? updatedAt = null,Object? sources = null,Object? description = freezed,Object? effectiveType = freezed,Object? processing = null,Object? analysis = null,Object? avatarVersion = freezed,Object? attention = null,Object? config = null,Object? publication = null,Object? undeliveredOrders = null,}) {
   return _then(_AgentDetail(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -642,7 +646,8 @@ as AgentAnalysis,avatarVersion: freezed == avatarVersion ? _self.avatarVersion :
 as String?,attention: null == attention ? _self._attention : attention // ignore: cast_nullable_to_non_nullable
 as List<AttentionReason>,config: null == config ? _self.config : config // ignore: cast_nullable_to_non_nullable
 as AgentConfig,publication: null == publication ? _self.publication : publication // ignore: cast_nullable_to_non_nullable
-as Publication,
+as Publication,undeliveredOrders: null == undeliveredOrders ? _self.undeliveredOrders : undeliveredOrders // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

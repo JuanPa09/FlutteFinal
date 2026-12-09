@@ -17,7 +17,6 @@ const ready = (
   hasSnapshot: true,
   effectiveType: 'INFORMATIVE',
   currency: null,
-  allowedMcpServers: 0,
   publishedAt: null,
   ...overrides,
 });
@@ -134,18 +133,11 @@ describe('requisitos para publicar (RN-4.4)', () => {
 });
 
 describe('avisos que no bloquean (CA-15)', () => {
-  it('cuenta las fuentes Con error y los MCP pendientes de aprobación', () => {
+  it('cuenta las fuentes Con error (los MCP ya no avisan: la 010 queda fuera del MVP)', () => {
     const view = publicationView(
-      ready({
-        sourceStatuses: ['READY', 'FAILED', 'FAILED'],
-        allowedMcpServers: 1,
-      }),
+      ready({ sourceStatuses: ['READY', 'FAILED', 'FAILED'] }),
     );
-    expect(view.warnings).toEqual({
-      failedSources: 2,
-      pendingMcpServers: 1,
-      catalogReview: 0,
-    });
+    expect(view.warnings).toEqual({ failedSources: 2, catalogReview: 0 });
     expect(view.canPublish).toBe(true);
   });
 });

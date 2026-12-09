@@ -132,6 +132,47 @@ void main() {
     expect(find.text(cancelNotice('WhatsApp 5555-1234')), findsOneWidget);
   });
 
+  testWidgets(
+    'spec 009 (CA-13b, CA-7): un pedido cancelado muestra el motivo y el historial',
+    (tester) async {
+      serveList(
+        (_) =>
+            OrdersPage(orders: [orderSummary(status: OrderStatus.cancelled)]),
+      );
+      when(() => orders.getOrder('o1')).thenAnswer(
+        (_) async => order(
+          summary: orderSummary(status: OrderStatus.cancelled),
+          cancelReason: 'Se agotó la vela de lavanda',
+          history: [
+            OrderStatusChange(
+              status: OrderStatus.pending,
+              at: DateTime.utc(2026, 12, 8, 16),
+            ),
+            OrderStatusChange(
+              status: OrderStatus.cancelled,
+              at: DateTime.utc(2026, 12, 9, 10),
+            ),
+          ],
+        ),
+      );
+      await openOrders(tester, size: const Size(400, 1400));
+      expect(find.text('Cancelado'), findsOneWidget);
+      await tester.tap(find.text('P-000001'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(cancelledByBusinessMessage('Se agotó la vela de lavanda')),
+        findsOneWidget,
+      );
+      expect(find.text('Historial'), findsOneWidget);
+      expect(find.text('Pendiente'), findsOneWidget);
+      // El chip y el historial.
+      expect(find.text('Cancelado'), findsNWidgets(2));
+      // Ya no aplica el aviso de "no se puede cancelar".
+      expect(find.text(cancelNotice('WhatsApp 5555-1234')), findsNothing);
+    },
+  );
+
   testWidgets('CA-16: sin contacto del negocio, un aviso general', (
     tester,
   ) async {

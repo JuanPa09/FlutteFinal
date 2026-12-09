@@ -9,6 +9,7 @@ import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../data/agents_data_providers.dart';
 import '../../domain/entities/agent.dart';
+import '../../domain/entities/agent_analysis.dart';
 import '../../domain/entities/source.dart';
 import '../agent_messages.dart';
 import '../behavior_labels.dart';
@@ -186,9 +187,7 @@ class _AgentDetailViewState extends ConsumerState<_AgentDetailView> {
     final confirmed = await showConfirmDialog(
       context,
       title: '¿Eliminar "${agent.name}"?',
-      message:
-          'Se eliminarán el agente y todas sus fuentes. '
-          'Esta acción no se puede deshacer.',
+      message: deleteAgentMessage(agent.undeliveredOrders),
       confirmLabel: 'Eliminar',
       destructive: true,
     );
@@ -310,6 +309,18 @@ class _AgentDetailViewState extends ConsumerState<_AgentDetailView> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push(AppRoutes.agentPreview(agent.id)),
               ),
+              // Spec 009 (CA-2): los pedidos de este agente.
+              if (agent.effectiveType == AgentType.sales ||
+                  agent.undeliveredOrders > 0)
+                ListTile(
+                  leading: const Icon(Icons.receipt_long_outlined),
+                  title: const Text(agentOrdersTileTitle),
+                  subtitle: Text(
+                    agentOrdersTileSubtitle(agent.undeliveredOrders),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(AppRoutes.agentOrders(agent.id)),
+                ),
               const Divider(height: 1),
               KnowledgeSection(agent: agent), // spec 003
               const Divider(height: 1),

@@ -48,7 +48,6 @@ abstract class Publication with _$Publication {
 
     /// CA-15: avisos que no bloquean.
     @Default(0) int failedSources,
-    @Default(0) int pendingMcpServers,
 
     /// Spec 011 (P5): duplicados y conflictos del catálogo sin resolver; no bloquean.
     @Default(0) int catalogReview,
@@ -66,6 +65,5 @@ abstract class Publication with _$Publication {
   List<PublicationRequirement> get missing =>
       requirements.where((r) => !r.met).toList();
 
-  bool get hasWarnings =>
-      failedSources > 0 || pendingMcpServers > 0 || catalogReview > 0;
+  bool get hasWarnings => failedSources > 0 || catalogReview > 0;
 }

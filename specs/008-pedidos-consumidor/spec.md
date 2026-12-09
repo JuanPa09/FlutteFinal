@@ -138,3 +138,4 @@ Todas las propuestas se aceptaron y ya están incorporadas en la spec:
 | 2026-12-08 | Preguntas P1 a P4 resueltas e incorporadas (CA-6b nuevo). Spec aprobada. |
 | 2026-12-08 | Implementación completa (T1–T10). Los 23 CA validados con pruebas automáticas e integración en simulador; la evaluación con Claude real (T11) queda lista para correr. |
 | 2026-12-08 | Evaluación con Claude real (T11): los 4 casos de pedidos pasan (9/9). |
+| 2026-12-08 | La 009 suma el estado **Cancelado** (con el motivo, que el consumidor ve en "Mis pedidos") y el historial de estados en el detalle (009, CA-7, CA-13b). |

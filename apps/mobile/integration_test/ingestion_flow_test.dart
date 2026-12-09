@@ -123,7 +123,7 @@ void main() {
       tester,
       find.text('https://mcp.tienda-natural.example/mcp'),
     );
-    expect(find.text('Pendiente de aprobación'), findsOneWidget);
+    expect(find.text('No se conecta en esta versión'), findsOneWidget);
     await scrollAndWait(tester, find.text('Lista'));
 
     // CA-12, CA-13: pasar a Informativo y volver a la sugerencia.

@@ -16,6 +16,7 @@ import {
   PROPOSAL_TTL_MS,
   RequestedItem,
 } from './order-rules.js';
+import { lastChangeAt } from './order-status.js';
 import {
   ORDER_STATUS_LABELS,
   proposalInclude,
@@ -179,6 +180,9 @@ export class OrderToolsService {
           number: orderNumberLabel(o.number),
           date: o.createdAt.toISOString().slice(0, 10),
           status: ORDER_STATUS_LABELS[o.status],
+          // Spec 009: cuándo cambió por última vez y, si se canceló, el motivo del negocio.
+          statusSince: lastChangeAt(o).toISOString().slice(0, 10),
+          ...(o.status === 'CANCELLED' && { cancelReason: o.cancelReason }),
           total: formatMoney(o.total.toFixed(2), o.currency),
           items: o.items.map((i) => `${i.quantity} × ${i.name}`),
         })),

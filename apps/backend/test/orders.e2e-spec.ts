@@ -7,6 +7,7 @@ import {
   validAdmin,
   validConsumer,
 } from './helpers.js';
+import { ownerOf } from './order-helpers.js';
 
 /** Spec 008, plan §5: confirmar, descartar y consultar pedidos (ADR-0010). */
 describe('Pedidos del consumidor (e2e)', () => {
@@ -144,6 +145,11 @@ describe('Pedidos del consumidor (e2e)', () => {
       where: { id },
     });
     expect(saved.status).toBe('CONFIRMED');
+    // Spec 009 (ADR-0011): el pedido guarda al admin dueño del agente.
+    const order = await ctx.prisma.order.findUniqueOrThrow({
+      where: { id: body.id },
+    });
+    expect(order.ownerId).toBe(await ownerOf(ctx.prisma, agentId));
 
     // RN-8.2: cambios posteriores del catálogo no tocan el pedido.
     await ctx.prisma.product.updateMany({ data: { price: '99.00' } });
@@ -365,6 +371,7 @@ describe('Pedidos del consumidor (e2e)', () => {
           data: {
             consumerId,
             agentId,
+            ownerId: await ownerOf(ctx.prisma, agentId),
             agentName: 'Velas Aurora',
             businessName: 'Tienda',
             status: i === 0 ? 'DELIVERED' : 'PENDING',

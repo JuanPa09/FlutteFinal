@@ -138,7 +138,7 @@ void main() {
             reason: RequirementReason.processing,
           ),
         ],
-        pendingMcpServers: 1,
+        failedSources: 1,
       );
       expect(publication.missing.single.key, RequirementKey.idle);
       expect(publication.hasWarnings, isTrue);

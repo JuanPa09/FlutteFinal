@@ -59,6 +59,7 @@ export class OrdersService {
           select: {
             status: true,
             name: true,
+            ownerId: true,
             owner: { select: { businessName: true } },
           },
         });
@@ -104,6 +105,8 @@ export class OrdersService {
           data: {
             consumerId,
             agentId: proposal.agentId,
+            // Spec 009 (ADR-0011): el admin sigue viendo el pedido si elimina el agente.
+            ownerId: agent.ownerId,
             agentName: agent.name,
             businessName: agent.owner.businessName ?? '',
             proposalId: proposal.id,

@@ -30,7 +30,7 @@ const publicationJson = {
     {'key': 'IDLE', 'met': false, 'reason': 'PROCESSING'},
     {'key': 'CURRENCY', 'met': false, 'reason': 'CURRENCY_MISSING'},
   ],
-  'warnings': {'failedSources': 1, 'pendingMcpServers': 2},
+  'warnings': {'failedSources': 1, 'catalogReview': 2},
   'publishedAt': null,
   'attention': <String>[],
 };
@@ -80,7 +80,7 @@ void main() {
       expect(publication.canPublish, isTrue);
       expect(publication.publishedAt, DateTime.utc(2026, 12, 1, 15));
       expect(publication.failedSources, 1);
-      expect(publication.pendingMcpServers, 2);
+      expect(publication.catalogReview, 2);
       expect(publication.missing.map((r) => (r.key, r.reason)), [
         (RequirementKey.idle, RequirementReason.processing),
         (RequirementKey.currency, RequirementReason.currencyMissing),

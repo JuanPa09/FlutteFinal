@@ -412,6 +412,9 @@ class _CatalogPreview extends StatelessWidget {
   }
 }
 
+/// Spec 003, CA-14 (enmendado por la 009, P4).
+const mcpNotConnectedLabel = 'No se conecta en esta versión';
+
 /// CA-14
 class _McpServers extends StatelessWidget {
   const _McpServers({required this.servers});
@@ -443,7 +446,7 @@ class _McpServers extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(
-                        server.allowed ? Icons.hourglass_empty : Icons.block,
+                        server.allowed ? Icons.link_off : Icons.block,
                         size: 16,
                         color: server.allowed
                             ? colors.onSurfaceVariant
@@ -453,7 +456,8 @@ class _McpServers extends StatelessWidget {
                       Expanded(
                         child: Text(
                           server.allowed
-                              ? 'Pendiente de aprobación'
+                              // Spec 009 (P4): la 010 queda fuera del MVP.
+                              ? mcpNotConnectedLabel
                               : 'No permitido: ${server.rejectionReason ?? ''}',
                           style: TextStyle(
                             color: server.allowed ? null : colors.error,

@@ -201,8 +201,6 @@ class _PublicationCardState extends ConsumerState<PublicationCard> {
       ),
     if (publication.failedSources > 0)
       _WarningRow(failedSourcesWarning(publication.failedSources)),
-    if (publication.pendingMcpServers > 0)
-      _WarningRow(pendingMcpWarning(publication.pendingMcpServers)),
     if (publication.catalogReview > 0)
       _WarningRow(catalogReviewWarning(publication.catalogReview)),
     const SizedBox(height: 12),

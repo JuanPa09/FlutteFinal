@@ -7,6 +7,7 @@ import type {
   OrderStatus,
 } from '../generated/prisma/client.js';
 import { orderNumberLabel, ProposalLine, subtotalOf } from './order-rules.js';
+import { StatusChange, statusHistory } from './order-status.js';
 
 /** Plan 008 §5. "expired" no se guarda: se calcula con `expiresAt` (CA-9). */
 export type ProposalStatusView =
@@ -69,6 +70,7 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   CONFIRMED: 'Confirmado',
   SHIPPED: 'Enviado',
   DELIVERED: 'Entregado',
+  CANCELLED: 'Cancelado',
 };
 
 export interface OrderSummaryView {
@@ -91,6 +93,10 @@ export interface OrderView extends OrderSummaryView {
   note: string | null;
   /** CA-16: el contacto del negocio para pedir cambios, si el agente sigue existiendo. */
   fallbackContact: string | null;
+  /** Spec 009 (CA-7): cuándo pasó a cada estado. */
+  history: StatusChange[];
+  /** Spec 009 (CA-13b): el motivo que escribió el negocio, si se canceló. */
+  cancelReason: string | null;
 }
 
 export function toOrderSummary(order: Order): OrderSummaryView {
@@ -127,10 +133,34 @@ export function toOrderView(
     address: order.address,
     note: order.note,
     fallbackContact,
+    history: statusHistory(order),
+    cancelReason: order.cancelReason,
   };
 }
 
-/** Errores de la spec 008 con los textos de la app. */
+/** Spec 009 (CA-1): la fila del admin suma el nombre del consumidor. */
+export interface BusinessOrderSummaryView extends OrderSummaryView {
+  customerName: string;
+}
+
+/** Spec 009 (CA-5, CA-7, CA-13): el detalle del admin; el contacto de respaldo no aplica. */
+export type BusinessOrderView = Omit<OrderView, 'fallbackContact'>;
+
+export const toBusinessOrderSummary = (
+  order: Order,
+): BusinessOrderSummaryView => ({
+  ...toOrderSummary(order),
+  customerName: order.customerName,
+});
+
+export function toBusinessOrderView(
+  order: Order & { items: OrderItem[] },
+): BusinessOrderView {
+  const { fallbackContact: _, ...view } = toOrderView(order, null);
+  return view;
+}
+
+/** Errores de las specs 008 y 009 con los textos de la app. */
 export const OrderErrors = {
   notFound: () =>
     new AppException(
@@ -170,6 +200,21 @@ export const OrderErrors = {
       'AGENT_NOT_TAKING_ORDERS',
       'Este agente ya no toma pedidos.',
       HttpStatus.CONFLICT,
+    ),
+  /** Spec 009: filtro por un agente que no existe o es de otro admin. */
+  agentNotFound: () =>
+    new AppException(
+      'NOT_FOUND',
+      'No encontramos este agente',
+      HttpStatus.NOT_FOUND,
+    ),
+  /** Spec 009 (CA-10, CA-13c): el pedido ya cambió; se responde el actual. */
+  statusChanged: (order: BusinessOrderView) =>
+    new AppException(
+      'ORDER_STATUS_CHANGED',
+      `Este pedido ya está ${ORDER_STATUS_LABELS[order.status.toUpperCase() as OrderStatus]}.`,
+      HttpStatus.CONFLICT,
+      { order },
     ),
   /** RN-8.6 */
   pendingLimit: (max: number) =>

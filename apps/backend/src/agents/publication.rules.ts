@@ -40,7 +40,6 @@ export interface PublicationView {
   /** CA-15: avisos que no bloquean. */
   warnings: {
     failedSources: number;
-    pendingMcpServers: number;
     /** Spec 011 (P5): duplicados y conflictos sin resolver; no bloquean. */
     catalogReview: number;
   };
@@ -59,8 +58,6 @@ export interface PublicationInput {
   hasSnapshot: boolean;
   effectiveType: AgentType | null;
   currency: string | null;
-  /** MCP detectados y permitidos: todos están pendientes de aprobación hasta la spec 010. */
-  allowedMcpServers: number;
   publishedAt: Date | null;
   /** Spec 011: resumen del catálogo vigente. */
   catalog?: { offered: number; duplicates: number; conflicts: number };
@@ -151,7 +148,6 @@ export function publicationView(input: PublicationInput): PublicationView {
     requirements,
     warnings: {
       failedSources: count(input.sourceStatuses, 'FAILED'),
-      pendingMcpServers: input.allowedMcpServers,
       catalogReview: catalogReview(input),
     },
     publishedAt: input.publishedAt,

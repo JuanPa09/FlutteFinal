@@ -50,13 +50,6 @@ String failedSourcesWarning(int count) => count == 1
     ? '1 fuente con error no forma parte del conocimiento del agente.'
     : '$count fuentes con error no forman parte del conocimiento del agente.';
 
-/// CA-15
-String pendingMcpWarning(int count) => count == 1
-    ? 'Se publicará sin conectarse al servidor MCP detectado (pendiente de '
-          'aprobación).'
-    : 'Se publicará sin conectarse a los $count servidores MCP detectados '
-          '(pendientes de aprobación).';
-
 /// Spec 011 (P5): no bloquea publicar.
 String catalogReviewWarning(int count) => count == 1
     ? '1 producto del catálogo tiene el precio por revisar.'

@@ -8,13 +8,18 @@ const emptyOrdersMessage =
     'Los pedidos se hacen desde el chat con un agente que toma pedidos.';
 const moreOrdersLabel = 'Ver más pedidos';
 
-/// RN-8.1
+/// RN-8.1; Cancelado es de la spec 009.
 String orderStatusLabel(OrderStatus status) => switch (status) {
   OrderStatus.pending => 'Pendiente',
   OrderStatus.confirmed => 'Confirmado',
   OrderStatus.shipped => 'Enviado',
   OrderStatus.delivered => 'Entregado',
+  OrderStatus.cancelled => 'Cancelado',
 };
+
+/// Spec 009 (CA-13b)
+String cancelledByBusinessMessage(String reason) =>
+    'El negocio canceló este pedido. Motivo: $reason';
 
 /// CA-16
 String cancelNotice(String? contact) => contact == null
