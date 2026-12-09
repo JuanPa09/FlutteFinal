@@ -19,5 +19,5 @@
 
 ## Validación
 - [x] **T8** — Integración en simulador (paso `[buscar …]`), prueba manual con MCP Inspector documentada, README · todos
-- [ ] **T9** — `validation.md` y todas las suites · todos
-- [ ] **T10** — Evaluación con Claude real (casos nuevos con 60 productos + los 15 actuales, ~USD 0,15) · CA-1 a CA-4, CA-8, CA-10
+- [x] **T9** — `validation.md` y todas las suites · todos
+- [ ] **T10** — Evaluación con Claude real (4 casos nuevos con 60 productos + los 15 actuales; estimación sin caché ~USD 0,62): **script listo**; falta la corrida, con tu aprobación · CA-1 a CA-4, CA-8, CA-10
