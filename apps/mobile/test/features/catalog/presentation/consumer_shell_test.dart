@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:docagents/core/router/app_routes.dart';
+import 'package:docagents/features/agents/presentation/screens/agents_list_screen.dart';
 import 'package:docagents/features/catalog/presentation/screens/catalog_agent_screen.dart';
 import 'package:docagents/features/catalog/presentation/screens/explore_screen.dart';
 import 'package:docagents/features/catalog/presentation/screens/favorites_screen.dart';
@@ -115,6 +116,8 @@ void main() {
     appRouter(tester).go(AppRoutes.consumerFavorites);
     await tester.pumpAndSettle();
     expect(find.byType(FavoritesScreen), findsNothing);
-    expect(find.byType(NavigationBar), findsNothing);
+    // Spec 009: el admin tiene su propia barra (Agentes y Pedidos), no la del consumidor.
+    expect(find.byType(AgentsListScreen), findsOneWidget);
+    expect(find.text('Explorar'), findsNothing);
   });
 }

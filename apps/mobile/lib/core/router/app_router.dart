@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/agents/presentation/screens/admin_shell.dart';
 import '../../features/agents/presentation/screens/agent_behavior_screen.dart';
 import '../../features/agents/presentation/screens/agent_detail_screen.dart';
 import '../../features/agents/presentation/screens/agent_form_screen.dart';
@@ -19,6 +20,8 @@ import '../../features/catalog/presentation/screens/explore_screen.dart';
 import '../../features/catalog/presentation/screens/favorites_screen.dart';
 import '../../features/chat/presentation/screens/chat_screen.dart';
 import '../../features/chat/presentation/screens/conversations_screen.dart';
+import '../../features/orders/presentation/screens/business_order_detail_screen.dart';
+import '../../features/orders/presentation/screens/business_orders_screen.dart';
 import '../../features/orders/presentation/screens/order_detail_screen.dart';
 import '../../features/orders/presentation/screens/orders_screen.dart';
 import 'app_routes.dart';
@@ -46,41 +49,69 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.register,
         builder: (_, _) => const RegisterScreen(),
       ),
-      GoRoute(
-        path: AppRoutes.admin,
-        builder: (_, _) => const AgentsListScreen(),
-        routes: [
-          // Spec 002. "new" se declara antes que ":id" para que no lo capture.
-          GoRoute(
-            path: 'agents/new',
-            builder: (_, _) => const AgentFormScreen(),
-          ),
-          GoRoute(
-            path: 'agents/:id',
-            builder: (_, state) =>
-                AgentDetailScreen(agentId: state.pathParameters['id']!),
+      // Spec 009 (P1): barra inferior del admin con "Agentes" y "Pedidos".
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => AdminShell(navigationShell: shell),
+        branches: [
+          StatefulShellBranch(
             routes: [
               GoRoute(
-                path: 'edit',
-                builder: (_, state) =>
-                    AgentFormScreen(agentId: state.pathParameters['id']),
-              ),
-              GoRoute(
-                path: 'catalog',
-                builder: (_, state) =>
-                    CatalogScreen(agentId: state.pathParameters['id']!),
-              ),
-              GoRoute(
-                path: 'behavior',
-                builder: (_, state) =>
-                    AgentBehaviorScreen(agentId: state.pathParameters['id']!),
-              ),
-              GoRoute(
-                path: 'preview',
-                builder: (_, state) =>
-                    AgentPreviewScreen(agentId: state.pathParameters['id']!),
+                path: AppRoutes.admin,
+                builder: (_, _) => const AgentsListScreen(),
               ),
             ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.adminOrders,
+                builder: (_, _) => const BusinessOrdersScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+      // Spec 009: el detalle de un pedido, encima de la barra.
+      GoRoute(
+        path: '${AppRoutes.adminOrders}/:id',
+        builder: (_, state) =>
+            BusinessOrderDetailScreen(orderId: state.pathParameters['id']!),
+      ),
+      // Spec 002. Los agentes van encima de la barra. "new" se declara antes que ":id".
+      GoRoute(
+        path: '${AppRoutes.admin}/agents/new',
+        builder: (_, _) => const AgentFormScreen(),
+      ),
+      GoRoute(
+        path: '${AppRoutes.admin}/agents/:id',
+        builder: (_, state) =>
+            AgentDetailScreen(agentId: state.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'edit',
+            builder: (_, state) =>
+                AgentFormScreen(agentId: state.pathParameters['id']),
+          ),
+          GoRoute(
+            path: 'catalog',
+            builder: (_, state) =>
+                CatalogScreen(agentId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: 'behavior',
+            builder: (_, state) =>
+                AgentBehaviorScreen(agentId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: 'preview',
+            builder: (_, state) =>
+                AgentPreviewScreen(agentId: state.pathParameters['id']!),
+          ),
+          // Spec 009 (CA-2): los pedidos de este agente.
+          GoRoute(
+            path: 'orders',
+            builder: (_, state) =>
+                BusinessOrdersScreen(agentId: state.pathParameters['id']),
           ),
         ],
       ),
