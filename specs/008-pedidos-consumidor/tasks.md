@@ -7,7 +7,7 @@
 > modelos falsos; la evaluación con Claude real (T11) tiene costo y se corre solo con aprobación.
 
 ## Backend (`apps/backend`)
-- [ ] **T1** — Prisma: `OrderProposal`, `Order`, `OrderItem` y sus enums + migración · RN-8.1, RN-8.7
+- [x] **T1** — Prisma: `OrderProposal`, `Order`, `OrderItem` y sus enums + migración · RN-8.1, RN-8.7
 - [ ] **T2** — Reglas puras: armar una propuesta con el catálogo vigente y revalidarla al confirmar + tests · CA-3, CA-4, CA-7, RN-8.3
 - [ ] **T3** — MCP: contexto del servidor, `propose_order` y `get_order_status` + tests · CA-1, CA-3 a CA-5, CA-12, CA-17 a CA-19, CA-21, RN-8.6
 - [ ] **T4** — `/orders`: confirmar, descartar, lista, detalle y datos previos + e2e · CA-6 a CA-10, CA-6b, CA-13 a CA-16, CA-20, CA-22, RN-8.2, RN-8.6
