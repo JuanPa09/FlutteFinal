@@ -10,13 +10,18 @@ import 'dotenv/config';
 import 'reflect-metadata';
 import Anthropic from '@anthropic-ai/sdk';
 import { ConfigService } from '@nestjs/config';
+import type { AgentTools } from '../src/chat/model/chat-model.js';
 import { ClaudeChatModel } from '../src/chat/model/claude-chat.model.js';
+import { productKey } from '../src/core/catalog/product-key.js';
+import { CatalogTools } from '../src/mcp/catalog-tools.js';
+import type { CatalogToolsService } from '../src/mcp/catalog-tools.service.js';
+import { McpClientFactory } from '../src/mcp/mcp-client.factory.js';
 import {
   buildSystemPrompt,
   CHAT_PROMPT_VERSION,
   windowMessages,
 } from '../src/chat/prompt/agent-prompt.js';
-import { CHAT_EVAL_CASES } from './chat.cases.js';
+import { CHAT_EVAL_CASES, ChatEvalCase } from './chat.cases.js';
 
 /** Precios de Claude Opus 5.5 (USD por millón de tokens). */
 const PRICE_PER_MTOK = { input: 4, output: 20 };
@@ -30,6 +35,31 @@ const model =
   config.get<string>('ANTHROPIC_CHAT_MODEL') ||
   config.get<string>('ANTHROPIC_MODEL') ||
   'claude-opus-5-5';
+/**
+ * Spec 007: las mismas herramientas que en producción, con un MCP interno en memoria sobre el
+ * catálogo del caso. null si el agente no tiene catálogo (como un Informativo).
+ */
+async function toolsFor(c: ChatEvalCase): Promise<AgentTools | null> {
+  if (c.agent.type !== 'SALES' || c.agent.catalog.length === 0) return null;
+  const items = c.agent.catalog.map((item) => ({
+    key: productKey(item.name),
+    name: item.name,
+    price: item.price,
+    documentPrices: item.price ? [item.price] : [],
+    corrected: false,
+    withdrawn: item.withdrawn,
+    review: item.price === null ? ('DUPLICATE' as const) : ('NONE' as const),
+    currency: null,
+    description: c.details?.[item.name]?.description ?? null,
+    uses: c.details?.[item.name]?.uses ?? null,
+    precautions: null,
+  }));
+  const tools = new CatalogTools(() =>
+    Promise.resolve({ currency: c.agent.currency, items }),
+  );
+  return new McpClientFactory(tools as CatalogToolsService).connect('eval');
+}
+
 const usd = (input: number, output: number) =>
   (input * PRICE_PER_MTOK.input + output * PRICE_PER_MTOK.output) / 1_000_000;
 
@@ -40,12 +70,16 @@ async function estimate(): Promise<void> {
   try {
     const client = new Anthropic(apiKey ? { apiKey } : {});
     for (const c of CHAT_EVAL_CASES) {
+      const tools = await toolsFor(c);
       const { input_tokens } = await client.messages.countTokens({
         model,
         system: buildSystemPrompt(c.agent),
         messages: windowMessages(c.turns),
+        ...(tools && { tools: tools.definitions }),
       });
-      inputTokens += input_tokens;
+      await tools?.close();
+      // Con herramientas, cada consulta repite la entrada: se cuentan dos llamadas.
+      inputTokens += tools ? input_tokens * 2 : input_tokens;
     }
   } catch (error) {
     // Sin credenciales: aproximación por caracteres (~3,5 caracteres por token en español).
@@ -88,12 +122,25 @@ async function run(): Promise<void> {
     const started = Date.now();
     let firstText: number | null = null;
     let reply = '';
+    const used: string[] = [];
+    const opened = await toolsFor(c);
+    // Registra cada consulta para mostrarla y verificarla.
+    const tools: AgentTools | undefined = opened
+      ? {
+          ...opened,
+          call: (name, input, signal) => {
+            used.push(`${name}(${JSON.stringify(input)})`);
+            return opened.call(name, input, signal);
+          },
+        }
+      : undefined;
     try {
       const result = await claude.streamReply(
         {
           system: buildSystemPrompt(c.agent),
           messages: windowMessages(c.turns),
           userId: 'eval',
+          tools,
         },
         (delta) => {
           firstText ??= Date.now() - started;
@@ -105,16 +152,19 @@ async function run(): Promise<void> {
       inputTokens += result.usage?.inputTokens ?? 0;
       outputTokens += result.usage?.outputTokens ?? 0;
       cacheReadTokens += result.usage?.cacheReadTokens ?? 0;
+      if (used.length) console.log(`  Consultas: ${used.join(' · ')}`);
       console.log(`  Respuesta (${firstText} ms al primer texto):`);
       console.log(`  │ ${reply.trim().split('\n').join('\n  │ ')}`);
       for (const check of c.checks) {
-        const ok = check.pass(reply);
+        const ok = check.pass(reply, { toolCalls: used.length });
         if (!ok) failed++;
         console.log(`  ${ok ? '✓' : '✗'} ${check.name}`);
       }
     } catch (error) {
       failed += c.checks.length;
       console.log(`  ✗ error: ${(error as Error).message}`);
+    } finally {
+      await opened?.close();
     }
   }
 
