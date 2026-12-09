@@ -282,13 +282,11 @@ void main() {
         draft(
           publication: readyToPublish.copyWith(
             failedSources: 2,
-            pendingMcpServers: 1,
             catalogReview: 2,
           ),
         ),
       );
       expect(find.text(failedSourcesWarning(2)), findsOneWidget);
-      expect(find.text(pendingMcpWarning(1)), findsOneWidget);
       // Spec 011 (P5): el catálogo por revisar avisa, pero no bloquea.
       expect(find.text(catalogReviewWarning(2)), findsOneWidget);
       expect(tester.widget<FilledButton>(publishButton).onPressed, isNotNull);

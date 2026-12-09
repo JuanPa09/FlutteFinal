@@ -6,6 +6,7 @@ import 'package:docagents/features/agents/domain/entities/agent_analysis.dart';
 import 'package:docagents/features/agents/domain/entities/catalog.dart';
 import 'package:docagents/features/agents/domain/entities/source.dart';
 import 'package:docagents/features/agents/presentation/screens/catalog_screen.dart';
+import 'package:docagents/features/agents/presentation/widgets/knowledge_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -221,7 +222,7 @@ void main() {
       expect(find.text('Q 25,00'), findsOneWidget);
       expect(find.text('Q 48,50'), findsOneWidget);
       expect(find.text('Posible duplicado'), findsOneWidget);
-      expect(find.text('Pendiente de aprobación'), findsOneWidget);
+      expect(find.text(mcpNotConnectedLabel), findsOneWidget);
       expect(
         find.text('No permitido: Debe usar una conexión segura (https)'),
         findsOneWidget,

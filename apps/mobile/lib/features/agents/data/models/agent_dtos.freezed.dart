@@ -3558,7 +3558,7 @@ as String?,
 /// @nodoc
 mixin _$PublicationWarningsDto {
 
- int get failedSources; int get pendingMcpServers; int get catalogReview;
+ int get failedSources; int get catalogReview;
 /// Create a copy of PublicationWarningsDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3571,16 +3571,16 @@ $PublicationWarningsDtoCopyWith<PublicationWarningsDto> get copyWith => _$Public
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PublicationWarningsDto&&(identical(other.failedSources, failedSources) || other.failedSources == failedSources)&&(identical(other.pendingMcpServers, pendingMcpServers) || other.pendingMcpServers == pendingMcpServers)&&(identical(other.catalogReview, catalogReview) || other.catalogReview == catalogReview));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PublicationWarningsDto&&(identical(other.failedSources, failedSources) || other.failedSources == failedSources)&&(identical(other.catalogReview, catalogReview) || other.catalogReview == catalogReview));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,failedSources,pendingMcpServers,catalogReview);
+int get hashCode => Object.hash(runtimeType,failedSources,catalogReview);
 
 @override
 String toString() {
-  return 'PublicationWarningsDto(failedSources: $failedSources, pendingMcpServers: $pendingMcpServers, catalogReview: $catalogReview)';
+  return 'PublicationWarningsDto(failedSources: $failedSources, catalogReview: $catalogReview)';
 }
 
 
@@ -3591,7 +3591,7 @@ abstract mixin class $PublicationWarningsDtoCopyWith<$Res>  {
   factory $PublicationWarningsDtoCopyWith(PublicationWarningsDto value, $Res Function(PublicationWarningsDto) _then) = _$PublicationWarningsDtoCopyWithImpl;
 @useResult
 $Res call({
- int failedSources, int pendingMcpServers, int catalogReview
+ int failedSources, int catalogReview
 });
 
 
@@ -3608,10 +3608,9 @@ class _$PublicationWarningsDtoCopyWithImpl<$Res>
 
 /// Create a copy of PublicationWarningsDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? failedSources = null,Object? pendingMcpServers = null,Object? catalogReview = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? failedSources = null,Object? catalogReview = null,}) {
   return _then(_self.copyWith(
 failedSources: null == failedSources ? _self.failedSources : failedSources // ignore: cast_nullable_to_non_nullable
-as int,pendingMcpServers: null == pendingMcpServers ? _self.pendingMcpServers : pendingMcpServers // ignore: cast_nullable_to_non_nullable
 as int,catalogReview: null == catalogReview ? _self.catalogReview : catalogReview // ignore: cast_nullable_to_non_nullable
 as int,
   ));
@@ -3698,10 +3697,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int failedSources,  int pendingMcpServers,  int catalogReview)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int failedSources,  int catalogReview)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PublicationWarningsDto() when $default != null:
-return $default(_that.failedSources,_that.pendingMcpServers,_that.catalogReview);case _:
+return $default(_that.failedSources,_that.catalogReview);case _:
   return orElse();
 
 }
@@ -3719,10 +3718,10 @@ return $default(_that.failedSources,_that.pendingMcpServers,_that.catalogReview)
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int failedSources,  int pendingMcpServers,  int catalogReview)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int failedSources,  int catalogReview)  $default,) {final _that = this;
 switch (_that) {
 case _PublicationWarningsDto():
-return $default(_that.failedSources,_that.pendingMcpServers,_that.catalogReview);case _:
+return $default(_that.failedSources,_that.catalogReview);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -3739,10 +3738,10 @@ return $default(_that.failedSources,_that.pendingMcpServers,_that.catalogReview)
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int failedSources,  int pendingMcpServers,  int catalogReview)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int failedSources,  int catalogReview)?  $default,) {final _that = this;
 switch (_that) {
 case _PublicationWarningsDto() when $default != null:
-return $default(_that.failedSources,_that.pendingMcpServers,_that.catalogReview);case _:
+return $default(_that.failedSources,_that.catalogReview);case _:
   return null;
 
 }
@@ -3754,11 +3753,10 @@ return $default(_that.failedSources,_that.pendingMcpServers,_that.catalogReview)
 @JsonSerializable()
 
 class _PublicationWarningsDto implements PublicationWarningsDto {
-  const _PublicationWarningsDto({this.failedSources = 0, this.pendingMcpServers = 0, this.catalogReview = 0});
+  const _PublicationWarningsDto({this.failedSources = 0, this.catalogReview = 0});
   factory _PublicationWarningsDto.fromJson(Map<String, dynamic> json) => _$PublicationWarningsDtoFromJson(json);
 
 @override@JsonKey() final  int failedSources;
-@override@JsonKey() final  int pendingMcpServers;
 @override@JsonKey() final  int catalogReview;
 
 /// Create a copy of PublicationWarningsDto
@@ -3774,16 +3772,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PublicationWarningsDto&&(identical(other.failedSources, failedSources) || other.failedSources == failedSources)&&(identical(other.pendingMcpServers, pendingMcpServers) || other.pendingMcpServers == pendingMcpServers)&&(identical(other.catalogReview, catalogReview) || other.catalogReview == catalogReview));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PublicationWarningsDto&&(identical(other.failedSources, failedSources) || other.failedSources == failedSources)&&(identical(other.catalogReview, catalogReview) || other.catalogReview == catalogReview));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,failedSources,pendingMcpServers,catalogReview);
+int get hashCode => Object.hash(runtimeType,failedSources,catalogReview);
 
 @override
 String toString() {
-  return 'PublicationWarningsDto(failedSources: $failedSources, pendingMcpServers: $pendingMcpServers, catalogReview: $catalogReview)';
+  return 'PublicationWarningsDto(failedSources: $failedSources, catalogReview: $catalogReview)';
 }
 
 
@@ -3794,7 +3792,7 @@ abstract mixin class _$PublicationWarningsDtoCopyWith<$Res> implements $Publicat
   factory _$PublicationWarningsDtoCopyWith(_PublicationWarningsDto value, $Res Function(_PublicationWarningsDto) _then) = __$PublicationWarningsDtoCopyWithImpl;
 @override @useResult
 $Res call({
- int failedSources, int pendingMcpServers, int catalogReview
+ int failedSources, int catalogReview
 });
 
 
@@ -3811,10 +3809,9 @@ class __$PublicationWarningsDtoCopyWithImpl<$Res>
 
 /// Create a copy of PublicationWarningsDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? failedSources = null,Object? pendingMcpServers = null,Object? catalogReview = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? failedSources = null,Object? catalogReview = null,}) {
   return _then(_PublicationWarningsDto(
 failedSources: null == failedSources ? _self.failedSources : failedSources // ignore: cast_nullable_to_non_nullable
-as int,pendingMcpServers: null == pendingMcpServers ? _self.pendingMcpServers : pendingMcpServers // ignore: cast_nullable_to_non_nullable
 as int,catalogReview: null == catalogReview ? _self.catalogReview : catalogReview // ignore: cast_nullable_to_non_nullable
 as int,
   ));

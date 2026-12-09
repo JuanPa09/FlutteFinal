@@ -326,7 +326,6 @@ _PublicationWarningsDto _$PublicationWarningsDtoFromJson(
   Map<String, dynamic> json,
 ) => _PublicationWarningsDto(
   failedSources: (json['failedSources'] as num?)?.toInt() ?? 0,
-  pendingMcpServers: (json['pendingMcpServers'] as num?)?.toInt() ?? 0,
   catalogReview: (json['catalogReview'] as num?)?.toInt() ?? 0,
 );
 
@@ -334,7 +333,6 @@ Map<String, dynamic> _$PublicationWarningsDtoToJson(
   _PublicationWarningsDto instance,
 ) => <String, dynamic>{
   'failedSources': instance.failedSources,
-  'pendingMcpServers': instance.pendingMcpServers,
   'catalogReview': instance.catalogReview,
 };
 

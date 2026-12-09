@@ -202,7 +202,6 @@ function currencyOf(
 
 function publicationInputOf(
   agent: AgentWithSummary | AgentWithDetail,
-  allowedMcpServers: number,
   catalog: EffectiveCatalog,
 ): PublicationInput {
   return {
@@ -216,14 +215,13 @@ function publicationInputOf(
       agent.typeOverride,
     ),
     currency: currencyOf(agent, agent.currentAnalysis),
-    allowedMcpServers,
     publishedAt: agent.publishedAt,
     catalog: catalog.summary,
   };
 }
 
 export function toSummary(agent: AgentWithSummary): AgentSummary {
-  const input = publicationInputOf(agent, 0, catalogOf(agent));
+  const input = publicationInputOf(agent, catalogOf(agent));
   return {
     id: agent.id,
     name: agent.name,
@@ -296,10 +294,8 @@ export function toAnalysisView(
 }
 
 export function toDetail(agent: AgentWithDetail): AgentDetail {
-  const allowedMcpServers =
-    agent.currentAnalysis?.mcpServers.filter((m) => m.allowed).length ?? 0;
   const catalog = catalogOf(agent);
-  const input = publicationInputOf(agent, allowedMcpServers, catalog);
+  const input = publicationInputOf(agent, catalog);
   const publication = publicationView(input);
   return {
     id: agent.id,

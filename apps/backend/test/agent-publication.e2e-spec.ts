@@ -120,13 +120,13 @@ describe('Publicación (spec 004)', () => {
           { key: 'KNOWLEDGE', met: false, reason: 'NO_READY_SOURCES' },
           { key: 'IDLE', met: true, reason: null },
         ],
-        warnings: { failedSources: 0, pendingMcpServers: 0, catalogReview: 0 },
+        warnings: { failedSources: 0, catalogReview: 0 },
         publishedAt: null,
         attention: [],
       });
     });
 
-    it('RN-4.4: con descripción, conocimiento y moneda se puede publicar; los MCP solo avisan (CA-15)', async () => {
+    it('RN-4.4: con descripción, conocimiento y moneda se puede publicar; los MCP no avisan (CA-15, spec 009 P4)', async () => {
       await describeAgent();
       await uploadAndProcess(catalog);
 
@@ -138,9 +138,10 @@ describe('Publicación (spec 004)', () => {
         IDLE: null,
         CURRENCY: null,
       });
+      // El catálogo declara un MCP: se detecta (003), pero no se conecta ni avisa.
+      expect(body.analysis.mcpServers).toHaveLength(1);
       expect(body.publication.warnings).toEqual({
         failedSources: 0,
-        pendingMcpServers: 1,
         catalogReview: 0,
       });
     });

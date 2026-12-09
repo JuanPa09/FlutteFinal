@@ -16,7 +16,7 @@
 - [x] **T5** — Consumidor y agente: historial y motivo en la vista de la 008; `get_order_status` con el motivo; regla
   8 del prompt; `undeliveredOrders` en el agente; el pedido de un agente eliminado sigue visible + e2e · CA-7, CA-11,
   CA-13b, CA-14
-- [ ] **T6** — P4: los MCP detectados dicen "No se conecta en esta versión" y se quita su aviso al publicar (backend
+- [x] **T6** — P4: los MCP detectados dicen "No se conecta en esta versión" y se quita su aviso al publicar (backend
   y app) + tests · 003 CA-14, 004 CA-15
 
 ## App (`apps/mobile`)
