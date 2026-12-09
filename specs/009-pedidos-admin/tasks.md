@@ -30,7 +30,7 @@
   CA-2, CA-7, CA-11, CA-13b, CA-14
 
 ## Validación
-- [ ] **T11** — Integración en simulador (el admin confirma, envía y cancela), `validation.md`, README y estado de la
+- [x] **T11** — Integración en simulador (el admin confirma, envía y cancela), `validation.md`, README y estado de la
   spec · todos
-- [ ] **T12** — Evaluación con Claude real: caso `estado-cancelado`, con un motivo que intenta dar órdenes (~USD 0,02
-  ese caso solo; ~USD 0,30 la corrida completa), con tu aprobación · CA-13b
+- [x] **T12** — Evaluación con Claude real: caso `estado-cancelado`, con un motivo que intenta dar órdenes: 4/4, costo real ~USD 0,025
+  ([validación §6](./validation.md)) · CA-13b
