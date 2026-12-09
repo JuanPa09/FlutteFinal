@@ -24,6 +24,7 @@ El proyecto se desarrolla con **Spec-Driven Development**. Empieza por:
 | [008](specs/008-pedidos-consumidor/) | Pedidos (consumidor) | ✅ Implementada y validada ([validación](specs/008-pedidos-consumidor/validation.md)) |
 | [009](specs/009-pedidos-admin/) | Pedidos (admin) | ✅ Implementada y validada ([validación](specs/009-pedidos-admin/validation.md)), incluida la evaluación con Claude real |
 | 010 | MCP externo | ⏸️ Fuera del MVP ([spec 000](specs/000-producto/spec.md#9-fuera-de-alcance-del-mvp)) |
+| [012](specs/012-respuestas-invalidas/) | Protección contra respuestas inválidas del modelo | ✅ Implementada y validada ([validación](specs/012-respuestas-invalidas/validation.md)) |
 
 ## Estructura
 

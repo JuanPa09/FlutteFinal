@@ -62,6 +62,7 @@ Orden sugerido de implementación (cada fila tendrá su carpeta `specs/NNN-*`):
 | 009 | Pedidos (admin) | Admin | Ver pedidos de sus agentes y avanzar estados | 008 |
 | 010 | MCP externo | Admin/Consumidor | Conectar el agente a MCP declarados en la documentación. **Fuera del MVP** (2026-12-08). | 006 |
 | 011 | Corrección del catálogo | Admin | Corregir precios, resolver posibles duplicados y retirar productos; se mantiene tras cada análisis. **Se implementa antes de la 007.** | 006 |
+| 012 | Respuestas inválidas del modelo | Sistema | Que el consumidor nunca vea marcas internas del modelo; reintentar o fallar con "Reintentar" si la respuesta solo traía eso | 006 |
 
 ## 8. Requisitos no funcionales
 - **RNF-1 Seguridad:** las credenciales del LLM y de los MCP nunca llegan al dispositivo.
@@ -104,3 +105,4 @@ Resueltas en la revisión del 2026-11-19. Las specs de cada feature deben respet
 | 2026-12-08 | Mapa: se agrega la 011 (corrección del catálogo), pendiente del roadmap de la 003. Se numera al final para no renumerar las demás, pero va antes de la 007. |
 | 2026-12-08 | La 010 (MCP externo) sale del MVP por decisión del usuario. El MVP termina con la 009. Los MCP declarados se siguen detectando (003) pero no se conectan. |
 | 2026-12-08 | §6 y RN-0.4: el admin puede cancelar un pedido Pendiente o Confirmado, con motivo (decisión de la spec 009, P2). |
+| 2026-12-09 | Mapa: se agrega la 012 (respuestas inválidas del modelo), por un hallazgo de la evaluación de la 008. |

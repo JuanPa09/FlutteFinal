@@ -57,7 +57,9 @@ export type ChatFailureCode =
   | 'AI_REFUSED'
   | 'AI_ERROR'
   /** El servidor se reinició con la respuesta en curso (ADR-0008). */
-  | 'AI_INTERRUPTED';
+  | 'AI_INTERRUPTED'
+  /** Spec 012 (CA-5): dos veces seguidas la respuesta solo traía marcas internas o nada. */
+  | 'AI_INVALID_REPLY';
 
 export class ChatModelError extends Error {
   constructor(

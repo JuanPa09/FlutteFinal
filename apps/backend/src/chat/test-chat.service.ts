@@ -114,6 +114,7 @@ export class TestChatService {
         if (outcome.status === 'FAILED') await this.usage.release(reservation);
         return outcome;
       },
+      { kind: 'test', agentId },
     );
     const subscription = this.hub.subscribe(id, (event) => {
       if (event.type === 'delta') {
