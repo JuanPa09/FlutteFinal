@@ -1,7 +1,7 @@
 # Spec 000 — Visión del producto
 
 - **Estado:** Aprobada
-- **Última actualización:** 2026-12-01
+- **Última actualización:** 2026-12-08
 
 > Spec raíz. Define el producto completo a alto nivel y lo divide en features. Cada feature tendrá su propia spec detallada.
 
@@ -9,7 +9,7 @@
 Una app móvil que convierte cualquier documentación (archivos o páginas web) en un **agente conversacional**
 listo para que otras personas lo usen. El agente responde preguntas basándose en esa documentación, puede
 **tomar pedidos** cuando la documentación describe productos a la venta y puede **actuar en sistemas externos**
-cuando la documentación declara un servidor MCP.
+cuando la documentación declara un servidor MCP (esto último queda **fuera del MVP**, ver §9).
 
 ## 2. Problema
 Las empresas tienen su información repartida en catálogos, manuales y documentación web. Sus clientes no
@@ -26,7 +26,7 @@ encuentran respuestas rápido y crear un asistente propio exige conocimientos t�
 ## 4. Casos de uso de referencia
 1. **Tienda (agente de Ventas):** sube su catálogo con precios, usos y precauciones. Los consumidores preguntan y hacen pedidos por chat.
 2. **SaaS (agente Informativo):** registra la URL de su documentación. Sus clientes preguntan cosas como "¿dónde está la opción X?".
-3. **Aerolínea (Informativo + MCP externo):** su documentación declara un MCP. El agente consulta vuelos y reserva a través de él.
+3. **Aerolínea (Informativo + MCP externo):** su documentación declara un MCP. El agente consulta vuelos y reserva a través de él. *(Después del MVP: spec 010.)*
 
 ## 5. Tipos de agente
 | Tipo | Se asigna cuando… | Capacidades |
@@ -35,7 +35,7 @@ encuentran respuestas rápido y crear un asistente propio exige conocimientos t�
 | **Ventas** | La documentación describe productos con precio | Responder preguntas + crear pedidos |
 
 - **RN-0.1:** El sistema sugiere el tipo al procesar la documentación. El admin puede cambiar un agente de **Ventas a Informativo**, pero **no** de Informativo a Ventas.
-- **RN-0.2:** La conexión a un MCP externo es independiente del tipo: cualquier agente puede tenerla si su documentación la declara y el admin la aprueba.
+- **RN-0.2:** La conexión a un MCP externo es independiente del tipo: cualquier agente puede tenerla si su documentación la declara y el admin la aprueba. *(Después del MVP: spec 010.)*
 
 ## 6. Estados de un pedido
 `Pendiente → Confirmado → Enviado → Entregado`
@@ -58,7 +58,7 @@ Orden sugerido de implementación (cada fila tendrá su carpeta `specs/NNN-*`):
 | 007 | MCP interno | Sistema | Servidor MCP propio con herramientas de catálogo y pedidos | 006 |
 | 008 | Pedidos (consumidor) | Consumidor | Crear pedido desde el chat con confirmación; historial y detalle con estado | 007 |
 | 009 | Pedidos (admin) | Admin | Ver pedidos de sus agentes y avanzar estados | 008 |
-| 010 | MCP externo | Admin/Consumidor | Conectar el agente a MCP declarados en la documentación | 006 |
+| 010 | MCP externo | Admin/Consumidor | Conectar el agente a MCP declarados en la documentación. **Fuera del MVP** (2026-12-08). | 006 |
 | 011 | Corrección del catálogo | Admin | Corregir precios, resolver posibles duplicados y retirar productos; se mantiene tras cada análisis. **Se implementa antes de la 007.** | 006 |
 
 ## 8. Requisitos no funcionales
@@ -76,6 +76,7 @@ Orden sugerido de implementación (cada fila tendrá su carpeta `specs/NNN-*`):
 - Versión web de la app.
 - Rastrear un sitio web completo (se procesan solo las URLs que se registran).
 - Notificaciones push.
+- Conectar servidores MCP externos (spec 010). La 003 los sigue detectando en la documentación, pero no se conectan.
 
 ## 10. Reglas generales del producto
 Resueltas en la revisión del 2026-11-19. Las specs de cada feature deben respetarlas.
@@ -88,7 +89,7 @@ Resueltas en la revisión del 2026-11-19. Las specs de cada feature deben respet
 | **RN-0.9** | El consumidor **no puede cancelar** pedidos en el MVP. | 008 |
 | **RN-0.10** | Hay **una conversación continua** por consumidor y agente, que se guarda y se puede reiniciar. | 006 |
 | **RN-0.11** | "Mis pedidos" muestra **solo pedidos de agentes de Ventas**. Las acciones en MCP externos se quedan en el sistema externo. | 008, 010 |
-| **RN-0.12** | Un MCP externo puede ser **público o usar un token** que configura el admin. OAuth queda fuera del MVP. | 010 |
+| **RN-0.12** | Un MCP externo puede ser **público o usar un token** que configura el admin. OAuth queda fuera del MVP. *(La 010 entera queda fuera del MVP.)* | 010 |
 | **RN-0.13** | Si se **actualiza la documentación** de un agente publicado, se reprocesa y el agente sigue publicado. El tipo se vuelve a sugerir, pero si el admin lo dejó como Informativo, se respeta. | 003, 004 |
 | **RN-0.14** | El nombre de la app es **DocAgents**. | — |
 
@@ -99,3 +100,4 @@ Resueltas en la revisión del 2026-11-19. Las specs de cada feature deben respet
 | 2026-11-19 | Preguntas abiertas resueltas y convertidas en reglas RN-0.6 a RN-0.14. Spec aprobada. |
 | 2026-12-01 | Mapa: la conversación de prueba del admin pasa de la 004 a la 006 (decisión de la spec 004). |
 | 2026-12-08 | Mapa: se agrega la 011 (corrección del catálogo), pendiente del roadmap de la 003. Se numera al final para no renumerar las demás, pero va antes de la 007. |
+| 2026-12-08 | La 010 (MCP externo) sale del MVP por decisión del usuario. El MVP termina con la 009. Los MCP declarados se siguen detectando (003) pero no se conectan. |

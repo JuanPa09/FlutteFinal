@@ -22,7 +22,8 @@ El proyecto se desarrolla con **Spec-Driven Development**. Empieza por:
 | [011](specs/011-correccion-catalogo/) | Corrección del catálogo (va antes de la 007) | ✅ Implementada y validada ([validación](specs/011-correccion-catalogo/validation.md)), incluida la evaluación con Claude real |
 | [007](specs/007-mcp-interno/) | MCP interno | ✅ Implementada y validada ([validación](specs/007-mcp-interno/validation.md)), incluida la evaluación con Claude real |
 | [008](specs/008-pedidos-consumidor/) | Pedidos (consumidor) | ✅ Implementada y validada ([validación](specs/008-pedidos-consumidor/validation.md)) |
-| 009–010 | Ver [mapa de features](specs/000-producto/spec.md#7-mapa-de-features) | Pendientes |
+| 009 | Pedidos (admin) | 📝 En especificación |
+| 010 | MCP externo | ⏸️ Fuera del MVP ([spec 000](specs/000-producto/spec.md#9-fuera-de-alcance-del-mvp)) |
 
 ## Estructura
 
