@@ -11,6 +11,7 @@ import {
   validAdmin,
   validConsumer,
 } from './helpers.js';
+import { ownerOf } from './order-helpers.js';
 
 /** Spec 008, plan §4: propose_order y get_order_status en el MCP interno, contra la base. */
 describe('Herramientas de pedidos del agente (e2e)', () => {
@@ -219,6 +220,7 @@ describe('Herramientas de pedidos del agente (e2e)', () => {
         data: {
           consumerId,
           agentId,
+          ownerId: await ownerOf(ctx.prisma, agentId),
           agentName: 'Velas',
           businessName: 'Tienda',
           currency: 'GTQ',
@@ -301,6 +303,7 @@ describe('Herramientas de pedidos del agente (e2e)', () => {
         data: {
           consumerId: consumer,
           agentId: agent,
+          ownerId: await ownerOf(ctx.prisma, agent),
           agentName: 'Velas',
           businessName: 'Tienda',
           status,

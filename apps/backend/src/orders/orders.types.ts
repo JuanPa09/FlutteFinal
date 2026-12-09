@@ -69,6 +69,7 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   CONFIRMED: 'Confirmado',
   SHIPPED: 'Enviado',
   DELIVERED: 'Entregado',
+  CANCELLED: 'Cancelado',
 };
 
 export interface OrderSummaryView {

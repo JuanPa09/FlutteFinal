@@ -40,7 +40,9 @@ model User {
   conversations       Conversation[]
   chatUsage           ChatUsage[]
   /// Spec 008: pedidos del consumidor
-  orders              Order[]
+  orders              Order[]        @relation("ConsumerOrders")
+  /// Spec 009 (ADR-0011): pedidos de los agentes del admin
+  ownedOrders         Order[]        @relation("OwnedOrders")
 
   @@map("users")
 }
@@ -381,6 +383,8 @@ enum OrderStatus {
   CONFIRMED
   SHIPPED
   DELIVERED
+  /// Spec 009 (CA-13): solo desde PENDING o CONFIRMED; final
+  CANCELLED
 }
 
 /// "Vencida" no se guarda: se calcula con expiresAt (CA-9)
@@ -426,7 +430,10 @@ model Order {
   /// Se muestra como "P-000123" (RN-8.7)
   number       Int            @unique @default(autoincrement())
   consumerId   String
-  consumer     User           @relation(fields: [consumerId], references: [id], onDelete: Cascade)
+  consumer     User           @relation("ConsumerOrders", fields: [consumerId], references: [id], onDelete: Cascade)
+  /// Spec 009 (ADR-0011): el admin dueño, copiado al crear; sobrevive a que se elimine el agente
+  ownerId      String
+  owner        User           @relation("OwnedOrders", fields: [ownerId], references: [id], onDelete: Cascade)
   agentId      String?
   agent        Agent?         @relation(fields: [agentId], references: [id], onDelete: SetNull)
   /// Copias: el pedido no cambia si el agente cambia o se elimina (RN-8.2)
@@ -441,14 +448,24 @@ model Order {
   phone        String
   address      String
   note         String?
+  /// Spec 009 (CA-7, RN-9.3): fecha de cada estado; Pendiente es createdAt
+  confirmedAt  DateTime?
+  shippedAt    DateTime?
+  deliveredAt  DateTime?
+  cancelledAt  DateTime?
+  /// CA-13: hasta 300 caracteres
+  cancelReason String?
   items        OrderItem[]
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 
   /// CA-13: del más reciente al más antiguo
   @@index([consumerId, createdAt])
-  /// Spec 009
+  /// Spec 009 (CA-2): filtro por agente
   @@index([agentId, status])
+  /// Spec 009 (CA-1 a CA-3): pedidos del admin
+  @@index([ownerId, createdAt])
+  @@index([ownerId, status, createdAt])
   @@map("orders")
 }
 

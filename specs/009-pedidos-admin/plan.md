@@ -1,7 +1,7 @@
 # Plan 009 — Pedidos (admin)
 
 - **Spec:** [spec.md](./spec.md) (Aprobada)
-- **Estado:** Borrador
+- **Estado:** Aprobado
 - **ADR:** [0011 — Estados del pedido](../../docs/adr/0011-estados-del-pedido.md)
 
 > Este documento describe CÓMO se implementa la spec. Debe cumplir con `CLAUDE.md`.
