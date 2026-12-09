@@ -196,6 +196,47 @@ void main() {
     },
   );
 
+  test(
+    'spec 008, CA-2: el evento proposal y la propuesta del historial',
+    () async {
+      final proposal = {
+        'id': 'p1',
+        'status': 'open',
+        'items': [
+          {
+            'productKey': 'vela',
+            'name': 'Vela',
+            'quantity': 2,
+            'unitPrice': '45.00',
+            'subtotal': '90.00',
+          },
+        ],
+        'currency': 'GTQ',
+        'total': '90.00',
+        'expiresAt': '2026-12-09T18:00:00.000Z',
+        'changeNote': null,
+        'orderId': null,
+        'orderNumber': null,
+        'test': false,
+      };
+      adapter.handler = (_) async => FakeResponse.sse(
+        200,
+        sseChunks([
+          sseEvent('proposal', proposal),
+          sseEvent('done', {
+            ...messageJson('r1', text: 'Listo'),
+            'proposal': proposal,
+          }),
+        ]),
+      );
+      final events = await repository.resumeReply('r1').toList();
+      final event = events.first as ReplyProposal;
+      expect(event.proposal.total, '90.00');
+      expect(event.proposal.items.single.quantity, 2);
+      expect((events.last as ReplyDone).reply.proposal?.id, 'p1');
+    },
+  );
+
   test('reanudar (CA-8) entrega lo acumulado', () async {
     adapter.handler = (_) async => FakeResponse.sse(
       200,

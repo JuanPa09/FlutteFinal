@@ -6,6 +6,7 @@ import {
   ChatUsageReport,
   ReplyActivity,
 } from './model/chat-model.js';
+import type { ProposalView } from '../orders/orders.types.js';
 
 /** Cómo terminó una respuesta, antes de guardarla. */
 export type ReplyOutcome =
@@ -21,6 +22,8 @@ export type ReplyEvent<T> =
   | { type: 'delta'; text: string }
   /** Spec 007, CA-9: consulta el catálogo o vuelve a escribir. */
   | { type: 'activity'; activity: ReplyActivity }
+  /** Spec 008, CA-2: el agente armó una propuesta de pedido. */
+  | { type: 'proposal'; proposal: ProposalView }
   /** Ya guardada: `result` es lo que devolvió `persist`. */
   | { type: 'end'; outcome: ReplyOutcome; result: T };
 
@@ -30,12 +33,15 @@ export type ReplyProducer = (
   onText: (delta: string) => void,
   signal: AbortSignal,
   onActivity: (activity: ReplyActivity) => void,
+  onProposal: (proposal: ProposalView) => void,
 ) => Promise<ChatReplyResult>;
 
 interface LiveReply {
   text: string;
   /** Spec 007: 'searching' mientras consulta el catálogo; se informa al reanudar. */
   activity: ReplyActivity;
+  /** Spec 008: la última propuesta de esta respuesta; se informa al reanudar. */
+  proposal: ProposalView | null;
   listeners: Set<ReplyListener<unknown>>;
   controller: AbortController;
   finished: Promise<void>;
@@ -65,6 +71,7 @@ export class ReplyHub implements OnModuleDestroy {
     const reply: LiveReply = {
       text: '',
       activity: 'writing',
+      proposal: null,
       listeners: new Set(),
       controller: new AbortController(),
       finished: Promise.resolve(),
@@ -83,6 +90,7 @@ export class ReplyHub implements OnModuleDestroy {
   ): {
     snapshot: string;
     activity: ReplyActivity;
+    proposal: ProposalView | null;
     unsubscribe: () => void;
   } | null {
     const reply = this.live.get(id);
@@ -92,6 +100,7 @@ export class ReplyHub implements OnModuleDestroy {
     return {
       snapshot: reply.text,
       activity: reply.activity,
+      proposal: reply.proposal,
       unsubscribe: () => reply.listeners.delete(typed),
     };
   }
@@ -135,6 +144,11 @@ export class ReplyHub implements OnModuleDestroy {
             return;
           reply.activity = activity;
           this.emit(reply, { type: 'activity', activity });
+        },
+        (proposal) => {
+          if (reply.controller.signal.aborted) return;
+          reply.proposal = proposal;
+          this.emit(reply, { type: 'proposal', proposal });
         },
       );
       outcome = {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../orders/domain/entities/order_entities.dart';
 import '../../domain/entities/chat_entities.dart';
 import 'chat_composer.dart';
 import 'message_bubble.dart';
@@ -23,6 +24,7 @@ class ChatView extends StatefulWidget {
     this.loadingOlder = false,
     this.blockedMessage,
     this.notice,
+    this.proposalBuilder,
     super.key,
   });
 
@@ -46,6 +48,9 @@ class ChatView extends StatefulWidget {
 
   /// Aviso fijo arriba (p. ej. "Conversación de prueba: no se guarda").
   final Widget? notice;
+
+  /// Spec 008, CA-2: la tarjeta de la propuesta de pedido, debajo de su respuesta.
+  final Widget Function(OrderProposal proposal)? proposalBuilder;
 
   @override
   State<ChatView> createState() => _ChatViewState();
@@ -82,15 +87,25 @@ class _ChatViewState extends State<ChatView> {
     // Del más nuevo al más antiguo (lista invertida); la bienvenida va al final (arriba).
     final items = <Widget>[
       for (final m in messages.reversed)
-        MessageBubble(
+        Column(
           key: ValueKey(m.id),
-          message: m,
-          onLinkTap: widget.onLinkTap,
-          onRetry:
-              (m.status == MessageStatus.failed ||
-                  m.status == MessageStatus.notSent)
-              ? () => widget.onRetry(m)
-              : null,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            MessageBubble(
+              message: m,
+              onLinkTap: widget.onLinkTap,
+              onRetry:
+                  (m.status == MessageStatus.failed ||
+                      m.status == MessageStatus.notSent)
+                  ? () => widget.onRetry(m)
+                  : null,
+            ),
+            if ((m.proposal, widget.proposalBuilder) case (
+              final proposal?,
+              final build?,
+            ))
+              Align(alignment: Alignment.centerLeft, child: build(proposal)),
+          ],
         ),
       if (widget.onLoadOlder == null)
         MessageBubble(

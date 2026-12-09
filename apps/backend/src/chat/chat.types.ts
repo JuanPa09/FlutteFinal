@@ -15,6 +15,12 @@ import {
   toCorrectionInput,
 } from '../agents/products/catalog.types.js';
 import { effectiveCatalog } from '../agents/products/effective-catalog.js';
+import {
+  proposalInclude,
+  ProposalRow,
+  ProposalView,
+  toProposalView,
+} from '../orders/orders.types.js';
 
 /** CA-21: mensajes por página del historial. */
 export const MESSAGES_PAGE_SIZE = 30;
@@ -89,6 +95,8 @@ export interface ChatMessageView {
   failure: { code: string; message: string } | null;
   clientMessageId: string | null;
   createdAt: Date;
+  /** Spec 008: la propuesta de pedido más reciente de esta respuesta (CA-2, CA-11). */
+  proposal: ProposalView | null;
 }
 
 export interface ChatAgentView {
@@ -133,8 +141,20 @@ const STATUS: Record<ChatMessageStatus, MessageStatusView> = {
   FAILED: 'failed',
 };
 
-export function toMessageView(message: ChatMessage): ChatMessageView {
+/** Spec 008: para mostrar la tarjeta de la propuesta junto a la respuesta. */
+export const messageInclude = {
+  proposals: {
+    orderBy: { createdAt: 'desc' },
+    take: 1,
+    include: proposalInclude,
+  },
+} satisfies Prisma.ChatMessageInclude;
+
+export function toMessageView(
+  message: ChatMessage & { proposals?: ProposalRow[] },
+): ChatMessageView {
   const failed = message.status === 'FAILED';
+  const proposal = failed ? undefined : message.proposals?.[0];
   return {
     id: message.id,
     role: message.role === 'USER' ? 'user' : 'assistant',
@@ -149,6 +169,7 @@ export function toMessageView(message: ChatMessage): ChatMessageView {
       : null,
     clientMessageId: message.role === 'USER' ? message.clientMessageId : null,
     createdAt: message.createdAt,
+    proposal: proposal ? toProposalView(proposal) : null,
   };
 }
 

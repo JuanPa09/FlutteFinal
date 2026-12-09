@@ -101,3 +101,4 @@ Todas las propuestas se aceptaron y ya están incorporadas en la spec:
 | 2026-12-01 | Preguntas resueltas e incorporadas. Spec aprobada. |
 | 2026-12-01 | Implementación completa (T1–T11). Los 20 CA validados con pruebas automáticas, incluida la integración en simulador. |
 | 2026-12-07 | La spec 006 habilita "Conversar" y las preguntas sugeridas de la ficha (CA-10), y suma la pestaña Conversaciones a la barra inferior (CA-17). |
+| 2026-12-08 | La spec 008 suma la pestaña **Pedidos** a la barra inferior (CA-17): Explorar, Conversaciones, Pedidos y Favoritos. |

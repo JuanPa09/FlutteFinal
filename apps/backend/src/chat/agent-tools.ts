@@ -1,5 +1,6 @@
 import { Logger } from '@nestjs/common';
 import type { McpClientFactory } from '../mcp/mcp-client.factory.js';
+import type { AgentToolContext } from '../mcp/agent-tool-context.js';
 import type { AgentTools } from './model/chat-model.js';
 
 const logger = new Logger('AgentTools');
@@ -11,15 +12,15 @@ const logger = new Logger('AgentTools');
  */
 export async function withAgentTools<T>(
   factory: McpClientFactory,
-  agentId: string,
+  context: AgentToolContext,
   run: (tools: AgentTools | undefined) => Promise<T>,
 ): Promise<T> {
   let tools: AgentTools | undefined;
   try {
-    tools = (await factory.connect(agentId)) ?? undefined;
+    tools = (await factory.connect(context)) ?? undefined;
   } catch (error) {
     logger.error(
-      `No se pudieron abrir las herramientas del agente ${agentId}`,
+      `No se pudieron abrir las herramientas del agente ${context.agentId}`,
       error as Error,
     );
   }

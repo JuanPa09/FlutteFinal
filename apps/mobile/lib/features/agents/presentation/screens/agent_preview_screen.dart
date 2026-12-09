@@ -10,6 +10,9 @@ import '../../../chat/presentation/chat_messages.dart';
 import '../../../chat/presentation/controllers/test_chat_controller.dart';
 import '../../../chat/presentation/widgets/chat_view.dart';
 import '../../../chat/presentation/widgets/link_confirmation.dart';
+import '../../../orders/domain/entities/order_entities.dart';
+import '../../../orders/presentation/orders_messages.dart';
+import '../../../orders/presentation/widgets/proposal_card.dart';
 import '../../domain/entities/agent.dart';
 import '../../domain/entities/agent_analysis.dart';
 import '../agent_messages.dart';
@@ -131,6 +134,16 @@ class _TestChatTab extends ConsumerWidget {
       onStop: controller.stop,
       onRetry: controller.retry,
       onLinkTap: (uri) => openLinkWithConfirmation(context, ref, uri),
+      // Spec 008, CA-21: la propuesta se ve, pero en la prueba no se crean pedidos.
+      proposalBuilder: (proposal) => ProposalCard(
+        proposal: proposal,
+        onConfirm: () => ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(const SnackBar(content: Text(testOrderNotice))),
+        onDiscard: () => controller.replaceProposal(
+          proposal.copyWith(status: ProposalStatus.discarded),
+        ),
+      ),
       blockedMessage: hasKnowledge ? null : noKnowledgeMessage,
       notice: Row(
         children: [

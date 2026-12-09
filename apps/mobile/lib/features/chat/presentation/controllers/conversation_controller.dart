@@ -6,6 +6,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/presentation/no_retry.dart';
 import '../../../../core/utils/uuid.dart';
+import '../../../orders/domain/entities/order_entities.dart';
 import '../../domain/entities/chat_entities.dart';
 import '../chat_messages.dart';
 import '../providers/chat_usecase_providers.dart';
@@ -226,6 +227,19 @@ class ConversationController extends AsyncNotifier<ConversationState> {
     _subscription = subscription;
   }
 
+  /// Spec 008: la propuesta cambió (confirmada, descartada o actualizada, CA-7 a CA-11).
+  void replaceProposal(OrderProposal proposal) => _update(
+    (s) => s.copyWith(
+      messages: [
+        for (final m in s.messages)
+          if (m.proposal?.id == proposal.id)
+            m.copyWith(proposal: proposal)
+          else
+            m,
+      ],
+    ),
+  );
+
   void _apply(ReplyEvent event, ChatMessage? pending) {
     switch (event) {
       case MessageSaved(:final message):
@@ -248,6 +262,8 @@ class ConversationController extends AsyncNotifier<ConversationState> {
         );
       case ReplyActivity(:final searching):
         _editReply((m) => m.copyWith(searchingCatalog: searching));
+      case ReplyProposal(:final proposal):
+        _editReply((m) => m.copyWith(proposal: proposal));
       case ReplyDone(:final reply):
         _upsert(reply);
       case ReplyFailed(:final reply, :final code, :final message):

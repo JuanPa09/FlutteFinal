@@ -41,6 +41,8 @@ const MESSAGE_KEYS = [
   'createdAt',
   'failure',
   'id',
+  // Spec 008: la propuesta de pedido de la respuesta (o null).
+  'proposal',
   'role',
   'status',
   'text',

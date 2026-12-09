@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../../orders/domain/entities/order_entities.dart';
+
 part 'chat_entities.freezed.dart';
 
 /// El agente en el chat (spec 006, CA-2). Solo lo público (CA-29). Si dejó de estar
@@ -59,6 +61,9 @@ abstract class ChatMessage with _$ChatMessage {
 
     /// Spec 007, CA-9: la respuesta en curso está consultando el catálogo.
     @Default(false) bool searchingCatalog,
+
+    /// Spec 008, CA-2: la propuesta de pedido de esta respuesta.
+    OrderProposal? proposal,
   }) = _ChatMessage;
 }
 
@@ -124,6 +129,12 @@ final class ReplyStarted extends ReplyEvent {
 final class ReplySnapshot extends ReplyEvent {
   const ReplySnapshot(this.text);
   final String text;
+}
+
+/// Spec 008, CA-2: el agente armó una propuesta de pedido.
+final class ReplyProposal extends ReplyEvent {
+  const ReplyProposal(this.proposal);
+  final OrderProposal proposal;
 }
 
 /// Spec 007, CA-9: el agente consulta el catálogo (`searching`) o vuelve a escribir.

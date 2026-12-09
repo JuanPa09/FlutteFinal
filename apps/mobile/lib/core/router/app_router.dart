@@ -19,6 +19,8 @@ import '../../features/catalog/presentation/screens/explore_screen.dart';
 import '../../features/catalog/presentation/screens/favorites_screen.dart';
 import '../../features/chat/presentation/screens/chat_screen.dart';
 import '../../features/chat/presentation/screens/conversations_screen.dart';
+import '../../features/orders/presentation/screens/order_detail_screen.dart';
+import '../../features/orders/presentation/screens/orders_screen.dart';
 import 'app_routes.dart';
 import 'redirect.dart';
 
@@ -103,6 +105,15 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          // Spec 008 (CA-13): entre Conversaciones y Favoritos.
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.consumerOrders,
+                builder: (_, _) => const OrdersScreen(),
+              ),
+            ],
+          ),
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -112,6 +123,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      // Spec 008: el detalle de un pedido, encima del shell.
+      GoRoute(
+        path: '${AppRoutes.consumerOrders}/:id',
+        builder: (_, state) =>
+            OrderDetailScreen(orderId: state.pathParameters['id']!),
       ),
       // La ficha va encima del shell, sin barra inferior.
       GoRoute(

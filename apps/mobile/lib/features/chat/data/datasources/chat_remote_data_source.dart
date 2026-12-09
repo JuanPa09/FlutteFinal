@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../../../../core/errors/failure.dart';
 import '../../../../core/network/api_error_mapper.dart';
 import '../../../../core/network/sse_client.dart';
+import '../../../orders/data/models/order_dtos.dart';
 import '../../domain/entities/chat_entities.dart';
 import '../models/chat_dtos.dart';
 
@@ -112,6 +113,8 @@ class ChatRemoteDataSource {
         'delta' => ReplyDelta(data['text'] as String? ?? ''),
         // Spec 007: un estado desconocido se trata como "escribiendo".
         'activity' => ReplyActivity(searching: data['state'] == 'searching'),
+        // Spec 008, CA-2
+        'proposal' => ReplyProposal(OrderProposalDto.fromJson(data).toDomain()),
         'done' => ReplyDone(_doneMessage(data)),
         'error' => ReplyFailed(
           code: data['code'] as String? ?? 'AI_ERROR',

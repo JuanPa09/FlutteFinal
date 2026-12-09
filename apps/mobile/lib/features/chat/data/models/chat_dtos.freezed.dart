@@ -574,7 +574,7 @@ as String,
 /// @nodoc
 mixin _$ChatMessageDto {
 
- String get id; String get role; String get status; DateTime get createdAt; String get text; String? get clientMessageId; FailureInfoDto? get failure;
+ String get id; String get role; String get status; DateTime get createdAt; String get text; String? get clientMessageId; FailureInfoDto? get failure; OrderProposalDto? get proposal;
 /// Create a copy of ChatMessageDto
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -587,16 +587,16 @@ $ChatMessageDtoCopyWith<ChatMessageDto> get copyWith => _$ChatMessageDtoCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessageDto&&(identical(other.id, id) || other.id == id)&&(identical(other.role, role) || other.role == role)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.text, text) || other.text == text)&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessageDto&&(identical(other.id, id) || other.id == id)&&(identical(other.role, role) || other.role == role)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.text, text) || other.text == text)&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.proposal, proposal) || other.proposal == proposal));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,role,status,createdAt,text,clientMessageId,failure);
+int get hashCode => Object.hash(runtimeType,id,role,status,createdAt,text,clientMessageId,failure,proposal);
 
 @override
 String toString() {
-  return 'ChatMessageDto(id: $id, role: $role, status: $status, createdAt: $createdAt, text: $text, clientMessageId: $clientMessageId, failure: $failure)';
+  return 'ChatMessageDto(id: $id, role: $role, status: $status, createdAt: $createdAt, text: $text, clientMessageId: $clientMessageId, failure: $failure, proposal: $proposal)';
 }
 
 
@@ -607,11 +607,11 @@ abstract mixin class $ChatMessageDtoCopyWith<$Res>  {
   factory $ChatMessageDtoCopyWith(ChatMessageDto value, $Res Function(ChatMessageDto) _then) = _$ChatMessageDtoCopyWithImpl;
 @useResult
 $Res call({
- String id, String role, String status, DateTime createdAt, String text, String? clientMessageId, FailureInfoDto? failure
+ String id, String role, String status, DateTime createdAt, String text, String? clientMessageId, FailureInfoDto? failure, OrderProposalDto? proposal
 });
 
 
-$FailureInfoDtoCopyWith<$Res>? get failure;
+$FailureInfoDtoCopyWith<$Res>? get failure;$OrderProposalDtoCopyWith<$Res>? get proposal;
 
 }
 /// @nodoc
@@ -624,7 +624,7 @@ class _$ChatMessageDtoCopyWithImpl<$Res>
 
 /// Create a copy of ChatMessageDto
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? role = null,Object? status = null,Object? createdAt = null,Object? text = null,Object? clientMessageId = freezed,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? role = null,Object? status = null,Object? createdAt = null,Object? text = null,Object? clientMessageId = freezed,Object? failure = freezed,Object? proposal = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
@@ -633,7 +633,8 @@ as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: 
 as DateTime,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String,clientMessageId: freezed == clientMessageId ? _self.clientMessageId : clientMessageId // ignore: cast_nullable_to_non_nullable
 as String?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as FailureInfoDto?,
+as FailureInfoDto?,proposal: freezed == proposal ? _self.proposal : proposal // ignore: cast_nullable_to_non_nullable
+as OrderProposalDto?,
   ));
 }
 /// Create a copy of ChatMessageDto
@@ -647,6 +648,18 @@ $FailureInfoDtoCopyWith<$Res>? get failure {
 
   return $FailureInfoDtoCopyWith<$Res>(_self.failure!, (value) {
     return _then(_self.copyWith(failure: value));
+  });
+}/// Create a copy of ChatMessageDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$OrderProposalDtoCopyWith<$Res>? get proposal {
+    if (_self.proposal == null) {
+    return null;
+  }
+
+  return $OrderProposalDtoCopyWith<$Res>(_self.proposal!, (value) {
+    return _then(_self.copyWith(proposal: value));
   });
 }
 }
@@ -730,10 +743,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String role,  String status,  DateTime createdAt,  String text,  String? clientMessageId,  FailureInfoDto? failure)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String role,  String status,  DateTime createdAt,  String text,  String? clientMessageId,  FailureInfoDto? failure,  OrderProposalDto? proposal)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ChatMessageDto() when $default != null:
-return $default(_that.id,_that.role,_that.status,_that.createdAt,_that.text,_that.clientMessageId,_that.failure);case _:
+return $default(_that.id,_that.role,_that.status,_that.createdAt,_that.text,_that.clientMessageId,_that.failure,_that.proposal);case _:
   return orElse();
 
 }
@@ -751,10 +764,10 @@ return $default(_that.id,_that.role,_that.status,_that.createdAt,_that.text,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String role,  String status,  DateTime createdAt,  String text,  String? clientMessageId,  FailureInfoDto? failure)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String role,  String status,  DateTime createdAt,  String text,  String? clientMessageId,  FailureInfoDto? failure,  OrderProposalDto? proposal)  $default,) {final _that = this;
 switch (_that) {
 case _ChatMessageDto():
-return $default(_that.id,_that.role,_that.status,_that.createdAt,_that.text,_that.clientMessageId,_that.failure);case _:
+return $default(_that.id,_that.role,_that.status,_that.createdAt,_that.text,_that.clientMessageId,_that.failure,_that.proposal);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -771,10 +784,10 @@ return $default(_that.id,_that.role,_that.status,_that.createdAt,_that.text,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String role,  String status,  DateTime createdAt,  String text,  String? clientMessageId,  FailureInfoDto? failure)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String role,  String status,  DateTime createdAt,  String text,  String? clientMessageId,  FailureInfoDto? failure,  OrderProposalDto? proposal)?  $default,) {final _that = this;
 switch (_that) {
 case _ChatMessageDto() when $default != null:
-return $default(_that.id,_that.role,_that.status,_that.createdAt,_that.text,_that.clientMessageId,_that.failure);case _:
+return $default(_that.id,_that.role,_that.status,_that.createdAt,_that.text,_that.clientMessageId,_that.failure,_that.proposal);case _:
   return null;
 
 }
@@ -786,7 +799,7 @@ return $default(_that.id,_that.role,_that.status,_that.createdAt,_that.text,_tha
 @JsonSerializable()
 
 class _ChatMessageDto extends ChatMessageDto {
-  const _ChatMessageDto({required this.id, required this.role, required this.status, required this.createdAt, this.text = '', this.clientMessageId, this.failure}): super._();
+  const _ChatMessageDto({required this.id, required this.role, required this.status, required this.createdAt, this.text = '', this.clientMessageId, this.failure, this.proposal}): super._();
   factory _ChatMessageDto.fromJson(Map<String, dynamic> json) => _$ChatMessageDtoFromJson(json);
 
 @override final  String id;
@@ -796,6 +809,7 @@ class _ChatMessageDto extends ChatMessageDto {
 @override@JsonKey() final  String text;
 @override final  String? clientMessageId;
 @override final  FailureInfoDto? failure;
+@override final  OrderProposalDto? proposal;
 
 /// Create a copy of ChatMessageDto
 /// with the given fields replaced by the non-null parameter values.
@@ -810,16 +824,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChatMessageDto&&(identical(other.id, id) || other.id == id)&&(identical(other.role, role) || other.role == role)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.text, text) || other.text == text)&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId)&&(identical(other.failure, failure) || other.failure == failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChatMessageDto&&(identical(other.id, id) || other.id == id)&&(identical(other.role, role) || other.role == role)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.text, text) || other.text == text)&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId)&&(identical(other.failure, failure) || other.failure == failure)&&(identical(other.proposal, proposal) || other.proposal == proposal));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,role,status,createdAt,text,clientMessageId,failure);
+int get hashCode => Object.hash(runtimeType,id,role,status,createdAt,text,clientMessageId,failure,proposal);
 
 @override
 String toString() {
-  return 'ChatMessageDto(id: $id, role: $role, status: $status, createdAt: $createdAt, text: $text, clientMessageId: $clientMessageId, failure: $failure)';
+  return 'ChatMessageDto(id: $id, role: $role, status: $status, createdAt: $createdAt, text: $text, clientMessageId: $clientMessageId, failure: $failure, proposal: $proposal)';
 }
 
 
@@ -830,11 +844,11 @@ abstract mixin class _$ChatMessageDtoCopyWith<$Res> implements $ChatMessageDtoCo
   factory _$ChatMessageDtoCopyWith(_ChatMessageDto value, $Res Function(_ChatMessageDto) _then) = __$ChatMessageDtoCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String role, String status, DateTime createdAt, String text, String? clientMessageId, FailureInfoDto? failure
+ String id, String role, String status, DateTime createdAt, String text, String? clientMessageId, FailureInfoDto? failure, OrderProposalDto? proposal
 });
 
 
-@override $FailureInfoDtoCopyWith<$Res>? get failure;
+@override $FailureInfoDtoCopyWith<$Res>? get failure;@override $OrderProposalDtoCopyWith<$Res>? get proposal;
 
 }
 /// @nodoc
@@ -847,7 +861,7 @@ class __$ChatMessageDtoCopyWithImpl<$Res>
 
 /// Create a copy of ChatMessageDto
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? role = null,Object? status = null,Object? createdAt = null,Object? text = null,Object? clientMessageId = freezed,Object? failure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? role = null,Object? status = null,Object? createdAt = null,Object? text = null,Object? clientMessageId = freezed,Object? failure = freezed,Object? proposal = freezed,}) {
   return _then(_ChatMessageDto(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
@@ -856,7 +870,8 @@ as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: 
 as DateTime,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String,clientMessageId: freezed == clientMessageId ? _self.clientMessageId : clientMessageId // ignore: cast_nullable_to_non_nullable
 as String?,failure: freezed == failure ? _self.failure : failure // ignore: cast_nullable_to_non_nullable
-as FailureInfoDto?,
+as FailureInfoDto?,proposal: freezed == proposal ? _self.proposal : proposal // ignore: cast_nullable_to_non_nullable
+as OrderProposalDto?,
   ));
 }
 
@@ -871,6 +886,18 @@ $FailureInfoDtoCopyWith<$Res>? get failure {
 
   return $FailureInfoDtoCopyWith<$Res>(_self.failure!, (value) {
     return _then(_self.copyWith(failure: value));
+  });
+}/// Create a copy of ChatMessageDto
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$OrderProposalDtoCopyWith<$Res>? get proposal {
+    if (_self.proposal == null) {
+    return null;
+  }
+
+  return $OrderProposalDtoCopyWith<$Res>(_self.proposal!, (value) {
+    return _then(_self.copyWith(proposal: value));
   });
 }
 }

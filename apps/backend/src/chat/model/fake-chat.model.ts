@@ -17,6 +17,9 @@ export const FAKE_MARKERS = {
   format: '[formato]',
   /** Spec 007: `[buscar <texto>]` consulta el catálogo con search_products. */
   search: '[buscar',
+  /** Spec 008: `[pedir <producto> x<n>]` propone un pedido; `[estado]` consulta los pedidos. */
+  order: '[pedir',
+  status: '[estado]',
 } as const;
 
 /** Spec 007: lo que tarda la "consulta" falsa, para que la app alcance a mostrar el aviso. */
@@ -57,11 +60,22 @@ export class FakeChatModel extends ChatModel {
 
     const slow = lastText.includes(FAKE_MARKERS.slow);
     const search = /\[buscar ([^\]]*)\]/.exec(lastText);
+    const order = /\[pedir ([^\]]*?) x(\d+)\]/.exec(lastText);
     const text = search
       ? await fakeSearch(request, search[1], signal, onActivity)
-      : lastText.includes(FAKE_MARKERS.format)
-        ? FAKE_FORMAT_REPLY
-        : fakeReplyText(agentName, lastText);
+      : order
+        ? await fakeTool(
+            request,
+            'propose_order',
+            { items: [{ product: order[1], quantity: Number(order[2]) }] },
+            signal,
+            onActivity,
+          )
+        : lastText.includes(FAKE_MARKERS.status)
+          ? await fakeTool(request, 'get_order_status', {}, signal, onActivity)
+          : lastText.includes(FAKE_MARKERS.format)
+            ? FAKE_FORMAT_REPLY
+            : fakeReplyText(agentName, lastText);
     if (signal.aborted) return { stopReason: 'aborted', usage: null };
     const chunks = slow
       ? Array.from({ length: FAKE_SLOW_CHUNKS }, (_, i) => `parte ${i + 1}. `)
@@ -115,6 +129,23 @@ async function fakeSearch(
     .map((p) => `${p.name} (${p.price ? `Q${p.price}` : p.availability})`)
     .join(', ');
   return `Encontré ${total} ${total === 1 ? 'producto' : 'productos'}: ${list}`;
+}
+
+/** Spec 008: llama una herramienta y responde con lo que devolvió (o el error). */
+async function fakeTool(
+  request: ChatRequest,
+  name: string,
+  input: Record<string, unknown>,
+  signal: AbortSignal,
+  onActivity: (activity: ReplyActivity) => void,
+): Promise<string> {
+  if (!request.tools?.definitions.some((d) => d.name === name)) {
+    return 'No puedo tomar pedidos por este chat';
+  }
+  onActivity('searching');
+  const { text, isError } = await request.tools.call(name, input, signal);
+  onActivity('writing');
+  return isError ? `No pude hacerlo: ${text}` : text;
 }
 
 function wait(ms: number, signal: AbortSignal): Promise<void> {

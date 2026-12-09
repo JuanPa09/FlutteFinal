@@ -165,6 +165,19 @@ describe('catálogo vigente (spec 011, plan §6.1)', () => {
     expect(big.text).not.toContain('<catalogo_vigente>');
   });
 
+  it('spec 008: la regla 8 propone, nunca confirma (CA-1, CA-12, CA-17)', () => {
+    for (const fragment of [
+      'propose_order',
+      'Confirmar pedido',
+      'Nunca digas que el pedido quedó hecho',
+      'no puedes confirmarlo por él',
+      'get_order_status',
+      'no puedes tomar pedidos por este chat',
+    ]) {
+      expect(PLATFORM_RULES).toContain(fragment);
+    }
+  });
+
   it('spec 007: las reglas explican las herramientas y las tratan como datos (CA-4, CA-8)', () => {
     for (const fragment of [
       'search_products y get_product',

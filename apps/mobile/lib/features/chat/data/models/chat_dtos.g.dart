@@ -56,6 +56,9 @@ _ChatMessageDto _$ChatMessageDtoFromJson(Map<String, dynamic> json) =>
       failure: json['failure'] == null
           ? null
           : FailureInfoDto.fromJson(json['failure'] as Map<String, dynamic>),
+      proposal: json['proposal'] == null
+          ? null
+          : OrderProposalDto.fromJson(json['proposal'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$ChatMessageDtoToJson(_ChatMessageDto instance) =>
@@ -67,6 +70,7 @@ Map<String, dynamic> _$ChatMessageDtoToJson(_ChatMessageDto instance) =>
       'text': instance.text,
       'clientMessageId': instance.clientMessageId,
       'failure': instance.failure,
+      'proposal': instance.proposal,
     };
 
 _ChatThreadDto _$ChatThreadDtoFromJson(Map<String, dynamic> json) =>

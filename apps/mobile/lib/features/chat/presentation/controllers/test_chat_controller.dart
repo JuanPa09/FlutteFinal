@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../orders/domain/entities/order_entities.dart';
 import '../../domain/entities/chat_entities.dart';
 import '../chat_messages.dart';
 import '../providers/chat_usecase_providers.dart';
@@ -75,6 +76,12 @@ class TestChatController extends Notifier<List<ChatMessage>> {
   }
 
   /// CA-26: sin confirmación (no hay nada guardado).
+  /// CA-21: en la prueba, descartar solo cambia la tarjeta (no hay nada guardado).
+  void replaceProposal(OrderProposal proposal) => state = [
+    for (final m in state)
+      if (m.proposal?.id == proposal.id) m.copyWith(proposal: proposal) else m,
+  ];
+
   void restart() {
     unawaited(_subscription?.cancel());
     _subscription = null;
@@ -141,6 +148,7 @@ class TestChatController extends Notifier<List<ChatMessage>> {
       ReplyActivity(:final searching) => m.copyWith(
         searchingCatalog: searching,
       ),
+      ReplyProposal(:final proposal) => m.copyWith(proposal: proposal),
       ReplySnapshot(:final text) => m.copyWith(text: text),
       ReplyDone(:final reply) => m.copyWith(
         text: reply.text,
