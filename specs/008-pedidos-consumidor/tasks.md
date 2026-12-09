@@ -10,7 +10,7 @@
 - [x] **T1** — Prisma: `OrderProposal`, `Order`, `OrderItem` y sus enums + migración · RN-8.1, RN-8.7
 - [x] **T2** — Reglas puras: armar una propuesta con el catálogo vigente y revalidarla al confirmar + tests · CA-3, CA-4, CA-7, RN-8.3
 - [x] **T3** — MCP: contexto del servidor, `propose_order` y `get_order_status` + tests · CA-1, CA-3 a CA-5, CA-12, CA-17 a CA-19, CA-21, RN-8.6
-- [ ] **T4** — `/orders`: confirmar, descartar, lista, detalle y datos previos + e2e · CA-6 a CA-10, CA-6b, CA-13 a CA-16, CA-20, CA-22, RN-8.2, RN-8.6
+- [x] **T4** — `/orders`: confirmar, descartar, lista, detalle y datos previos + e2e · CA-6 a CA-10, CA-6b, CA-13 a CA-16, CA-20, CA-22, RN-8.2, RN-8.6
 - [ ] **T5** — Chat: contexto de herramientas, evento `proposal`, propuesta en el historial, respuesta fallida sin propuesta, prompt 2026-12-10, modelo falso `[pedir …]` y `[estado]` + e2e · CA-1, CA-2, CA-5, CA-11, CA-17, CA-21
 
 ## App (`apps/mobile`)
