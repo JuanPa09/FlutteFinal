@@ -26,5 +26,9 @@ abstract final class AppRoutes {
 
   // Spec 006: chat del consumidor.
   static const consumerConversations = '/consumer/conversations';
+
+  // Spec 008: "Mis pedidos" y el detalle de un pedido.
+  static const consumerOrders = '/consumer/orders';
+  static String consumerOrder(String id) => '/consumer/orders/$id';
   static String agentChat(String id) => '/consumer/agents/$id/chat';
 }

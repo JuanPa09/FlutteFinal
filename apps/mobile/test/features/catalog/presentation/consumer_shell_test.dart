@@ -5,6 +5,7 @@ import 'package:docagents/features/catalog/presentation/screens/catalog_agent_sc
 import 'package:docagents/features/catalog/presentation/screens/explore_screen.dart';
 import 'package:docagents/features/catalog/presentation/screens/favorites_screen.dart';
 import 'package:docagents/features/chat/presentation/screens/conversations_screen.dart';
+import 'package:docagents/features/orders/presentation/screens/orders_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -22,7 +23,7 @@ void main() {
   });
 
   testWidgets(
-    'CA-17: barra inferior con Explorar, Conversaciones y Favoritos',
+    'CA-17: barra inferior con Explorar, Conversaciones, Pedidos y Favoritos',
     (tester) async {
       await pumpApp(tester, auth);
 
@@ -49,6 +50,21 @@ void main() {
       expect(
         appRouter(tester).routerDelegate.currentConfiguration.uri.path,
         AppRoutes.consumerConversations,
+      );
+
+      // Spec 008, CA-13: Pedidos, entre Conversaciones y Favoritos.
+      final labels = tester
+          .widgetList<NavigationDestination>(find.byType(NavigationDestination))
+          .map((d) => d.label);
+      expect(labels, ['Explorar', 'Conversaciones', 'Pedidos', 'Favoritos']);
+      await tester.tap(
+        find.descendant(of: bar, matching: find.text('Pedidos')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(OrdersScreen), findsOneWidget);
+      expect(
+        appRouter(tester).routerDelegate.currentConfiguration.uri.path,
+        AppRoutes.consumerOrders,
       );
 
       await tester.tap(
