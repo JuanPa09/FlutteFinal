@@ -1,7 +1,7 @@
 # Plan 008 — Pedidos (consumidor)
 
 - **Spec:** [spec.md](./spec.md) (Aprobada)
-- **Estado:** Borrador
+- **Estado:** Aprobado (2026-12-08)
 - **ADR:** aplica el [ADR-0002](../../docs/adr/0002-runtime-agente-y-mcp.md) §3 (el agente propone y el consumidor
   confirma) y el [ADR-0009](../../docs/adr/0009-herramientas-del-agente-mcp-interno.md) (herramientas en el MCP
   interno). Se crea el [ADR-0010](../../docs/adr/0010-propuestas-y-pedidos.md) para las propuestas guardadas y la
