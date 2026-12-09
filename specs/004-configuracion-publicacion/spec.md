@@ -57,7 +57,7 @@ guarde, se valide y se vea en la vista previa, y que la publicación respete sus
 ### Publicar
 - **CA-13:** EL SISTEMA DEBE mostrar en el detalle del agente una lista de **requisitos para publicar** (RN-4.4), marcando cuáles se cumplen y cuáles no, con el motivo y un acceso directo para resolver cada uno.
 - **CA-14:** MIENTRAS falte algún requisito, EL SISTEMA DEBE mantener "Publicar" deshabilitado. El servidor también DEBE verificar los requisitos al publicar y rechazar la publicación con el motivo si alguno ya no se cumple (por ejemplo, empezó un análisis desde otro dispositivo).
-- **CA-15:** EL SISTEMA DEBE mostrar como **avisos que no bloquean**: fuentes Con error ("Estas fuentes no forman parte del conocimiento del agente") y servidores MCP pendientes de aprobación ("El agente se publicará sin conectarse a ellos").
+- **CA-15:** EL SISTEMA DEBE mostrar como **avisos que no bloquean**: fuentes Con error ("Estas fuentes no forman parte del conocimiento del agente"). *(El aviso sobre los servidores MCP se quitó: con la 010 fuera del MVP no hay nada que aprobar.)*
 - **CA-16:** CUANDO el admin elige "Publicar" y lo confirma, EL SISTEMA DEBE pasar el agente a **Publicado**, guardar la fecha y mostrar "Publicado el <fecha>" en el detalle y la etiqueta "Publicado" en "Mis agentes". El diálogo debe explicar que los consumidores podrán encontrarlo y conversar con él.
 
 ### Despublicar
@@ -134,3 +134,4 @@ Todas las propuestas se aceptaron y ya están incorporadas en la spec:
 | 2026-12-01 | La spec 005 agrega el **nombre del negocio** a la tarjeta del catálogo (CA-11), como acordó la 001; la vista previa lo muestra también. |
 | 2026-12-07 | La spec 006 convierte la pestaña "Chat" de la vista previa en la **conversación de prueba** (CA-25 a CA-27): con conocimiento, las preguntas sugeridas ya se pueden enviar (cambia CA-12 en esa pestaña). La tarjeta del catálogo sigue igual. |
 | 2026-12-08 | La spec 011 (RN-11.7) amplía RN-4.8: un agente Publicado de Ventas también **necesita atención** con posibles duplicados sin resolver o correcciones de precio en conflicto con la documentación. |
+| 2026-12-08 | CA-15: se quita el aviso al publicar sobre los MCP sin conectar; con la 010 fuera del MVP no hay nada que aprobar (decisión de la spec 009, P4). |

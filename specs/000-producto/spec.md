@@ -38,10 +38,12 @@ encuentran respuestas rápido y crear un asistente propio exige conocimientos t�
 - **RN-0.2:** La conexión a un MCP externo es independiente del tipo: cualquier agente puede tenerla si su documentación la declara y el admin la aprueba. *(Después del MVP: spec 010.)*
 
 ## 6. Estados de un pedido
-`Pendiente → Confirmado → Enviado → Entregado`
+`Pendiente → Confirmado → Enviado → Entregado`, y `Cancelado` desde Pendiente o Confirmado.
 
 - **RN-0.3:** El agente crea el pedido en `Pendiente`, solo después de que el consumidor lo confirma en la app.
-- **RN-0.4:** Solo el admin dueño del agente avanza el estado, y siempre al estado siguiente.
+- **RN-0.4:** Solo el admin dueño del agente avanza el estado, y siempre al estado siguiente. También puede
+  **cancelar** un pedido Pendiente o Confirmado, con un motivo que ve el consumidor (spec 009). Entregado y Cancelado
+  son finales.
 - **RN-0.5:** No hay pagos en línea en el MVP.
 
 ## 7. Mapa de features
@@ -101,3 +103,4 @@ Resueltas en la revisión del 2026-11-19. Las specs de cada feature deben respet
 | 2026-12-01 | Mapa: la conversación de prueba del admin pasa de la 004 a la 006 (decisión de la spec 004). |
 | 2026-12-08 | Mapa: se agrega la 011 (corrección del catálogo), pendiente del roadmap de la 003. Se numera al final para no renumerar las demás, pero va antes de la 007. |
 | 2026-12-08 | La 010 (MCP externo) sale del MVP por decisión del usuario. El MVP termina con la 009. Los MCP declarados se siguen detectando (003) pero no se conectan. |
+| 2026-12-08 | §6 y RN-0.4: el admin puede cancelar un pedido Pendiente o Confirmado, con motivo (decisión de la spec 009, P2). |
