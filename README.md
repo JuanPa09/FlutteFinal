@@ -21,12 +21,13 @@ El proyecto se desarrolla con **Spec-Driven Development**. Empieza por:
 | [006](specs/006-chat/) | Chat con agente | ✅ Implementada y validada ([validación](specs/006-chat/validation.md)), incluida la evaluación con Claude real |
 | [011](specs/011-correccion-catalogo/) | Corrección del catálogo (va antes de la 007) | ✅ Implementada y validada ([validación](specs/011-correccion-catalogo/validation.md)), incluida la evaluación con Claude real |
 | [007](specs/007-mcp-interno/) | MCP interno | ✅ Implementada y validada ([validación](specs/007-mcp-interno/validation.md)), incluida la evaluación con Claude real |
-| 008–010 | Ver [mapa de features](specs/000-producto/spec.md#7-mapa-de-features) | Pendientes |
+| [008](specs/008-pedidos-consumidor/) | Pedidos (consumidor) | ✅ Implementada y validada ([validación](specs/008-pedidos-consumidor/validation.md)); falta la evaluación con Claude real |
+| 009–010 | Ver [mapa de features](specs/000-producto/spec.md#7-mapa-de-features) | Pendientes |
 
 ## Estructura
 
 ```
-apps/backend   API NestJS 12 (auth, agentes, fuentes, ingesta y análisis, catálogo, chat con Claude y MCP interno)
+apps/backend   API NestJS 12 (auth, agentes, fuentes, ingesta y análisis, catálogo, chat con Claude, MCP interno y pedidos)
 apps/mobile    App Flutter (Android + iOS)
 specs/         Specs, planes, tareas y validación por feature
 docs/adr/      Decisiones de arquitectura
@@ -98,6 +99,12 @@ npx @modelcontextprotocol/inspector@2.16.0 --cli --transport http \
 ```
 
 Con `AI_PROVIDER=fake`, escribir `[buscar <texto>]` en el chat hace que el agente consulte el catálogo, sin costo.
+
+**Pedidos (spec 008).** El agente de Ventas arma una **propuesta** con `propose_order`; la app la muestra como tarjeta y
+el pedido solo se crea cuando el consumidor toca "Confirmar pedido" y da sus datos de entrega
+([ADR-0010](docs/adr/0010-propuestas-y-pedidos.md)). Al confirmar, el servidor vuelve a calcular los precios: si algo
+cambió, actualiza la propuesta y pide confirmar otra vez. Los pedidos se ven en la pestaña **Pedidos**. Con
+`AI_PROVIDER=fake`, `[pedir <producto> x<n>]` propone un pedido y `[estado]` consulta los pedidos.
 
 ### 3. App
 

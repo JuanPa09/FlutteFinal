@@ -19,6 +19,6 @@
 - [x] **T8** — Chat: tarjeta de propuesta, hoja de datos de entrega, cambios de precio y prueba del admin + tests · CA-2, CA-5 a CA-11, CA-21
 
 ## Validación
-- [ ] **T9** — Integración en simulador del flujo de pedido, README · todos
+- [x] **T9** — Integración en simulador del flujo de pedido, README · todos
 - [ ] **T10** — `validation.md` y todas las suites · todos
 - [ ] **T11** — Evaluación con Claude real (4 casos nuevos + los 19 actuales, ~USD 0,35 con caché) · CA-1, CA-3, CA-12, CA-17
