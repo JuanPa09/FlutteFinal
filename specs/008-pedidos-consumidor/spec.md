@@ -1,6 +1,6 @@
 # Spec 008 — Pedidos (consumidor)
 
-- **Estado:** Aprobada
+- **Estado:** Aprobada · **Implementada y validada** ([validation.md](./validation.md)); falta la evaluación con Claude real
 - **Depende de:** 000 (Aprobada), 006 (Implementada), 007 (Implementada), 011 (Implementada)
 - **Última actualización:** 2026-12-08
 
@@ -136,3 +136,4 @@ Todas las propuestas se aceptaron y ya están incorporadas en la spec:
 |---|---|
 | 2026-12-08 | Creación |
 | 2026-12-08 | Preguntas P1 a P4 resueltas e incorporadas (CA-6b nuevo). Spec aprobada. |
+| 2026-12-08 | Implementación completa (T1–T10). Los 23 CA validados con pruebas automáticas e integración en simulador; la evaluación con Claude real (T11) queda lista para correr. |

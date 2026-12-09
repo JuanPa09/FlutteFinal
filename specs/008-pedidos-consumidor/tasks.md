@@ -20,5 +20,5 @@
 
 ## Validación
 - [x] **T9** — Integración en simulador del flujo de pedido, README · todos
-- [ ] **T10** — `validation.md` y todas las suites · todos
-- [ ] **T11** — Evaluación con Claude real (4 casos nuevos + los 19 actuales, ~USD 0,35 con caché) · CA-1, CA-3, CA-12, CA-17
+- [x] **T10** — `validation.md` y todas las suites · todos
+- [ ] **T11** — Evaluación con Claude real (4 casos nuevos + los 19 actuales; ~USD 0,88 sin caché, ~0,45 con caché): **script listo**; falta la corrida, con tu aprobación · CA-1, CA-3, CA-12, CA-17
