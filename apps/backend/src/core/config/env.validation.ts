@@ -150,6 +150,12 @@ export class EnvironmentVariables {
   @IsTimeZone()
   CHAT_DAY_TIMEZONE: string = 'America/Guatemala';
 
+  /** Spec 007, CA-10: consultas al catálogo por respuesta. */
+  @IsInt()
+  @Min(0)
+  @Max(10)
+  CHAT_MAX_TOOL_CALLS: number = 5;
+
   /** Opcional: por defecto se usa ANTHROPIC_MODEL. Vacío (como en .env.example) = no definido. */
   @Transform(({ value }: { value: unknown }) =>
     value === '' ? undefined : value,

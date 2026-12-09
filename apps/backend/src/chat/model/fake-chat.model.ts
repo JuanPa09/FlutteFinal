@@ -4,6 +4,7 @@ import {
   ChatModelError,
   ChatReplyResult,
   ChatRequest,
+  ReplyActivity,
 } from './chat-model.js';
 
 /** Marcadores que entiende el modelo falso, solo para pruebas (plan 006 §6.3). */
@@ -14,7 +15,12 @@ export const FAKE_MARKERS = {
   slow: '[lento]',
   /** Responde con formato básico y un enlace (CA-9). */
   format: '[formato]',
+  /** Spec 007: `[buscar <texto>]` consulta el catálogo con search_products. */
+  search: '[buscar',
 } as const;
+
+/** Spec 007: lo que tarda la "consulta" falsa, para que la app alcance a mostrar el aviso. */
+export const FAKE_SEARCH_DELAY_MS = 300;
 
 export const FAKE_SLOW_DELAY_MS = 200;
 const FAKE_SLOW_CHUNKS = 30;
@@ -37,6 +43,7 @@ export class FakeChatModel extends ChatModel {
     request: ChatRequest,
     onText: (delta: string) => void,
     signal: AbortSignal,
+    onActivity: (activity: ReplyActivity) => void = () => {},
   ): Promise<ChatReplyResult> {
     const last = request.messages.at(-1);
     const lastText = typeof last?.content === 'string' ? last.content : '';
@@ -49,9 +56,13 @@ export class FakeChatModel extends ChatModel {
     }
 
     const slow = lastText.includes(FAKE_MARKERS.slow);
-    const text = lastText.includes(FAKE_MARKERS.format)
-      ? FAKE_FORMAT_REPLY
-      : fakeReplyText(agentName, lastText);
+    const search = /\[buscar ([^\]]*)\]/.exec(lastText);
+    const text = search
+      ? await fakeSearch(request, search[1], signal, onActivity)
+      : lastText.includes(FAKE_MARKERS.format)
+        ? FAKE_FORMAT_REPLY
+        : fakeReplyText(agentName, lastText);
+    if (signal.aborted) return { stopReason: 'aborted', usage: null };
     const chunks = slow
       ? Array.from({ length: FAKE_SLOW_CHUNKS }, (_, i) => `parte ${i + 1}. `)
       : (text.match(/\S+\s*/g) ?? [text]);
@@ -72,6 +83,38 @@ export class FakeChatModel extends ChatModel {
       },
     };
   }
+}
+
+/**
+ * Spec 007: consulta search_products como lo haría Claude y responde con el resultado:
+ * "Encontré 2 productos: Vela de lavanda (Q45.00), …".
+ */
+async function fakeSearch(
+  request: ChatRequest,
+  query: string,
+  signal: AbortSignal,
+  onActivity: (activity: ReplyActivity) => void,
+): Promise<string> {
+  if (!request.tools) return 'No tengo herramientas de catálogo';
+  onActivity('searching');
+  await wait(FAKE_SEARCH_DELAY_MS, signal);
+  if (signal.aborted) return '';
+  const { text, isError } = await request.tools.call(
+    'search_products',
+    { query },
+    signal,
+  );
+  onActivity('writing');
+  if (isError) return `No pude consultar el catálogo: ${text}`;
+  const { total, products } = JSON.parse(text) as {
+    total: number;
+    products: { name: string; price: string | null; availability: string }[];
+  };
+  if (total === 0) return 'No encontré productos con ese nombre';
+  const list = products
+    .map((p) => `${p.name} (${p.price ? `Q${p.price}` : p.availability})`)
+    .join(', ');
+  return `Encontré ${total} ${total === 1 ? 'producto' : 'productos'}: ${list}`;
 }
 
 function wait(ms: number, signal: AbortSignal): Promise<void> {

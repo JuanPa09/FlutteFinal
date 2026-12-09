@@ -5,6 +5,7 @@ import {
   ChatModel,
   ChatReplyResult,
   ChatRequest,
+  ReplyActivity,
 } from '../src/chat/model/chat-model.js';
 import { FakeChatModel } from '../src/chat/model/fake-chat.model.js';
 import type { TestContext } from './helpers.js';
@@ -42,9 +43,10 @@ export class RecordingChatModel extends FakeChatModel {
     request: ChatRequest,
     onText: (delta: string) => void,
     signal: AbortSignal,
+    onActivity?: (activity: ReplyActivity) => void,
   ): Promise<ChatReplyResult> {
     this.requests.push(request);
-    const result = await super.streamReply(request, onText, signal);
+    const result = await super.streamReply(request, onText, signal, onActivity);
     this.results.push(result);
     return result;
   }

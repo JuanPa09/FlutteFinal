@@ -9,6 +9,7 @@ import { AgentsModule } from './agents/agents.module.js';
 import { IngestionModule } from './ingestion/ingestion.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { ChatModule } from './chat/chat.module.js';
+import { McpModule } from './mcp/mcp.module.js';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { ChatModule } from './chat/chat.module.js';
     IngestionModule,
     CatalogModule,
     ChatModule,
+    McpModule,
   ],
 })
 export class AppModule {}

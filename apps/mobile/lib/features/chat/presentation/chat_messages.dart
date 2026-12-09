@@ -4,6 +4,9 @@ import '../../../core/presentation/failure_messages.dart';
 /// Textos del chat (spec 006).
 
 const typingLabel = 'Escribiendo…';
+
+/// Spec 007, CA-9: sin detalles de lo que busca.
+const catalogSearchLabel = 'Consultando el catálogo…';
 const stoppedLabel = 'Respuesta detenida'; // CA-5
 const notSentLabel = 'No enviado'; // CA-7
 const retryLabel = 'Reintentar';

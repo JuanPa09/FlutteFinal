@@ -1,6 +1,6 @@
 # ADR-0002 — Runtime del agente y arquitectura MCP
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (2026-12-08, con la spec 007; detalles en el [ADR-0009](0009-herramientas-del-agente-mcp-interno.md))
 - **Fecha:** 2026-11-17
 
 ## Contexto

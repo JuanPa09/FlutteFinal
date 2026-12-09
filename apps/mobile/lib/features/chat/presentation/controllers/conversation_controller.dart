@@ -243,7 +243,11 @@ class ConversationController extends AsyncNotifier<ConversationState> {
       case ReplySnapshot(:final text):
         _editReply((m) => m.copyWith(text: text));
       case ReplyDelta(:final text):
-        _editReply((m) => m.copyWith(text: m.text + text));
+        _editReply(
+          (m) => m.copyWith(text: m.text + text, searchingCatalog: false),
+        );
+      case ReplyActivity(:final searching):
+        _editReply((m) => m.copyWith(searchingCatalog: searching));
       case ReplyDone(:final reply):
         _upsert(reply);
       case ReplyFailed(:final reply, :final code, :final message):
@@ -256,6 +260,7 @@ class ConversationController extends AsyncNotifier<ConversationState> {
               text: '',
               failureCode: code,
               failureMessage: message,
+              searchingCatalog: false,
             ),
           );
         }
@@ -284,6 +289,7 @@ class ConversationController extends AsyncNotifier<ConversationState> {
         status: MessageStatus.failed,
         failureCode: connectionLostCode,
         failureMessage: connectionLostMessage,
+        searchingCatalog: false,
       ),
     );
   }

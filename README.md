@@ -20,12 +20,13 @@ El proyecto se desarrolla con **Spec-Driven Development**. Empieza por:
 | [005](specs/005-catalogo-favoritos/) | Catálogo y favoritos | ✅ Implementada y validada ([validación](specs/005-catalogo-favoritos/validation.md)) |
 | [006](specs/006-chat/) | Chat con agente | ✅ Implementada y validada ([validación](specs/006-chat/validation.md)), incluida la evaluación con Claude real |
 | [011](specs/011-correccion-catalogo/) | Corrección del catálogo (va antes de la 007) | ✅ Implementada y validada ([validación](specs/011-correccion-catalogo/validation.md)), incluida la evaluación con Claude real |
-| 007–010 | Ver [mapa de features](specs/000-producto/spec.md#7-mapa-de-features) | Pendientes |
+| [007](specs/007-mcp-interno/) | MCP interno | ✅ Implementada y validada ([validación](specs/007-mcp-interno/validation.md)), incluida la evaluación con Claude real |
+| 008–010 | Ver [mapa de features](specs/000-producto/spec.md#7-mapa-de-features) | Pendientes |
 
 ## Estructura
 
 ```
-apps/backend   API NestJS 12 (auth, agentes, fuentes, ingesta y análisis, catálogo y chat con Claude; luego MCP interno)
+apps/backend   API NestJS 12 (auth, agentes, fuentes, ingesta y análisis, catálogo, chat con Claude y MCP interno)
 apps/mobile    App Flutter (Android + iOS)
 specs/         Specs, planes, tareas y validación por feature
 docs/adr/      Decisiones de arquitectura
@@ -83,6 +84,21 @@ desde el catálogo del agente. Las correcciones pertenecen al agente (se reconoc
 vuelven a aplicar después de cada análisis; el chat usa ese catálogo vigente por encima de los precios de la
 documentación.
 
+**MCP interno (spec 007).** El agente de Ventas consulta el catálogo vigente con las herramientas `search_products` y
+`get_product` de un servidor MCP propio ([ADR-0009](docs/adr/0009-herramientas-del-agente-mcp-interno.md)), con un
+máximo de `CHAT_MAX_TOOL_CALLS` (5) consultas por respuesta. El mismo servidor acepta clientes externos por Streamable
+HTTP en `/mcp/agents/<id-del-agente>`, con el token de la app en `Authorization: Bearer …` (el admin, a sus agentes; el
+consumidor, a los Publicados). Por ejemplo, con MCP Inspector:
+
+```bash
+npx @modelcontextprotocol/inspector@2.16.0 --cli --transport http \
+  --server-url http://localhost:3000/mcp/agents/<id-del-agente> \
+  --header "Authorization: Bearer <access-token>" \
+  --method tools/call --tool-name search_products --tool-arg query=lavanda
+```
+
+Con `AI_PROVIDER=fake`, escribir `[buscar <texto>]` en el chat hace que el agente consulte el catálogo, sin costo.
+
 ### 3. App
 
 ```bash
@@ -108,7 +124,7 @@ en el emulador de Android. Para otro backend: `flutter run --dart-define=API_BAS
 | App: unitarias y widgets | `cd apps/mobile && flutter test` | — |
 | **Integración de punta a punta** | `scripts/integration-test.sh <id-dispositivo> [archivo]` | Postgres + simulador abierto |
 | Evaluación del análisis con Claude real (**con costo**, ~USD 0,10) | `cd apps/backend && npm run eval:ingestion -- --estimate` (estima, gratis) · `npm run eval:ingestion` (corre) | `ANTHROPIC_API_KEY` |
-| Evaluación del chat con Claude real (**con costo**, ~USD 0,06 con caché; 15 casos) | `cd apps/backend && npm run eval:chat -- --estimate` (estima, gratis) · `npm run eval:chat` (corre) | `ANTHROPIC_API_KEY` |
+| Evaluación del chat con Claude real (**con costo**, ~USD 0,30 con caché; 19 casos) | `cd apps/backend && npm run eval:chat -- --estimate` (estima, gratis) · `npm run eval:chat` (corre) | `ANTHROPIC_API_KEY` |
 
 La prueba de integración maneja la app real en el simulador o emulador contra un backend real temporal
 (puerto 3001, base `docagents_test`, una carpeta de archivos temporal, el worker de ingesta encendido y la IA en modo

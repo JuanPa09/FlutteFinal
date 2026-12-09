@@ -4,6 +4,7 @@ import {
   ChatModelError,
   ChatReplyResult,
   ChatUsageReport,
+  ReplyActivity,
 } from './model/chat-model.js';
 
 /** Cómo terminó una respuesta, antes de guardarla. */
@@ -18,6 +19,8 @@ export type ReplyOutcome =
 
 export type ReplyEvent<T> =
   | { type: 'delta'; text: string }
+  /** Spec 007, CA-9: consulta el catálogo o vuelve a escribir. */
+  | { type: 'activity'; activity: ReplyActivity }
   /** Ya guardada: `result` es lo que devolvió `persist`. */
   | { type: 'end'; outcome: ReplyOutcome; result: T };
 
@@ -26,10 +29,13 @@ export type ReplyListener<T> = (event: ReplyEvent<T>) => void;
 export type ReplyProducer = (
   onText: (delta: string) => void,
   signal: AbortSignal,
+  onActivity: (activity: ReplyActivity) => void,
 ) => Promise<ChatReplyResult>;
 
 interface LiveReply {
   text: string;
+  /** Spec 007: 'searching' mientras consulta el catálogo; se informa al reanudar. */
+  activity: ReplyActivity;
   listeners: Set<ReplyListener<unknown>>;
   controller: AbortController;
   finished: Promise<void>;
@@ -58,6 +64,7 @@ export class ReplyHub implements OnModuleDestroy {
       throw new Error(`La respuesta ${id} ya está en curso`);
     const reply: LiveReply = {
       text: '',
+      activity: 'writing',
       listeners: new Set(),
       controller: new AbortController(),
       finished: Promise.resolve(),
@@ -67,19 +74,24 @@ export class ReplyHub implements OnModuleDestroy {
   }
 
   /**
-   * Se suscribe a una respuesta en curso. Devuelve el texto acumulado hasta ahora (para
-   * reanudar, CA-8) o null si no está en curso.
+   * Se suscribe a una respuesta en curso. Devuelve el texto acumulado y la actividad actual
+   * (para reanudar, CA-8 y spec 007) o null si no está en curso.
    */
   subscribe<T>(
     id: string,
     listener: ReplyListener<T>,
-  ): { snapshot: string; unsubscribe: () => void } | null {
+  ): {
+    snapshot: string;
+    activity: ReplyActivity;
+    unsubscribe: () => void;
+  } | null {
     const reply = this.live.get(id);
     if (!reply) return null;
     const typed = listener as ReplyListener<unknown>;
     reply.listeners.add(typed);
     return {
       snapshot: reply.text,
+      activity: reply.activity,
       unsubscribe: () => reply.listeners.delete(typed),
     };
   }
@@ -110,11 +122,21 @@ export class ReplyHub implements OnModuleDestroy {
   ): Promise<void> {
     let outcome: ReplyOutcome;
     try {
-      const result = await produce((delta) => {
-        if (reply.controller.signal.aborted) return;
-        reply.text += delta;
-        this.emit(reply, { type: 'delta', text: delta });
-      }, reply.controller.signal);
+      const result = await produce(
+        (delta) => {
+          if (reply.controller.signal.aborted) return;
+          reply.text += delta;
+          reply.activity = 'writing';
+          this.emit(reply, { type: 'delta', text: delta });
+        },
+        reply.controller.signal,
+        (activity) => {
+          if (reply.controller.signal.aborted || reply.activity === activity)
+            return;
+          reply.activity = activity;
+          this.emit(reply, { type: 'activity', activity });
+        },
+      );
       outcome = {
         status: result.stopReason === 'aborted' ? 'STOPPED' : 'COMPLETE',
         text: reply.text,

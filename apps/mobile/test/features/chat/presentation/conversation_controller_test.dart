@@ -100,6 +100,55 @@ void main() {
     },
   );
 
+  test(
+    'spec 007, CA-9: consultar el catálogo marca la respuesta en curso',
+    () async {
+      await load();
+      controller().send('¿Tienen lavanda?');
+      sendEvents
+        ..add(MessageSaved(userMessage('u1', '¿Tienen lavanda?')))
+        ..add(
+          ReplyStarted(
+            chatMessage('r1', text: '', status: MessageStatus.streaming),
+          ),
+        )
+        ..add(const ReplyActivity(searching: true));
+      await flush();
+      expect(state().messages.last.searchingCatalog, isTrue);
+
+      // El primer fragmento vuelve a "escribiendo".
+      sendEvents.add(const ReplyDelta('Sí'));
+      await flush();
+      expect(state().messages.last.searchingCatalog, isFalse);
+
+      sendEvents
+        ..add(const ReplyActivity(searching: true))
+        ..add(ReplyDone(chatMessage('r1', text: 'Sí, a Q45')));
+      await flush();
+      expect(state().messages.last.searchingCatalog, isFalse);
+      expect(state().messages.last.text, 'Sí, a Q45');
+    },
+  );
+
+  test(
+    'spec 007: un corte durante la consulta no deja el aviso puesto',
+    () async {
+      await load();
+      controller().send('hola');
+      sendEvents
+        ..add(MessageSaved(userMessage('u1', 'hola')))
+        ..add(
+          ReplyStarted(
+            chatMessage('r1', text: '', status: MessageStatus.streaming),
+          ),
+        )
+        ..add(const ReplyActivity(searching: true))
+        ..addError(const Failure.network());
+      await flush();
+      expect(state().messages.last.searchingCatalog, isFalse);
+    },
+  );
+
   test('CA-5: mientras responde no se envía otro mensaje', () async {
     await load();
     controller().send('uno');

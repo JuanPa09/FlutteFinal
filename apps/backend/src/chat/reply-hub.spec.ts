@@ -9,11 +9,13 @@ import {
 /** Productor controlable: emite fragmentos a pedido y termina cuando se le indica. */
 function controllable() {
   let emit!: (delta: string) => void;
+  let activity!: (a: 'searching' | 'writing') => void;
   let signal!: AbortSignal;
   let finish!: (result: ChatReplyResult) => void;
   let fail!: (error: unknown) => void;
-  const produce: ReplyProducer = (onText, s) => {
+  const produce: ReplyProducer = (onText, s, onActivity) => {
     emit = onText;
+    activity = onActivity;
     signal = s;
     return new Promise<ChatReplyResult>((resolve, reject) => {
       finish = resolve;
@@ -26,6 +28,7 @@ function controllable() {
   return {
     produce,
     emit: (d: string) => emit(d),
+    activity: (a: 'searching' | 'writing') => activity(a),
     signal: () => signal,
     finish: (r: ChatReplyResult = { stopReason: 'end', usage: null }) =>
       finish(r),
@@ -46,6 +49,29 @@ describe('ReplyHub (ADR-0008)', () => {
   beforeEach(() => {
     hub = new ReplyHub();
     persisted = [];
+  });
+
+  it('spec 007: reparte la actividad sin repetirla y la informa al reanudar', async () => {
+    const p = controllable();
+    hub.start('r1', p.produce, persist);
+    const events: ReplyEvent<unknown>[] = [];
+    hub.subscribe('r1', (e) => events.push(e));
+    p.activity('searching');
+    p.activity('searching');
+    expect(hub.subscribe('r1', () => {})!.activity).toBe('searching');
+    p.activity('writing');
+    p.activity('searching');
+    // Un fragmento de texto vuelve a "escribiendo" sin evento aparte.
+    p.emit('Hola');
+    expect(hub.subscribe('r1', () => {})!.activity).toBe('writing');
+    expect(events).toEqual([
+      { type: 'activity', activity: 'searching' },
+      { type: 'activity', activity: 'writing' },
+      { type: 'activity', activity: 'searching' },
+      { type: 'delta', text: 'Hola' },
+    ]);
+    p.finish();
+    await flush();
   });
 
   it('reparte los fragmentos y guarda una vez al terminar', async () => {

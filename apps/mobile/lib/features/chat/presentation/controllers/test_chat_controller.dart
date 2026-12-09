@@ -48,7 +48,7 @@ class TestChatController extends Notifier<List<ChatMessage>> {
     state = [
       for (final m in state)
         if (m.status == MessageStatus.streaming)
-          m.copyWith(status: MessageStatus.stopped)
+          m.copyWith(status: MessageStatus.stopped, searchingCatalog: false)
         else if (m.status == MessageStatus.sending)
           m.copyWith(status: MessageStatus.notSent, failureMessage: null)
         else
@@ -134,16 +134,24 @@ class TestChatController extends Notifier<List<ChatMessage>> {
 
   void _apply(ReplyEvent event, String replyId) {
     ChatMessage change(ChatMessage m) => switch (event) {
-      ReplyDelta(:final text) => m.copyWith(text: m.text + text),
+      ReplyDelta(:final text) => m.copyWith(
+        text: m.text + text,
+        searchingCatalog: false,
+      ),
+      ReplyActivity(:final searching) => m.copyWith(
+        searchingCatalog: searching,
+      ),
       ReplySnapshot(:final text) => m.copyWith(text: text),
       ReplyDone(:final reply) => m.copyWith(
         text: reply.text,
         status: reply.status,
+        searchingCatalog: false,
       ),
       ReplyFailed(:final message) => m.copyWith(
         status: MessageStatus.failed,
         text: '',
         failureMessage: message,
+        searchingCatalog: false,
       ),
       _ => m,
     };
