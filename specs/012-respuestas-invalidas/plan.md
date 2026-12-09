@@ -62,7 +62,7 @@ Sin cambios. El texto guardado ya es el limpio (CA-3), y un fallo se guarda como
 - **Uso de tokens:** se suman los dos intentos (el costo real), y se guardan como hoy.
 - **Detener (CA-7):** si se aborta durante cualquier intento, el resultado es `STOPPED` con el texto limpio emitido. Si
   no se emitió nada, queda `STOPPED` sin texto, igual que una respuesta detenida antes de empezar a escribir (006).
-- **Texto guardado:** `stripControlMarks(textoCrudo).trim()` (CA-2, CA-3).
+- **Texto guardado:** exactamente lo emitido, sin marcas (CA-2, CA-3). *(Cambio en la implementación: no se recorta el final, porque la 006 exige que lo transmitido sea igual a lo guardado; ver validación §3.)*
 - **Registro (CA-8):** `logger.warn` con un JSON: `{ event: 'reply_control_marks', replyId, kind, agentId, marks,
   attempt, action }`, donde `action` es `cleaned`, `retried` o `failed`. Sin texto del consumidor ni de la respuesta.
 

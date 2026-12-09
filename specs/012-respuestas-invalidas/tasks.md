@@ -13,4 +13,4 @@
 - [x] **T3** — Modelo falso (`[marca]`, `[basura]`) y e2e del chat y de la conversación de prueba · CA-1 a CA-5, CA-9
 
 ## Validación
-- [ ] **T4** — Corrida completa (backend y app), `validation.md`, README y estado de la spec · todos
+- [x] **T4** — Corrida completa (backend y app), `validation.md`, README y estado de la spec · todos

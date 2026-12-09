@@ -1,6 +1,6 @@
 # Spec 012 — Protección contra respuestas inválidas del modelo
 
-- **Estado:** Aprobada
+- **Estado:** Aprobada · **Implementada y validada** ([validation.md](./validation.md))
 - **Depende de:** 006 (Implementada), 007 (Implementada), 008 (Implementada)
 - **Última actualización:** 2026-12-09
 
@@ -102,3 +102,4 @@ Todas las propuestas se aceptaron y ya están incorporadas en la spec:
 |---|---|
 | 2026-12-09 | Creación, a partir del hallazgo de la evaluación de la 008. |
 | 2026-12-09 | Preguntas P1 a P3 resueltas e incorporadas. Spec aprobada. |
+| 2026-12-09 | Implementación completa (T1–T4). Los 9 CA validados con pruebas automáticas e integración en simulador. |
