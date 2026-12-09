@@ -131,12 +131,15 @@ export class ControlMarkFilter {
   }
 }
 
-/** La versión de una sola pasada, para el texto que se guarda (CA-2, CA-3). */
+/**
+ * La versión de una sola pasada. Da exactamente lo mismo que unir todo lo que emite el filtro:
+ * lo que se guarda es lo que se mostró (CA-2, CA-3).
+ */
 export function stripControlMarks(text: string): {
   text: string;
   marks: string[];
 } {
   const filter = new ControlMarkFilter();
-  const clean = (filter.push(text) + filter.flush()).trimEnd();
+  const clean = filter.push(text) + filter.flush();
   return { text: clean, marks: filter.marks };
 }

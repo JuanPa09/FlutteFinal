@@ -35,7 +35,7 @@ describe('marcas de control (spec 012)', () => {
       ['Hola.\n\nantml:x=5\n\nAdiós.', 'Hola.\n\nAdiós.'],
       ['Hola. antml:max_tokens=10 ¿Algo más?', 'Hola. ¿Algo más?'],
       [`Hola.${open('x')}Adiós.`, 'Hola.Adiós.'],
-      ['Precio: Q45 antml:reasoning_effort=5', 'Precio: Q45'],
+      ['Precio: Q45 antml:reasoning_effort=5', 'Precio: Q45 '],
     ])('quita %j', (input, expected) => {
       expect(stripControlMarks(input).text).toBe(expected);
     });
@@ -84,7 +84,7 @@ describe('marcas de control (spec 012)', () => {
 
     it.each(samples)('%j: igual en cualquier corte', (sample) => {
       const whole = stream([sample]).text;
-      expect(whole.trimEnd()).toBe(stripControlMarks(sample).text);
+      expect(whole).toBe(stripControlMarks(sample).text);
       for (const chunks of splits(sample)) {
         const { emitted } = stream(chunks);
         expect(emitted.join('')).toBe(whole);

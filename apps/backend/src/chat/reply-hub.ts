@@ -7,7 +7,7 @@ import {
   ReplyActivity,
 } from './model/chat-model.js';
 import type { ProposalView } from '../orders/orders.types.js';
-import { ControlMarkFilter, stripControlMarks } from './control-marks.js';
+import { ControlMarkFilter } from './control-marks.js';
 
 /** Cómo terminó una respuesta, antes de guardarla. */
 export type ReplyOutcome =
@@ -190,7 +190,6 @@ export class ReplyHub implements OnModuleDestroy {
     let usage: ChatUsageReport | null = null;
     for (let attempt = 1; ; attempt++) {
       const filter = new ControlMarkFilter();
-      let raw = '';
       const show = (text: string) => {
         if (!text || signal.aborted) return;
         reply.text += text;
@@ -200,7 +199,6 @@ export class ReplyHub implements OnModuleDestroy {
       const result = await produce(
         (delta) => {
           if (signal.aborted) return;
-          raw += delta;
           show(filter.push(delta));
         },
         signal,
@@ -219,26 +217,27 @@ export class ReplyHub implements OnModuleDestroy {
 
       // CA-7: detenida, queda lo que ya se mostró (limpio).
       if (result.stopReason === 'aborted' || signal.aborted) {
-        return { status: 'STOPPED', text: reply.text.trimEnd(), usage };
+        return { status: 'STOPPED', text: reply.text, usage };
       }
       show(filter.flush());
-      const clean = stripControlMarks(raw);
+      // Se guarda exactamente lo que se mostró, ya sin marcas (CA-2, CA-3).
+      const { marks } = filter;
       // CA-4, CA-6: una respuesta con propuesta nunca se reintenta (la tarjeta es la respuesta).
-      const empty = !clean.text.trim() && !reply.proposal;
+      const empty = !reply.text.trim() && !reply.proposal;
       if (!empty) {
-        if (clean.marks.length > 0) {
-          this.logMarks(id, info, clean.marks, attempt, 'cleaned');
+        if (marks.length > 0) {
+          this.logMarks(id, info, marks, attempt, 'cleaned');
         }
-        return { status: 'COMPLETE', text: clean.text, usage };
+        return { status: 'COMPLETE', text: reply.text, usage };
       }
       if (attempt >= MAX_REPLY_ATTEMPTS) {
-        this.logMarks(id, info, clean.marks, attempt, 'failed');
+        this.logMarks(id, info, marks, attempt, 'failed');
         throw new ChatModelError(
           'AI_INVALID_REPLY',
           'La respuesta salió vacía después de quitar las marcas internas',
         );
       }
-      this.logMarks(id, info, clean.marks, attempt, 'retried');
+      this.logMarks(id, info, marks, attempt, 'retried');
       // El consumidor solo ve que el agente sigue escribiendo.
       reply.text = '';
     }
