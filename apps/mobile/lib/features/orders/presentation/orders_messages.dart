@@ -17,6 +17,10 @@ String orderStatusLabel(OrderStatus status) => switch (status) {
   OrderStatus.cancelled => 'Cancelado',
 };
 
+/// Spec 009 (CA-13b)
+String cancelledByBusinessMessage(String reason) =>
+    'El negocio canceló este pedido. Motivo: $reason';
+
 /// CA-16
 String cancelNotice(String? contact) => contact == null
     ? 'Los pedidos no se pueden cancelar desde la app. Para cambios, comunícate con el negocio.'

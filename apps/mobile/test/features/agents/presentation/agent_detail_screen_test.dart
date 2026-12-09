@@ -2,9 +2,12 @@ import 'dart:async';
 
 import 'package:docagents/core/errors/failure.dart';
 import 'package:docagents/core/router/app_routes.dart';
+import 'package:docagents/features/agents/domain/entities/agent_analysis.dart';
+import 'package:docagents/features/agents/presentation/agent_messages.dart';
 import 'package:docagents/features/agents/presentation/screens/agent_detail_screen.dart';
 import 'package:docagents/features/agents/presentation/screens/agent_form_screen.dart';
 import 'package:docagents/features/agents/presentation/screens/agents_list_screen.dart';
+import 'package:docagents/features/orders/presentation/screens/business_orders_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -295,6 +298,51 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(AgentDetailScreen), findsOneWidget);
+    });
+  });
+
+  group('pedidos (spec 009)', () {
+    testWidgets('CA-2: un agente de Ventas abre sus pedidos ya filtrados', (
+      tester,
+    ) async {
+      when(() => agents.getAgent('a1')).thenAnswer(
+        (_) async => detail().copyWith(
+          effectiveType: AgentType.sales,
+          undeliveredOrders: 2,
+        ),
+      );
+      await openDetail(tester);
+      expect(find.text('2 pedidos sin entregar'), findsOneWidget);
+      await tester.tap(find.text(agentOrdersTileTitle));
+      await tester.pumpAndSettle();
+      expect(find.byType(BusinessOrdersScreen), findsOneWidget);
+      expect(find.text('Pedidos de Tienda Natural'), findsOneWidget);
+    });
+
+    testWidgets('un Informativo sin pedidos no muestra la entrada', (
+      tester,
+    ) async {
+      await openDetail(tester);
+      expect(find.text(agentOrdersTileTitle), findsNothing);
+    });
+
+    testWidgets('CA-14: al eliminar avisa de los pedidos sin entregar', (
+      tester,
+    ) async {
+      when(
+        () => agents.getAgent('a1'),
+      ).thenAnswer((_) async => detail().copyWith(undeliveredOrders: 3));
+      await openDetail(tester);
+      await tester.tap(find.byTooltip('Más opciones'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Eliminar agente'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining(
+          'Tiene 3 pedidos sin entregar; seguirán en Pedidos.',
+        ),
+        findsOneWidget,
+      );
     });
   });
 }

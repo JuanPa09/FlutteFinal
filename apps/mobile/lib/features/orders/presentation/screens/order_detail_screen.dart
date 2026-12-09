@@ -9,6 +9,7 @@ import '../../../../core/widgets/message_banner.dart';
 import '../../domain/entities/order_entities.dart';
 import '../controllers/orders_controller.dart';
 import '../orders_messages.dart';
+import '../widgets/order_history.dart';
 import '../widgets/order_status_chip.dart';
 
 /// Detalle de un pedido (spec 008, CA-14, CA-16), tal como se confirmó.
@@ -64,6 +65,15 @@ class _Detail extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text('Pedido del ${formatDate(summary.createdAt)}'),
+        // Spec 009 (CA-13b): el motivo que escribió el negocio.
+        if (order.cancelReason case final reason?
+            when summary.status == OrderStatus.cancelled) ...[
+          const SizedBox(height: 12),
+          MessageBanner(
+            kind: MessageBannerKind.info,
+            message: cancelledByBusinessMessage(reason),
+          ),
+        ],
         const SizedBox(height: 16),
         Text('Productos', style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
@@ -101,11 +111,18 @@ class _Detail extends StatelessWidget {
           const SizedBox(height: 4),
           Text('Nota: $note'),
         ],
+        // Spec 009 (CA-7)
         const SizedBox(height: 24),
-        MessageBanner(
-          kind: MessageBannerKind.info,
-          message: cancelNotice(order.fallbackContact),
-        ),
+        Text('Historial', style: theme.textTheme.titleSmall),
+        const SizedBox(height: 8),
+        OrderHistory(history: order.history),
+        if (summary.status != OrderStatus.cancelled) ...[
+          const SizedBox(height: 24),
+          MessageBanner(
+            kind: MessageBannerKind.info,
+            message: cancelNotice(order.fallbackContact),
+          ),
+        ],
       ],
     );
   }

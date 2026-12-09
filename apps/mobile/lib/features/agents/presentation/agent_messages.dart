@@ -51,3 +51,25 @@ String? _rejectedMessage(String code, Map<String, Object?> details) {
 /// El código de error que corresponde a un campo del formulario de agente.
 bool isNameTaken(Failure failure) =>
     failure is RejectedFailure && failure.code == 'AGENT_NAME_TAKEN';
+
+/// Spec 002 (CA-9) y 009 (CA-14): el aviso al eliminar, con los pedidos sin entregar.
+String deleteAgentMessage(int undeliveredOrders) {
+  const base =
+      'Se eliminarán el agente y todas sus fuentes. '
+      'Esta acción no se puede deshacer.';
+  return switch (undeliveredOrders) {
+    0 => base,
+    1 => '$base\n\nTiene 1 pedido sin entregar; seguirá en Pedidos.',
+    _ =>
+      '$base\n\nTiene $undeliveredOrders pedidos sin entregar; seguirán en Pedidos.',
+  };
+}
+
+/// Spec 009 (CA-2)
+const agentOrdersTileTitle = 'Pedidos';
+String agentOrdersTileSubtitle(int undeliveredOrders) =>
+    switch (undeliveredOrders) {
+      0 => 'Los pedidos que llegan por el chat',
+      1 => '1 pedido sin entregar',
+      _ => '$undeliveredOrders pedidos sin entregar',
+    };

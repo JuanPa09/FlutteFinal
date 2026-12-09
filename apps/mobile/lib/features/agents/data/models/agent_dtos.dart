@@ -103,6 +103,7 @@ abstract class AgentDetailDto with _$AgentDetailDto {
     @Default([]) List<String> attention,
     AgentConfigDto? config,
     PublicationDto? publication,
+    @Default(0) int undeliveredOrders,
   }) = _AgentDetailDto;
 
   const AgentDetailDto._();
@@ -125,6 +126,7 @@ abstract class AgentDetailDto with _$AgentDetailDto {
     attention: attention.map(attentionReasonFromApi).toList(),
     config: config?.toDomain() ?? AgentConfig.empty,
     publication: publication?.toDomain() ?? Publication.empty,
+    undeliveredOrders: undeliveredOrders,
   );
 }
 

@@ -61,6 +61,9 @@ abstract class AgentDetail with _$AgentDetail {
     @Default([]) List<AttentionReason> attention,
     @Default(AgentConfig.empty) AgentConfig config,
     @Default(Publication.empty) Publication publication,
+
+    /// Spec 009 (CA-14): pedidos Pendientes, Confirmados o Enviados.
+    @Default(0) int undeliveredOrders,
   }) = _AgentDetail;
 
   const AgentDetail._();

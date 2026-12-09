@@ -88,6 +88,7 @@ _AgentDetailDto _$AgentDetailDtoFromJson(
   publication: json['publication'] == null
       ? null
       : PublicationDto.fromJson(json['publication'] as Map<String, dynamic>),
+  undeliveredOrders: (json['undeliveredOrders'] as num?)?.toInt() ?? 0,
 );
 
 Map<String, dynamic> _$AgentDetailDtoToJson(_AgentDetailDto instance) =>
@@ -106,6 +107,7 @@ Map<String, dynamic> _$AgentDetailDtoToJson(_AgentDetailDto instance) =>
       'attention': instance.attention,
       'config': instance.config,
       'publication': instance.publication,
+      'undeliveredOrders': instance.undeliveredOrders,
     };
 
 _CatalogItemDto _$CatalogItemDtoFromJson(Map<String, dynamic> json) =>
