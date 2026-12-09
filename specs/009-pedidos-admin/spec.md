@@ -1,6 +1,6 @@
 # Spec 009 — Pedidos (admin)
 
-- **Estado:** Aprobada
+- **Estado:** Aprobada · **Implementada y validada** ([validation.md](./validation.md))
 - **Depende de:** 000 (Aprobada), 002 (Implementada), 008 (Implementada)
 - **Última actualización:** 2026-12-08
 
@@ -127,3 +127,4 @@ Todas las propuestas se aceptaron y ya están incorporadas en la spec:
 |---|---|
 | 2026-12-08 | Creación |
 | 2026-12-08 | Preguntas P1 a P4 resueltas e incorporadas (CA-13b y CA-13c nuevos). Spec aprobada. |
+| 2026-12-09 | Implementación completa (T1–T12). Los 18 CA validados con pruebas automáticas, integración en simulador y evaluación con Claude real. |

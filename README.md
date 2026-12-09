@@ -22,7 +22,7 @@ El proyecto se desarrolla con **Spec-Driven Development**. Empieza por:
 | [011](specs/011-correccion-catalogo/) | Corrección del catálogo (va antes de la 007) | ✅ Implementada y validada ([validación](specs/011-correccion-catalogo/validation.md)), incluida la evaluación con Claude real |
 | [007](specs/007-mcp-interno/) | MCP interno | ✅ Implementada y validada ([validación](specs/007-mcp-interno/validation.md)), incluida la evaluación con Claude real |
 | [008](specs/008-pedidos-consumidor/) | Pedidos (consumidor) | ✅ Implementada y validada ([validación](specs/008-pedidos-consumidor/validation.md)) |
-| 009 | Pedidos (admin) | 📝 En especificación |
+| [009](specs/009-pedidos-admin/) | Pedidos (admin) | ✅ Implementada y validada ([validación](specs/009-pedidos-admin/validation.md)), incluida la evaluación con Claude real |
 | 010 | MCP externo | ⏸️ Fuera del MVP ([spec 000](specs/000-producto/spec.md#9-fuera-de-alcance-del-mvp)) |
 
 ## Estructura
@@ -106,6 +106,11 @@ el pedido solo se crea cuando el consumidor toca "Confirmar pedido" y da sus dat
 ([ADR-0010](docs/adr/0010-propuestas-y-pedidos.md)). Al confirmar, el servidor vuelve a calcular los precios: si algo
 cambió, actualiza la propuesta y pide confirmar otra vez. Los pedidos se ven en la pestaña **Pedidos**. Con
 `AI_PROVIDER=fake`, `[pedir <producto> x<n>]` propone un pedido y `[estado]` consulta los pedidos.
+
+**Pedidos del negocio (spec 009).** El admin tiene una barra con **Agentes** y **Pedidos** (con la cantidad de
+Pendientes). Avanza cada pedido al estado siguiente (Pendiente → Confirmado → Enviado → Entregado) o lo cancela con un
+motivo que ve el consumidor. Cada cambio se aplica solo si el pedido sigue en el estado que vio la app, así nunca se salta
+un estado ([ADR-0011](docs/adr/0011-estados-del-pedido.md)).
 
 ### 3. App
 

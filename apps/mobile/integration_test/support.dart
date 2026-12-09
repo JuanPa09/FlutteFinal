@@ -8,6 +8,7 @@ import 'package:docagents/app.dart';
 import 'package:docagents/composition_root.dart';
 import 'package:docagents/core/config/env.dart';
 import 'package:docagents/core/network/dio_client.dart';
+import 'package:docagents/core/utils/uuid.dart';
 import 'package:docagents/features/agents/domain/entities/picked_file.dart';
 import 'package:docagents/features/agents/domain/entities/picked_image.dart';
 import 'package:docagents/features/agents/domain/repositories/file_picker_service.dart';
@@ -253,4 +254,74 @@ class ApiSeeder {
 
   Future<void> unpublish(String agentId) =>
       _dio.post<void>('/agents/$agentId/unpublish', options: _auth);
+
+  /// Spec 009: un consumidor nuevo pide en el chat (modelo falso: `[pedir …]`) y confirma.
+  /// Devuelve el token del consumidor, para revisar después lo que ve.
+  Future<String> placeOrder(
+    String agentId, {
+    required String consumerEmail,
+    required String request,
+  }) async {
+    final consumer = await _consumerToken(consumerEmail);
+    final auth = Options(
+      headers: {'Authorization': 'Bearer $consumer'},
+      responseType: ResponseType.plain,
+    );
+    // La respuesta llega por SSE; se lee completa.
+    await _dio.post<String>(
+      '/chat/conversations/$agentId/messages',
+      data: {'clientMessageId': newUuidV4(), 'text': request},
+      options: auth,
+    );
+    final thread = await _dio.get<Map<String, dynamic>>(
+      '/chat/conversations/$agentId',
+      options: Options(headers: {'Authorization': 'Bearer $consumer'}),
+    );
+    final messages = (thread.data!['messages'] as List)
+        .cast<Map<String, dynamic>>();
+    final proposal = messages.reversed
+        .map((m) => m['proposal'])
+        .whereType<Map<String, dynamic>>()
+        .first;
+    await _dio.post<void>(
+      '/orders',
+      data: {
+        'proposalId': proposal['id'],
+        'phone': '+502 5555-1234',
+        'address': 'Zona 10, Ciudad de Guatemala',
+      },
+      options: Options(headers: {'Authorization': 'Bearer $consumer'}),
+    );
+    return consumer;
+  }
+
+  final Map<String, String> _consumers = {};
+
+  Future<String> _consumerToken(String email) async =>
+      _consumers[email] ??= await _dio
+          .post<Map<String, dynamic>>(
+            '/auth/register',
+            data: {
+              'fullName': 'Ana Pérez',
+              'email': email,
+              'password': password,
+              'role': 'CONSUMER',
+            },
+          )
+          .then((r) => r.data!['accessToken'] as String);
+
+  /// Spec 009: los pedidos tal como los ve el consumidor.
+  Future<List<Map<String, dynamic>>> consumerOrders(String token) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/orders',
+      options: Options(headers: {'Authorization': 'Bearer $token'}),
+    );
+    return (response.data!['orders'] as List).cast<Map<String, dynamic>>();
+  }
+
+  Future<Map<String, dynamic>> consumerOrder(String token, String id) async =>
+      (await _dio.get<Map<String, dynamic>>(
+        '/orders/$id',
+        options: Options(headers: {'Authorization': 'Bearer $token'}),
+      )).data!;
 }
