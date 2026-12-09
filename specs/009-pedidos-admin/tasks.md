@@ -9,7 +9,7 @@
 ## Backend (`apps/backend`)
 - [x] **T1** — Prisma: `CANCELLED`, `ownerId`, fechas de cada estado y `cancelReason`, más la migración con el
   relleno; `confirm` guarda `ownerId` · CA-14, CA-15, RN-9.3
-- [ ] **T2** — Reglas puras de transición e historial + tests · CA-7, CA-8, CA-10, CA-13, RN-9.1, RN-9.2
+- [x] **T2** — Reglas puras de transición e historial + tests · CA-7, CA-8, CA-10, CA-13, RN-9.1, RN-9.2
 - [ ] **T3** — `business/orders`: lista con filtros, conteo de Pendientes y detalle + e2e · CA-1 a CA-5, CA-7, CA-15
 - [ ] **T4** — `business/orders`: avanzar y cancelar, condicionados al estado + e2e (concurrencia con mutación) ·
   CA-8 a CA-10, CA-12, CA-13, CA-13c, RN-9.6
