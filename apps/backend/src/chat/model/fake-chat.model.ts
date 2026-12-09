@@ -20,7 +20,26 @@ export const FAKE_MARKERS = {
   /** Spec 008: `[pedir <producto> x<n>]` propone un pedido; `[estado]` consulta los pedidos. */
   order: '[pedir',
   status: '[estado]',
+  /** Spec 012: una marca interna partida en fragmentos y después texto normal. */
+  mark: '[marca]',
+  /** Spec 012: solo marcas y espacios, en cada intento (termina en AI_INVALID_REPLY). */
+  garbage: '[basura]',
 } as const;
+
+/** Spec 012: lo que emite el modelo falso con `[marca]` y `[basura]`. */
+export const FAKE_MARK_CHUNKS = [
+  'antml:reas',
+  'oning_effort=5',
+  '\n\n',
+  'Respuesta con una marca quitada.',
+];
+export const FAKE_GARBAGE_CHUNKS = [
+  ' ',
+  'antml:reasoning_',
+  'effort=5',
+  '\n\nantml:x',
+  '\n',
+];
 
 /** Spec 007: lo que tarda la "consulta" falsa, para que la app alcance a mostrar el aviso. */
 export const FAKE_SEARCH_DELAY_MS = 300;
@@ -56,6 +75,27 @@ export class FakeChatModel extends ChatModel {
 
     if (lastText.includes(FAKE_MARKERS.fail)) {
       throw new ChatModelError('AI_UNAVAILABLE', 'Fallo simulado');
+    }
+    for (const [marker, chunks] of [
+      [FAKE_MARKERS.mark, FAKE_MARK_CHUNKS],
+      [FAKE_MARKERS.garbage, FAKE_GARBAGE_CHUNKS],
+    ] as const) {
+      if (lastText.includes(marker)) {
+        for (const chunk of chunks) {
+          if (signal.aborted) return { stopReason: 'aborted', usage: null };
+          onText(chunk);
+          await new Promise((r) => setImmediate(r));
+        }
+        return {
+          stopReason: 'end',
+          usage: {
+            model: 'fake',
+            inputTokens: 0,
+            outputTokens: chunks.length,
+            cacheReadTokens: 0,
+          },
+        };
+      }
     }
 
     const slow = lastText.includes(FAKE_MARKERS.slow);
