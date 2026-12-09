@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../../orders/data/models/order_dtos.dart';
 import '../../domain/entities/chat_entities.dart';
 
 part 'chat_dtos.freezed.dart';
@@ -71,6 +72,7 @@ abstract class ChatMessageDto with _$ChatMessageDto {
     @Default('') String text,
     String? clientMessageId,
     FailureInfoDto? failure,
+    OrderProposalDto? proposal,
   }) = _ChatMessageDto;
 
   const ChatMessageDto._();
@@ -87,6 +89,7 @@ abstract class ChatMessageDto with _$ChatMessageDto {
     clientMessageId: clientMessageId,
     failureCode: failure?.code,
     failureMessage: failure?.message,
+    proposal: proposal?.toDomain(),
   );
 }
 

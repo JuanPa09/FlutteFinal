@@ -16,7 +16,7 @@
 ## App (`apps/mobile`)
 - [x] **T6** — Feature `orders`: dominio (entidades, validadores), datos y casos de uso + tests · CA-6b
 - [x] **T7** — Pestaña "Pedidos", detalle y navegación (4 pestañas) + tests · CA-13 a CA-16
-- [ ] **T8** — Chat: tarjeta de propuesta, hoja de datos de entrega, cambios de precio y prueba del admin + tests · CA-2, CA-5 a CA-11, CA-21
+- [x] **T8** — Chat: tarjeta de propuesta, hoja de datos de entrega, cambios de precio y prueba del admin + tests · CA-2, CA-5 a CA-11, CA-21
 
 ## Validación
 - [ ] **T9** — Integración en simulador del flujo de pedido, README · todos

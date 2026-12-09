@@ -12,6 +12,7 @@ import '../../../catalog/presentation/widgets/catalog_avatar.dart';
 import '../chat_messages.dart';
 import '../controllers/conversation_controller.dart';
 import '../widgets/chat_view.dart';
+import '../widgets/consumer_proposal_card.dart';
 import '../widgets/link_confirmation.dart';
 
 /// El chat con un agente (spec 006, CA-1 a CA-9, CA-17, CA-20 a CA-24).
@@ -185,6 +186,12 @@ class _ChatBody extends ConsumerWidget {
         onStop: () => controller.stop().catchError(onError),
         onRetry: controller.retry,
         onLinkTap: (uri) => openLinkWithConfirmation(context, ref, uri),
+        // Spec 008, CA-2: la tarjeta de la propuesta de pedido.
+        proposalBuilder: (proposal) => ConsumerProposalCard(
+          key: ValueKey(proposal.id),
+          agentId: agent.id,
+          proposal: proposal,
+        ),
         blockedMessage: agent.available ? null : chatNotAvailableMessage,
         emptyView: ChatWelcomeView(
           avatar: avatar(88),

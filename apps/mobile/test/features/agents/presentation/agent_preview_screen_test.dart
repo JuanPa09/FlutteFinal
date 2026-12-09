@@ -9,6 +9,7 @@ import 'package:docagents/features/agents/domain/entities/agent_config.dart';
 import 'package:docagents/features/agents/presentation/screens/agent_preview_screen.dart';
 import 'package:docagents/features/chat/domain/entities/chat_entities.dart';
 import 'package:docagents/features/chat/presentation/chat_messages.dart';
+import 'package:docagents/features/orders/presentation/orders_messages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -16,6 +17,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/agents_fixtures.dart';
 import '../../../helpers/auth_fixtures.dart';
 import '../../../helpers/chat_fixtures.dart';
+import '../../../helpers/orders_fixtures.dart';
 import '../../../helpers/pump_app.dart';
 
 const defaultWelcome = '¡Hola! Soy Tienda Natural. ¿En qué te puedo ayudar?';
@@ -233,6 +235,29 @@ void main() {
       expect(find.text(catalogSearchLabel), findsOneWidget);
       await answer(tester, 'Sí, a Q45.');
       expect(find.text(catalogSearchLabel), findsNothing);
+    });
+
+    testWidgets('spec 008, CA-21: la propuesta se ve, pero no crea pedidos', (
+      tester,
+    ) async {
+      await openTestChat(tester, withKnowledge);
+      tester.view.physicalSize = const Size(400, 1400); // la tarjeta es alta
+      await tester.tap(find.widgetWithText(ActionChip, '¿Hacen envíos?'));
+      await tester.pump();
+      replies
+        ..add(const ReplyDelta('Te preparé la propuesta.'))
+        ..add(ReplyProposal(proposal(id: 'test-1', test: true)));
+      await tester.pumpAndSettle();
+      expect(find.text(proposalTitle), findsOneWidget);
+
+      await tester.tap(find.text(confirmOrderLabel));
+      await tester.pump();
+      expect(find.text(testOrderNotice), findsOneWidget);
+
+      await tester.tap(find.text(discardProposalLabel));
+      await tester.pumpAndSettle();
+      expect(find.text('Descartaste esta propuesta'), findsOneWidget);
+      await answer(tester, 'Listo.');
     });
 
     testWidgets('CA-26: "Detener" corta la respuesta y conserva lo escrito', (
