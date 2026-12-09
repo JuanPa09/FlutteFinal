@@ -1,6 +1,6 @@
 # Spec 012 — Protección contra respuestas inválidas del modelo
 
-- **Estado:** Borrador
+- **Estado:** Aprobada
 - **Depende de:** 006 (Implementada), 007 (Implementada), 008 (Implementada)
 - **Última actualización:** 2026-12-09
 
@@ -33,7 +33,7 @@ como una respuesta fallida y la recupera.
 ### Limpiar
 - **CA-1:** EL SISTEMA DEBE quitar de la respuesta toda **marca de control interna** del modelo (RN-12.1) **antes de
   que llegue a la app**, también mientras la respuesta se muestra progresivamente: el consumidor no debe verla **ni por
-  un momento**. [NECESITA ACLARACIÓN P1]
+  un momento**. Se quita **solo la marca**; el resto del texto se conserva (P1).
 - **CA-2:** SI la respuesta tiene texto válido además de marcas, ENTONCES EL SISTEMA DEBE mostrar y guardar solo el
   texto válido, sin espacios ni líneas vacías sobrantes donde estaba la marca.
 - **CA-3:** El texto que se **guarda** en la conversación y el que **vuelve al modelo** en los turnos siguientes
@@ -42,7 +42,7 @@ como una respuesta fallida y la recupera.
 ### Respuestas que solo traen basura
 - **CA-4:** SI después de limpiar la respuesta **no queda texto** (y el agente tampoco armó una propuesta de pedido),
   ENTONCES EL SISTEMA DEBE **volver a pedir la respuesta automáticamente una vez**, sin que el consumidor haga nada. El
-  consumidor solo ve que el agente sigue escribiendo. [NECESITA ACLARACIÓN P2]
+  consumidor solo ve que el agente sigue escribiendo (P2).
 - **CA-5:** SI el reintento también sale vacío, ENTONCES la respuesta DEBE **fallar** como cualquier respuesta fallida
   (006, CA-7): el motivo ("El agente no pudo responder. Intenta de nuevo.") y **"Reintentar"**. No se guarda (RN-6.7) y
   no cuenta para el límite diario (RN-6.4).
@@ -55,7 +55,7 @@ como una respuesta fallida y la recupera.
 ### Registro
 - **CA-8:** CADA VEZ que el sistema quita una marca o descarta una respuesta, DEBE dejar un **registro** con el agente,
   la marca encontrada, si se reintentó y cómo terminó. El registro NO DEBE incluir el texto del consumidor (privacidad,
-  RNF-3). [NECESITA ACLARACIÓN P3]
+  RNF-3). El registro va a los **logs del servidor**; no se guarda en la base (P3).
 
 ### Alcance
 - **CA-9:** Todo esto DEBE aplicar igual en el chat del consumidor y en la conversación de prueba del admin.
@@ -90,16 +90,15 @@ como una respuesta fallida y la recupera.
 - Alertas automáticas (correo, panel): en el MVP basta el registro.
 - Corregir mensajes ya guardados antes de esta feature.
 
-## 8. Preguntas abiertas
-- [NECESITA ACLARACIÓN] **P1 — Qué se descarta.** *Propuesta:* quitar solo las marcas y conservar el resto del texto
-  (CA-2). Si no queda nada, se reintenta (CA-4). La alternativa es más estricta: descartar entera cualquier respuesta
-  que traiga una marca, aunque tenga texto válido.
-- [NECESITA ACLARACIÓN] **P2 — Reintento automático.** *Propuesta:* **uno**, invisible para el consumidor (CA-4). Las
-  alternativas son no reintentar (falla directo y el consumidor toca "Reintentar") o permitir dos.
-- [NECESITA ACLARACIÓN] **P3 — Registro.** *Propuesta:* un registro en los logs del servidor por cada caso (CA-8),
-  sin el texto del consumidor. La alternativa es además guardar un contador en la base para consultarlo después.
+## 8. Decisiones de la revisión
+Todas las propuestas se aceptaron y ya están incorporadas en la spec:
+- **P1 — Qué se descarta:** **solo la marca**; el resto del texto se conserva → CA-1, CA-2.
+- **P2 — Reintento automático:** **uno**, invisible para el consumidor; si vuelve a salir vacío, falla con
+  "Reintentar" → CA-4, CA-5, RN-12.2.
+- **P3 — Registro:** **logs del servidor**, sin el texto del consumidor → CA-8.
 
 ## 9. Historial
 | Fecha | Cambio |
 |---|---|
 | 2026-12-09 | Creación, a partir del hallazgo de la evaluación de la 008. |
+| 2026-12-09 | Preguntas P1 a P3 resueltas e incorporadas. Spec aprobada. |
