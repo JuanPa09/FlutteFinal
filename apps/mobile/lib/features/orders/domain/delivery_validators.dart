@@ -26,3 +26,15 @@ String? validateAddress(String value) {
 String? validateNote(String value) => value.trim().length > maxNoteLength
     ? 'La nota puede tener hasta $maxNoteLength caracteres'
     : null;
+
+/// Spec 009 (CA-13): el motivo de cancelación, de 1 a 300 caracteres.
+const maxCancelReasonLength = 300;
+
+String? validateCancelReason(String value) {
+  final text = value.trim();
+  if (text.isEmpty) return 'Escribe el motivo de la cancelación';
+  if (text.length > maxCancelReasonLength) {
+    return 'El motivo puede tener hasta $maxCancelReasonLength caracteres';
+  }
+  return null;
+}

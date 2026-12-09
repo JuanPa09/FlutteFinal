@@ -20,7 +20,7 @@
   y app) + tests · 003 CA-14, 004 CA-15
 
 ## App (`apps/mobile`)
-- [ ] **T7** — Dominio y datos: `cancelled`, historial, filtros, `BusinessOrdersRepository`, casos de uso,
+- [x] **T7** — Dominio y datos: `cancelled`, historial, filtros, `BusinessOrdersRepository`, casos de uso,
   `OrderStatusChanged` y validación del motivo + tests · CA-1, CA-2, CA-8, CA-10, CA-13
 - [ ] **T8** — `AdminShell` con "Agentes" y "Pedidos" e insignia; lista con filtros, paginación y vacío; rutas +
   widget tests · CA-1 a CA-4

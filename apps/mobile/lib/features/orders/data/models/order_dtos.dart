@@ -75,6 +75,7 @@ OrderStatus orderStatusFromApi(String value) => switch (value) {
   'confirmed' => OrderStatus.confirmed,
   'shipped' => OrderStatus.shipped,
   'delivered' => OrderStatus.delivered,
+  'cancelled' => OrderStatus.cancelled,
   _ => throw FormatException('Estado de pedido desconocido: $value'),
 };
 
@@ -90,6 +91,7 @@ abstract class OrderSummaryDto with _$OrderSummaryDto {
     required String total,
     required String currency,
     required String status,
+    String? customerName,
   }) = _OrderSummaryDto;
 
   const OrderSummaryDto._();
@@ -107,7 +109,25 @@ abstract class OrderSummaryDto with _$OrderSummaryDto {
     total: total,
     currency: currency,
     status: orderStatusFromApi(status),
+    customerName: customerName,
   );
+}
+
+/// Spec 009 (CA-7)
+@freezed
+abstract class OrderStatusChangeDto with _$OrderStatusChangeDto {
+  const factory OrderStatusChangeDto({
+    required String status,
+    required DateTime at,
+  }) = _OrderStatusChangeDto;
+
+  const OrderStatusChangeDto._();
+
+  factory OrderStatusChangeDto.fromJson(Map<String, dynamic> json) =>
+      _$OrderStatusChangeDtoFromJson(json);
+
+  OrderStatusChange toDomain() =>
+      OrderStatusChange(status: orderStatusFromApi(status), at: at);
 }
 
 @freezed
@@ -128,7 +148,8 @@ abstract class OrdersPageDto with _$OrdersPageDto {
   );
 }
 
-/// `OrderView`: el resumen más el detalle (CA-14).
+/// `OrderView`: el resumen más el detalle (CA-14). También la vista del admin (spec 009), que no
+/// trae `fallbackContact`.
 @freezed
 abstract class OrderDto with _$OrderDto {
   const factory OrderDto({
@@ -147,6 +168,8 @@ abstract class OrderDto with _$OrderDto {
     required String address,
     String? note,
     String? fallbackContact,
+    @Default([]) List<OrderStatusChangeDto> history,
+    String? cancelReason,
   }) = _OrderDto;
 
   const OrderDto._();
@@ -172,5 +195,7 @@ abstract class OrderDto with _$OrderDto {
     address: address,
     note: note,
     fallbackContact: fallbackContact,
+    history: history.map((h) => h.toDomain()).toList(),
+    cancelReason: cancelReason,
   );
 }

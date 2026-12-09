@@ -33,6 +33,12 @@ class OrderStatusChip extends StatelessWidget {
         colors.onSurface,
         Icons.check_circle_outline,
       ),
+      // Spec 009 (CA-13b)
+      OrderStatus.cancelled => (
+        colors.errorContainer,
+        colors.onErrorContainer,
+        Icons.cancel_outlined,
+      ),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
