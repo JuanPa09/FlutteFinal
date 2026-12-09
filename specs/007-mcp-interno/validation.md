@@ -86,7 +86,8 @@ de Ventas con 3 productos. Con `@modelcontextprotocol/inspector@2.16.0 --cli --t
 
 - **T3, `@Get()` y `@Delete()` en un mismo método:** Nest registró solo uno y el GET devolvía 404 en lugar de 405.
   Ahora son dos métodos; lo detectó la e2e.
-- **Pendiente:** la integración se corrió en iOS; en Android sigue pendiente de un emulador.
+- **Android (2026-12-09):** la integración completa también pasó en el emulador de Android (S23, Android 16, API 36):
+  12/12, con el código de la 012 ya en `main`.
 
 ## 7. Evaluación con Claude real (T10)
 

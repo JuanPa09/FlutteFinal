@@ -101,7 +101,8 @@ Abreviaturas: **BU** = backend unitario · **BE** = backend e2e · **AU** = app 
 - **T11, un caso viejo de la 006:** `comprar` esperaba que el agente derivara al contacto (CA-15 de la 006). La 008
   reemplazó ese criterio y ahora el agente propone, así que el caso se actualizó (§6).
 - **T11, texto basura del modelo:** ver §6. No depende de la 008, pero el consumidor lo vería.
-- **Pendiente:** la integración se corrió en iOS; en Android sigue pendiente de un emulador.
+- **Android (2026-12-09):** la integración completa también pasó en el emulador de Android (S23, Android 16, API 36):
+  12/12, con el código de la 012 ya en `main`.
 
 ## 6. Evaluación con Claude real (T11)
 

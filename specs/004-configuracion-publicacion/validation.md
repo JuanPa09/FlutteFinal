@@ -113,3 +113,5 @@ Abreviaturas: **BU** = backend unitario · **BE** = backend e2e · **AU** = app 
 - **Android:** el APK debug compila con `UCropActivity` declarada. Las 3 advertencias son de opciones de Java 8 en
   plugins de terceros. La integración de punta a punta se corrió solo en el simulador de iOS; en Android no se corrió
   porque no hay un emulador configurado y las licencias del SDK no están aceptadas.
+  - **Actualización (2026-12-09):** la integración completa pasó en el emulador de Android (S23, Android 16, API 36):
+    12/12, con el código de la 012 ya en `main`.

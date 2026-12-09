@@ -136,7 +136,7 @@ en el emulador de Android. Para otro backend: `flutter run --dart-define=API_BAS
 | Backend: e2e (API + Postgres) | `cd apps/backend && npm run test:e2e` | Postgres |
 | App: análisis y formato | `cd apps/mobile && flutter analyze && dart format --set-exit-if-changed lib test` | — |
 | App: unitarias y widgets | `cd apps/mobile && flutter test` | — |
-| **Integración de punta a punta** | `scripts/integration-test.sh <id-dispositivo> [archivo]` | Postgres + simulador abierto |
+| **Integración de punta a punta** | `scripts/integration-test.sh <id-dispositivo> [archivo]` | Postgres + simulador de iOS o emulador de Android abierto |
 | Evaluación del análisis con Claude real (**con costo**, ~USD 0,10) | `cd apps/backend && npm run eval:ingestion -- --estimate` (estima, gratis) · `npm run eval:ingestion` (corre) | `ANTHROPIC_API_KEY` |
 | Evaluación del chat con Claude real (**con costo**, ~USD 0,30 con caché; 19 casos) | `cd apps/backend && npm run eval:chat -- --estimate` (estima, gratis) · `npm run eval:chat` (corre) | `ANTHROPIC_API_KEY` |
 
@@ -144,6 +144,8 @@ La prueba de integración maneja la app real en el simulador o emulador contra u
 (puerto 3001, base `docagents_test`, una carpeta de archivos temporal, el worker de ingesta encendido y la IA en modo
 `fake`), así que no toca tus datos de desarrollo ni genera costo.
 El id del dispositivo se obtiene con `flutter devices`. Con `KEEP_STORAGE=1` se conservan los archivos subidos para inspeccionarlos.
+Pasa completa (12/12) en el simulador de iOS (iPhone 17 Pro) y en el emulador de Android (Android 16, API 36). En
+Android, la app llega al backend por `10.0.2.2`, permitido en HTTP solo en los builds debug.
 
 Los e2e del backend y la prueba de integración usan la base `docagents_test`, que se vacía en cada ejecución.
 
