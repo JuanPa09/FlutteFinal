@@ -6,7 +6,7 @@ import type { AuthenticatedUser } from '../auth/decorators/current-user.decorato
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { AgentErrors } from '../agents/agent-errors.js';
 import { PrismaService } from '../core/prisma/prisma.service.js';
-import { createCatalogMcpServer } from './catalog-mcp-server.js';
+import { createAgentMcpServer } from './catalog-mcp-server.js';
 import { CatalogToolsService } from './catalog-tools.service.js';
 
 /**
@@ -30,7 +30,11 @@ export class McpController {
   ): Promise<void> {
     await this.assertAccess(user, agentId);
     // Sin sesión: un servidor y un transporte por pedido (ADR-0009).
-    const server = await createCatalogMcpServer(agentId, this.tools);
+    // 007, CA-17: los clientes externos solo ven el catálogo (008: sin herramientas de pedidos).
+    const server = await createAgentMcpServer(
+      { kind: 'external', agentId },
+      { catalog: this.tools },
+    );
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,

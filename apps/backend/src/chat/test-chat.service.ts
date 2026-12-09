@@ -94,7 +94,7 @@ export class TestChatService {
       id,
       (onText, signal, onActivity) =>
         // CA-14 (spec 007): las mismas herramientas, también en Borrador.
-        withAgentTools(this.mcp, agentId, (tools) =>
+        withAgentTools(this.mcp, { kind: 'test', agentId }, (tools) =>
           this.model.streamReply(
             {
               system: buildSystemPrompt(input),

@@ -32,7 +32,10 @@ const signal = new AbortController().signal;
 
 describe('MCP interno por agente (spec 007, plan §4.2, §4.3)', () => {
   it('CA-1, CA-2, CA-17: lista las dos herramientas, de solo lectura', async () => {
-    const agent = (await factory.connect('velas'))!;
+    const agent = (await factory.connect({
+      kind: 'external',
+      agentId: 'velas',
+    }))!;
     try {
       expect(agent.definitions.map((d) => d.name)).toEqual([
         'search_products',
@@ -58,7 +61,10 @@ describe('MCP interno por agente (spec 007, plan §4.2, §4.3)', () => {
   });
 
   it('CA-1, CA-2: busca y devuelve el detalle del catálogo de su agente', async () => {
-    const agent = (await factory.connect('velas'))!;
+    const agent = (await factory.connect({
+      kind: 'external',
+      agentId: 'velas',
+    }))!;
     try {
       const found = await agent.call(
         'search_products',
@@ -92,7 +98,10 @@ describe('MCP interno por agente (spec 007, plan §4.2, §4.3)', () => {
   });
 
   it('CA-6: nunca ve productos de otro agente', async () => {
-    const agent = (await factory.connect('velas'))!;
+    const agent = (await factory.connect({
+      kind: 'external',
+      agentId: 'velas',
+    }))!;
     try {
       const found = await agent.call(
         'search_products',
@@ -117,7 +126,10 @@ describe('MCP interno por agente (spec 007, plan §4.2, §4.3)', () => {
     ['un id vacío', 'get_product', { product_id: '' }],
     ['una herramienta que no existe', 'delete_products', {}],
   ])('CA-7: %s → error que el agente entiende', async (_, name, input) => {
-    const agent = (await factory.connect('velas'))!;
+    const agent = (await factory.connect({
+      kind: 'external',
+      agentId: 'velas',
+    }))!;
     try {
       const result = await agent.call(name, input, signal);
       expect(result.isError).toBe(true);
@@ -128,7 +140,9 @@ describe('MCP interno por agente (spec 007, plan §4.2, §4.3)', () => {
   });
 
   it('CA-5: un agente sin catálogo no tiene herramientas', async () => {
-    expect(await factory.connect('informativo')).toBeNull();
+    expect(
+      await factory.connect({ kind: 'external', agentId: 'informativo' }),
+    ).toBeNull();
   });
 
   it('CA-12: una consulta detenida no se convierte en un resultado', async () => {
@@ -138,7 +152,7 @@ describe('MCP interno por agente (spec 007, plan §4.2, §4.3)', () => {
         return { currency: null, items: [item('Vela', '1.00')] };
       }) as CatalogToolsService,
     );
-    const agent = (await slow.connect('x'))!;
+    const agent = (await slow.connect({ kind: 'external', agentId: 'x' }))!;
     const controller = new AbortController();
     try {
       const pending = agent.call(

@@ -22,6 +22,7 @@ import { ReplyHub, ReplyOutcome } from './reply-hub.js';
 import { SseStream } from './sse.js';
 import { McpClientFactory } from '../mcp/mcp-client.factory.js';
 import { withAgentTools } from './agent-tools.js';
+import type { AgentToolContext } from '../mcp/agent-tool-context.js';
 
 /** Un envío ya validado y guardado, listo para transmitirse por SSE. */
 export interface PreparedSend {
@@ -272,7 +273,15 @@ export class ReplyService {
           );
         const messages = windowMessages(await this.history(conversationId));
         // Spec 007: el catálogo se consulta con el MCP interno de este agente.
-        return withAgentTools(this.mcp, agentId, (tools) =>
+        // Spec 008: la identidad de las herramientas la pone el backend.
+        const context: AgentToolContext = {
+          kind: 'chat',
+          agentId,
+          consumerId,
+          conversationId,
+          replyId,
+        };
+        return withAgentTools(this.mcp, context, (tools) =>
           this.model.streamReply(
             {
               system: buildSystemPrompt(input),

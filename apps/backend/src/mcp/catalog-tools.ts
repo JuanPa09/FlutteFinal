@@ -11,11 +11,8 @@ export const MAX_SEARCH_RESULTS = 10;
 export const MAX_QUERY_CHARS = 200;
 export const MAX_PRODUCT_ID_CHARS = 300;
 
-/** El catálogo vigente de un agente, o null si no existe o no tiene análisis. */
-export interface AgentCatalog {
-  currency: string | null;
-  items: CatalogItem[];
-}
+import type { AgentCatalog } from '../agents/products/agent-catalog.js';
+export type { AgentCatalog } from '../agents/products/agent-catalog.js';
 
 export type CatalogLoader = (agentId: string) => Promise<AgentCatalog | null>;
 

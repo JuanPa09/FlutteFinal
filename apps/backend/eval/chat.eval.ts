@@ -60,7 +60,10 @@ async function toolsFor(c: ChatEvalCase): Promise<AgentTools | null> {
   const tools = new CatalogTools(() =>
     Promise.resolve({ currency: c.agent.currency, items }),
   );
-  return new McpClientFactory(tools as CatalogToolsService).connect('eval');
+  return new McpClientFactory(tools as CatalogToolsService).connect({
+    kind: 'test',
+    agentId: 'eval',
+  });
 }
 
 const usd = (

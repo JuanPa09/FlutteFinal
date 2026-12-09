@@ -1,9 +1,11 @@
 import type Anthropic from '@anthropic-ai/sdk';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import type { AgentTools } from '../chat/model/chat-model.js';
-import { createCatalogMcpServer } from './catalog-mcp-server.js';
+import { OrderToolsService } from '../orders/order-tools.service.js';
+import type { AgentToolContext } from './agent-tool-context.js';
+import { createAgentMcpServer } from './catalog-mcp-server.js';
 import { CatalogToolsService } from './catalog-tools.service.js';
 
 /**
@@ -12,11 +14,17 @@ import { CatalogToolsService } from './catalog-tools.service.js';
  */
 @Injectable()
 export class McpClientFactory {
-  constructor(private readonly tools: CatalogToolsService) {}
+  constructor(
+    private readonly tools: CatalogToolsService,
+    @Optional() private readonly orders?: OrderToolsService,
+  ) {}
 
-  /** null si el agente no tiene herramientas (CA-5). */
-  async connect(agentId: string): Promise<AgentTools | null> {
-    const server = await createCatalogMcpServer(agentId, this.tools);
+  /** null si el agente no tiene herramientas (007, CA-5). */
+  async connect(context: AgentToolContext): Promise<AgentTools | null> {
+    const server = await createAgentMcpServer(context, {
+      catalog: this.tools,
+      orders: this.orders,
+    });
     const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
     const client = new Client({ name: 'docagents-chat', version: '1.0.0' });
     await server.connect(serverSide);

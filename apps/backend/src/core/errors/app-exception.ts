@@ -39,7 +39,12 @@ export type ErrorCode =
   // Spec 011
   | 'PRODUCT_NOT_FOUND'
   | 'PRODUCT_NOT_IN_DOCUMENT'
-  | 'LAST_PRODUCT';
+  | 'LAST_PRODUCT'
+  // Spec 008
+  | 'PROPOSAL_CLOSED'
+  | 'PROPOSAL_CHANGED'
+  | 'AGENT_NOT_TAKING_ORDERS'
+  | 'PENDING_LIMIT';
 
 export interface ErrorBody {
   code: ErrorCode;
