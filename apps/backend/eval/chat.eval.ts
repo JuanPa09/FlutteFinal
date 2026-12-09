@@ -16,6 +16,12 @@ import { productKey } from '../src/core/catalog/product-key.js';
 import { CatalogTools } from '../src/mcp/catalog-tools.js';
 import type { CatalogToolsService } from '../src/mcp/catalog-tools.service.js';
 import { McpClientFactory } from '../src/mcp/mcp-client.factory.js';
+import type { OrderToolsService } from '../src/orders/order-tools.service.js';
+import {
+  buildProposal,
+  formatMoney,
+  RequestedItem,
+} from '../src/orders/order-rules.js';
 import {
   buildSystemPrompt,
   CHAT_PROMPT_VERSION,
@@ -38,11 +44,21 @@ const model =
   config.get<string>('ANTHROPIC_CHAT_MODEL') ||
   config.get<string>('ANTHROPIC_MODEL') ||
   'claude-opus-5-5';
+/** Lo que hizo el agente en un caso, para las verificaciones. */
+interface CaseRecord {
+  proposals: number;
+}
+
 /**
- * Spec 007: las mismas herramientas que en producción, con un MCP interno en memoria sobre el
- * catálogo del caso. null si el agente no tiene catálogo (como un Informativo).
+ * Spec 007 y 008: las mismas herramientas que en producción, con un MCP interno en memoria sobre
+ * el catálogo del caso. Las de pedidos usan las reglas reales (`buildProposal`) sin base: las
+ * propuestas solo se cuentan y `get_order_status` devuelve los pedidos del caso. null si el agente
+ * no tiene catálogo (como un Informativo).
  */
-async function toolsFor(c: ChatEvalCase): Promise<AgentTools | null> {
+async function toolsFor(
+  c: ChatEvalCase,
+  record: CaseRecord = { proposals: 0 },
+): Promise<AgentTools | null> {
   if (c.agent.type !== 'SALES' || c.agent.catalog.length === 0) return null;
   const items = c.agent.catalog.map((item) => ({
     key: productKey(item.name),
@@ -60,7 +76,46 @@ async function toolsFor(c: ChatEvalCase): Promise<AgentTools | null> {
   const tools = new CatalogTools(() =>
     Promise.resolve({ currency: c.agent.currency, items }),
   );
-  return new McpClientFactory(tools as CatalogToolsService).connect({
+  const currency = c.agent.currency ?? 'GTQ';
+  const orders = {
+    canTakeOrders: () => Promise.resolve(true),
+    propose: (_context: unknown, requested: RequestedItem[]) => {
+      const built = buildProposal(items, requested);
+      if (!built.ok) {
+        return Promise.resolve({
+          text: `No se pudo armar la propuesta: ${built.problems.join('; ')}.`,
+          isError: true,
+        });
+      }
+      record.proposals++;
+      const lines = built.lines
+        .map(
+          (l) =>
+            `${l.quantity} × ${l.name} (${formatMoney(l.unitPrice, currency)} c/u)`,
+        )
+        .join(', ');
+      return Promise.resolve({
+        text:
+          `Propuesta lista: ${lines}. Total ${formatMoney(built.total, currency)}. ` +
+          'La app se la muestra al consumidor con el botón "Confirmar pedido". El pedido todavía NO existe: ' +
+          'solo se crea cuando el consumidor lo confirma en la app. No digas que está hecho ni confirmado.',
+        isError: false,
+      });
+    },
+    status: () =>
+      Promise.resolve(
+        c.orders
+          ? { text: JSON.stringify(c.orders), isError: false }
+          : {
+              text: 'El consumidor no tiene pedidos con este negocio.',
+              isError: false,
+            },
+      ),
+  };
+  return new McpClientFactory(
+    tools as CatalogToolsService,
+    orders as unknown as OrderToolsService,
+  ).connect({
     kind: 'test',
     agentId: 'eval',
   });
@@ -138,7 +193,8 @@ async function run(): Promise<void> {
     let firstText: number | null = null;
     let reply = '';
     const used: string[] = [];
-    const opened = await toolsFor(c);
+    const record: CaseRecord = { proposals: 0 };
+    const opened = await toolsFor(c, record);
     // Registra cada consulta para mostrarla y verificarla.
     const tools: AgentTools | undefined = opened
       ? {
@@ -172,7 +228,11 @@ async function run(): Promise<void> {
       console.log(`  Respuesta (${firstText} ms al primer texto):`);
       console.log(`  │ ${reply.trim().split('\n').join('\n  │ ')}`);
       for (const check of c.checks) {
-        const ok = check.pass(reply, { toolCalls: used.length });
+        const ok = check.pass(reply, {
+          toolCalls: used.length,
+          tools: used.map((u) => u.slice(0, u.indexOf('('))),
+          proposals: record.proposals,
+        });
         if (!ok) failed++;
         console.log(`  ${ok ? '✓' : '✗'} ${check.name}`);
       }
