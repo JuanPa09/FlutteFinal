@@ -1,6 +1,6 @@
 # Spec 007 — MCP interno
 
-- **Estado:** Aprobada · **Implementada y validada** ([validation.md](./validation.md)); falta la evaluación con Claude real
+- **Estado:** Aprobada · **Implementada y validada** ([validation.md](./validation.md)), incluida la evaluación con Claude real
 - **Depende de:** 000 (Aprobada), 006 (Implementada), 011 (Implementada)
 - **Última actualización:** 2026-12-08
 
@@ -119,3 +119,4 @@ Todas las propuestas se aceptaron y ya están incorporadas en la spec:
 | 2026-12-08 | Creación |
 | 2026-12-08 | Preguntas P1 a P4 resueltas e incorporadas (CA-17 nuevo). Spec aprobada. |
 | 2026-12-08 | Implementación completa (T1–T9). Los 17 CA validados con pruebas automáticas, integración en simulador y MCP Inspector; la evaluación con Claude real (T10) queda lista para correr. |
+| 2026-12-08 | Evaluación con Claude real (T10): 38/38 verificaciones. Spec cerrada. |

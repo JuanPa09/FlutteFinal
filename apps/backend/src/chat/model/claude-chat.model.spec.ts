@@ -127,6 +127,7 @@ describe('ClaudeChatModel (plan 006 §6.1)', () => {
         inputTokens: 1200,
         outputTokens: 30,
         cacheReadTokens: 1000,
+        cacheCreationTokens: 0,
       },
     });
   });

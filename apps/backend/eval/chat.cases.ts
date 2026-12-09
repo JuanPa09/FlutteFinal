@@ -66,6 +66,8 @@ const store: AgentPromptInput = {
 const bigStore: AgentPromptInput = {
   ...store,
   name: 'Velas del Lago',
+  // Sin la instrucción de recomendar vainilla: este catálogo no la tiene.
+  extraInstructions: null,
   knowledge: BIG_STORE_DOCS,
   catalog: [
     ...Array.from({ length: 57 }, (_, i) => ({

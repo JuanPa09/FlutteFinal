@@ -16,6 +16,7 @@ const usage = {
   input_tokens: 100,
   output_tokens: 10,
   cache_read_input_tokens: 50,
+  cache_creation_input_tokens: 30,
 };
 
 const toolUse = (id: string, query: string) => ({
@@ -160,6 +161,7 @@ describe('ClaudeChatModel con herramientas (plan 007 §5.2)', () => {
         inputTokens: 200,
         outputTokens: 20,
         cacheReadTokens: 100,
+        cacheCreationTokens: 60,
       },
     });
 

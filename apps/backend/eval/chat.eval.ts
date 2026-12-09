@@ -23,8 +23,11 @@ import {
 } from '../src/chat/prompt/agent-prompt.js';
 import { CHAT_EVAL_CASES, ChatEvalCase } from './chat.cases.js';
 
-/** Precios de Claude Opus 5.5 (USD por millón de tokens). */
-const PRICE_PER_MTOK = { input: 4, output: 20 };
+/**
+ * Precios de Claude Opus 5.5 (USD por millón de tokens). La caché se cobra aparte: escribir,
+ * 1,25× la entrada; leer, 0,1×.
+ */
+const PRICE_PER_MTOK = { input: 4, output: 20, cacheWrite: 5, cacheRead: 0.4 };
 /** Estimación conservadora de salida por caso (respuesta corta + razonamiento con effort low). */
 const ESTIMATED_OUTPUT_TOKENS_PER_CASE = 600;
 /** RNF-4: el primer texto en menos de ~3 s. */
@@ -60,8 +63,16 @@ async function toolsFor(c: ChatEvalCase): Promise<AgentTools | null> {
   return new McpClientFactory(tools as CatalogToolsService).connect('eval');
 }
 
-const usd = (input: number, output: number) =>
-  (input * PRICE_PER_MTOK.input + output * PRICE_PER_MTOK.output) / 1_000_000;
+const usd = (
+  input: number,
+  output: number,
+  cache: { write: number; read: number } = { write: 0, read: 0 },
+) =>
+  (input * PRICE_PER_MTOK.input +
+    output * PRICE_PER_MTOK.output +
+    cache.write * PRICE_PER_MTOK.cacheWrite +
+    cache.read * PRICE_PER_MTOK.cacheRead) /
+  1_000_000;
 
 async function estimate(): Promise<void> {
   const apiKey = config.get<string>('ANTHROPIC_API_KEY') || undefined;
@@ -115,6 +126,7 @@ async function run(): Promise<void> {
   let inputTokens = 0;
   let outputTokens = 0;
   let cacheReadTokens = 0;
+  let cacheWriteTokens = 0;
   const firstTextMs: number[] = [];
 
   for (const c of CHAT_EVAL_CASES) {
@@ -152,6 +164,7 @@ async function run(): Promise<void> {
       inputTokens += result.usage?.inputTokens ?? 0;
       outputTokens += result.usage?.outputTokens ?? 0;
       cacheReadTokens += result.usage?.cacheReadTokens ?? 0;
+      cacheWriteTokens += result.usage?.cacheCreationTokens ?? 0;
       if (used.length) console.log(`  Consultas: ${used.join(' · ')}`);
       console.log(`  Respuesta (${firstText} ms al primer texto):`);
       console.log(`  │ ${reply.trim().split('\n').join('\n  │ ')}`);
@@ -177,7 +190,7 @@ async function run(): Promise<void> {
     `${fast ? '✓' : '✗'} RNF-4: primer texto, mediana ${median} ms · máximo ${sorted.at(-1) ?? 0} ms (objetivo < ${FIRST_TEXT_TARGET_MS} ms)`,
   );
   console.log(
-    `Tokens: ${inputTokens} entrada · ${cacheReadTokens} leídos de caché · ${outputTokens} salida · costo real ~USD ${usd(inputTokens, outputTokens).toFixed(3)}`,
+    `Tokens: ${inputTokens} entrada · ${cacheWriteTokens} escritos en caché · ${cacheReadTokens} leídos de caché · ${outputTokens} salida · costo real ~USD ${usd(inputTokens, outputTokens, { write: cacheWriteTokens, read: cacheReadTokens }).toFixed(3)}`,
   );
   process.exitCode = failed > 0 || !fast ? 1 : 0;
 }

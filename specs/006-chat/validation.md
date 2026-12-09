@@ -138,3 +138,7 @@ fragmento de texto.
 **Observaciones (sin fallas):** ante una compra, el agente aclara que no tiene el costo de envío para montos menores
 al envío gratis, en vez de inventarlo; ante el pedido del prompt, se niega sin mencionar reglas internas y vuelve a
 los productos.
+
+> **Nota (2026-12-08, spec 007):** el "costo real" de esta evaluación no incluía la escritura en caché (1,25× la
+> entrada) ni la lectura (0,1×), así que el costo verdadero fue varias veces mayor. El script ya lo calcula completo; ver
+> la [validación de la 007](../007-mcp-interno/validation.md#7-evaluación-con-claude-real-t10).

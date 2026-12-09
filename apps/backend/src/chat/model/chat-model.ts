@@ -35,6 +35,8 @@ export interface ChatUsageReport {
   inputTokens: number;
   outputTokens: number;
   cacheReadTokens: number;
+  /** Tokens escritos en la caché (se cobran a 1,25× la entrada). Opcional: solo para medir costos. */
+  cacheCreationTokens?: number;
 }
 
 /**

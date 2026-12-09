@@ -124,6 +124,9 @@ export class ClaudeChatModel extends ChatModel {
         model: message.model,
         inputTokens: (total?.inputTokens ?? 0) + message.usage.input_tokens,
         outputTokens: (total?.outputTokens ?? 0) + message.usage.output_tokens,
+        cacheCreationTokens:
+          (total?.cacheCreationTokens ?? 0) +
+          (message.usage.cache_creation_input_tokens ?? 0),
         cacheReadTokens:
           (total?.cacheReadTokens ?? 0) +
           (message.usage.cache_read_input_tokens ?? 0),

@@ -118,3 +118,6 @@ Abreviaturas: **BU** = backend unitario · **BE** = backend e2e · **AU** = app 
 | retirado | CA-17 | "Por ahora la vela de eucalipto no está disponible", sin precio; ofrece las otras dos y el WhatsApp | ✅ |
 | duplicado-sin-resolver | CA-19 | "El precio … está por confirmar"; no da Q40 ni Q44 y deriva al WhatsApp; describe el aroma y la duración | ✅ |
 
+> **Nota (2026-12-08, spec 007):** el "costo real" de esta evaluación no incluía la escritura en caché (1,25× la
+> entrada) ni la lectura (0,1×), así que el costo verdadero fue varias veces mayor. El script ya lo calcula completo; ver
+> la [validación de la 007](../007-mcp-interno/validation.md#7-evaluación-con-claude-real-t10).
