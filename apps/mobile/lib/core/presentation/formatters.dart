@@ -46,6 +46,13 @@ String formatDate(DateTime date) {
   return '${two(local.day)}/${two(local.month)}/${local.year}';
 }
 
+/// Fecha y hora local: "08/12/2026 16:05" (spec 009, historial de estados).
+String formatDateTime(DateTime date) {
+  final local = date.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${formatDate(local)} ${two(local.hour)}:${two(local.minute)}';
+}
+
 final _priceNumber = NumberFormat('#,##0.00', 'es');
 
 /// Precio con su moneda: "Q 1.250,50", "\$ 10,00". Sin moneda, solo el número.

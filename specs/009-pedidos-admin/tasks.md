@@ -24,7 +24,7 @@
   `OrderStatusChanged` y validación del motivo + tests · CA-1, CA-2, CA-8, CA-10, CA-13
 - [x] **T8** — `AdminShell` con "Agentes" y "Pedidos" e insignia; lista con filtros, paginación y vacío; rutas +
   widget tests · CA-1 a CA-4
-- [ ] **T9** — Detalle del admin: datos, llamar y copiar, historial, acción con confirmación, hoja de cancelación y
+- [x] **T9** — Detalle del admin: datos, llamar y copiar, historial, acción con confirmación, hoja de cancelación y
   manejo del 409 + widget tests · CA-5 a CA-10, CA-13, CA-13c
 - [ ] **T10** — Consumidor (Cancelado, motivo, historial) y agente ("Ver pedidos", aviso al eliminar) + widget tests ·
   CA-2, CA-7, CA-11, CA-13b, CA-14
