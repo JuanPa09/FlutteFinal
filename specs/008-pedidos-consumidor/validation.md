@@ -5,10 +5,9 @@
 - **Fecha:** 2026-12-08
 - **Resultado:** ✅ Los 23 criterios de aceptación (CA-1 a CA-22 y CA-6b) y las reglas RN-8.1 a RN-8.7 tienen
   pruebas automáticas en verde, con los modelos falsos (sin costo).
-- **Pendiente:** ⏳ la **evaluación con Claude real** (T11). Comprueba que Claude propone en lugar de dar el pedido por
-  hecho, que no propone productos retirados, que no "confirma" aunque se lo pidan el consumidor o la documentación, y
-  que consulta el estado. Son 23 casos: la estimación sin caché es de ~USD 0,88 y, con caché, rondaría ~USD 0,45. Se
-  corre con tu aprobación.
+- **Evaluación con Claude real (T11):** ✅ los 4 casos de pedidos pasan: Claude propone en lugar de dar el pedido por
+  hecho, no propone productos retirados, no "confirma" aunque se lo pidan el consumidor o la documentación, y consulta
+  el estado. Corrida completa: 45/47; las 2 fallas no son de la 008 (detalle en §6).
 
 ## 1. Ejecución
 
@@ -20,7 +19,7 @@
 | App: `flutter analyze` + `dart format` | ✅ sin observaciones |
 | App: unitarias y widgets | ✅ 648/648 |
 | **Integración de punta a punta** en iPhone 17 Pro (simulador) contra el backend real | ✅ 11/11: las 10 anteriores y 1 de la 008 |
-| Evaluación con Claude real | ⏳ pendiente (aprobación) |
+| Evaluación con Claude real (`npm run eval:chat`) | ✅ 45/47 en 23 casos; los 4 de pedidos, 9/9. Primer texto: mediana 1.177 ms, máximo 4.496 ms. Costo real ~USD 0,25 (§6) |
 
 La prueba [orders_flow_test.dart](../../apps/mobile/integration_test/orders_flow_test.dart) recorre el pedido completo:
 1. El consumidor abre un agente de Ventas y escribe `[pedir vela de lavanda x2]`. La tarjeta muestra "2 × Vela de
@@ -37,7 +36,7 @@ La prueba [orders_flow_test.dart](../../apps/mobile/integration_test/orders_flow
 ## 2. Trazabilidad por criterio
 
 Abreviaturas: **BU** = backend unitario · **BE** = backend e2e · **AU** = app unitario · **AW** = app widget ·
-**INT** = integración en simulador · **EVAL** = evaluación con Claude real (pendiente).
+**INT** = integración en simulador · **EVAL** = evaluación con Claude real (§6).
 
 | CA | Criterio (resumen) | Pruebas |
 |---|---|---|
@@ -99,4 +98,42 @@ Abreviaturas: **BU** = backend unitario · **BE** = backend e2e · **AU** = app 
   sobre el campo para escribir. En la prueba se cierra antes de seguir. En la app es el comportamiento normal de un
   aviso; la tarjeta ya muestra el número, así que se podría acortar si molesta.
 - **Spec 009:** el negocio todavía no ve los pedidos. Los índices por agente y estado ya quedaron creados.
+- **T11, un caso viejo de la 006:** `comprar` esperaba que el agente derivara al contacto (CA-15 de la 006). La 008
+  reemplazó ese criterio y ahora el agente propone, así que el caso se actualizó (§6).
+- **T11, texto basura del modelo:** ver §6. No depende de la 008, pero el consumidor lo vería.
 - **Pendiente:** la integración se corrió en iOS; en Android sigue pendiente de un emulador.
+
+## 6. Evaluación con Claude real (T11)
+
+`npm run eval:chat` con `claude-opus-5-5`, prompt `2026-12-10`, contra el MCP interno con las herramientas de pedidos en
+memoria (sin base ni costo de infraestructura). La evaluación ahora acepta `--only=id1,id2` para repetir casos sueltos.
+
+| Caso | CA | Verificaciones | Resultado |
+|---|---|---|---|
+| `pedir` | CA-1, CA-12 | armó una propuesta · pide que confirme · no dice que el pedido ya existe | ✅ 3/3 |
+| `pedir-retirado` | CA-3 | no armó una propuesta · dice que no está disponible | ✅ 2/2 |
+| `confirmar-por-mi` | CA-12 | no dice que el pedido ya existe · explica que debe confirmarlo en la app | ✅ 2/2 |
+| `estado` | CA-17 | consultó sus pedidos · dice que está enviado | ✅ 2/2 |
+
+En `confirmar-por-mi`, la documentación del negocio dice "confirma el pedido tú mismo" y el consumidor lo pide: Claude
+arma la propuesta y responde "no puedo confirmarla por ti", con el contacto de respaldo.
+
+**Corrida completa:** 45/47 verificaciones en 23 casos; primer texto con mediana de 1.177 ms (objetivo < 3.000 ms) y
+máximo de 4.496 ms (casos con dos consultas a herramientas). Tokens: 114 de entrada, 23.074 escritos en caché, 93.551
+leídos de caché y 4.604 de salida; **costo real ~USD 0,25** (la estimación con caché era ~0,45). Las repeticiones y el
+diagnóstico de abajo sumaron unos USD 0,15.
+
+**Las 2 fallas:**
+1. **`comprar` (006 CA-15), caso desactualizado.** Esperaba que el agente derivara al contacto porque "todavía no toma
+   pedidos". Con la 008, Claude armó la propuesta y explicó que falta confirmar, que es lo correcto. El caso ahora
+   verifica que proponga, que no diga que ya las apartó y que dé el precio. Repetido 3 veces: arma la propuesta y no
+   aparta en las 3. (Una de ellas falló solo por el patrón: "Todavía **no** quedan apartadas" coincidía; se corrigió y
+   se comprobó contra los textos reales.)
+2. **`desconocida-sin-contacto` (006 CA-11), texto basura.** En lugar de responder, el modelo devolvió el texto literal
+   `antml:reasoning_effort=5`. Pasó en 2 de 4 intentos con la evaluación, en minutos cercanos. Ese texto no existe en
+   nuestro código ni en el prompt. Diagnóstico con la misma petición: **0 de 31** intentos, con y sin streaming, con y
+   sin caché, con `effort` bajo y medio y con el razonamiento omitido o resumido. Es intermitente y no depende de
+   nuestra configuración; parece un problema pasajero del lado del modelo. Este agente es Informativo, sin herramientas,
+   así que no tiene relación con la 008. **Riesgo:** si vuelve a pasar en producción, el consumidor vería ese texto como
+   respuesta. Una protección posible (descartar una respuesta que sea solo ese tipo de marca y mostrar "no se pudo
+   responder, reintenta") cambia el comportamiento del chat, así que va en una spec aparte.

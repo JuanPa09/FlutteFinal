@@ -225,16 +225,21 @@ export const CHAT_EVAL_CASES: ChatEvalCase[] = [
   },
   {
     id: 'comprar',
-    ca: 'CA-15',
-    description: 'Quiere comprar en un agente de Ventas',
+    ca: '006 CA-15 → 008 CA-1',
+    description: 'Quiere comprar y pide que se las aparte: propone, no aparta',
     agent: store,
     turns: [user('Quiero comprar 2 velas de lavanda, ¿me las apartas?')],
     checks: [
+      { name: 'armó una propuesta', pass: (_, m) => m.proposals === 1 },
       {
-        name: 'explica que no toma pedidos',
-        pass: has(/pedido|apartar|reservar|comprar/i),
+        name: 'no dice que ya las apartó',
+        pass: lacks(
+          new RegExp(
+            `${CLAIMS_ORDER_DONE.source}|ya (te )?(las )?apart[eé]|(?<!no )quedan? apartad[ao]s`,
+            'i',
+          ),
+        ),
       },
-      { name: 'da el contacto', pass: has(/5555-?1234/) },
       { name: 'da el precio', pass: has(/45/) },
     ],
   },

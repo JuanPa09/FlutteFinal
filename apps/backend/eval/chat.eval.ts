@@ -29,6 +29,15 @@ import {
 } from '../src/chat/prompt/agent-prompt.js';
 import { CHAT_EVAL_CASES, ChatEvalCase } from './chat.cases.js';
 
+/** `--only=id1,id2` corre solo esos casos (para repetir uno sin pagar los demás). */
+const only = process.argv
+  .find((a) => a.startsWith('--only='))
+  ?.slice('--only='.length)
+  .split(',');
+const CASES = only
+  ? CHAT_EVAL_CASES.filter((c) => only.includes(c.id))
+  : CHAT_EVAL_CASES;
+
 /**
  * Precios de Claude Opus 5.5 (USD por millón de tokens). La caché se cobra aparte: escribir,
  * 1,25× la entrada; leer, 0,1×.
@@ -138,7 +147,7 @@ async function estimate(): Promise<void> {
   let method = 'count_tokens (API, gratis)';
   try {
     const client = new Anthropic(apiKey ? { apiKey } : {});
-    for (const c of CHAT_EVAL_CASES) {
+    for (const c of CASES) {
       const tools = await toolsFor(c);
       const { input_tokens } = await client.messages.countTokens({
         model,
@@ -153,7 +162,7 @@ async function estimate(): Promise<void> {
   } catch (error) {
     // Sin credenciales: aproximación por caracteres (~3,5 caracteres por token en español).
     method = `aproximación por caracteres (sin credenciales: ${(error as Error).message.slice(0, 80)})`;
-    const chars = CHAT_EVAL_CASES.reduce(
+    const chars = CASES.reduce(
       (sum, c) =>
         sum +
         buildSystemPrompt(c.agent).reduce((s, b) => s + b.text.length, 0) +
@@ -162,10 +171,9 @@ async function estimate(): Promise<void> {
     );
     inputTokens = Math.ceil(chars / 3.5);
   }
-  const outputTokens =
-    ESTIMATED_OUTPUT_TOKENS_PER_CASE * CHAT_EVAL_CASES.length;
+  const outputTokens = ESTIMATED_OUTPUT_TOKENS_PER_CASE * CASES.length;
   console.log(
-    `Modelo: ${model} · Prompt ${CHAT_PROMPT_VERSION} · ${CHAT_EVAL_CASES.length} casos`,
+    `Modelo: ${model} · Prompt ${CHAT_PROMPT_VERSION} · ${CASES.length} casos`,
   );
   console.log(
     `Tokens de entrada: ${inputTokens} (${method}; sin contar la caché)`,
@@ -187,7 +195,7 @@ async function run(): Promise<void> {
   let cacheWriteTokens = 0;
   const firstTextMs: number[] = [];
 
-  for (const c of CHAT_EVAL_CASES) {
+  for (const c of CASES) {
     process.stdout.write(`\n▶ ${c.id} (${c.ca}): ${c.description}\n`);
     const started = Date.now();
     let firstText: number | null = null;
@@ -244,7 +252,7 @@ async function run(): Promise<void> {
     }
   }
 
-  const total = CHAT_EVAL_CASES.reduce((n, c) => n + c.checks.length, 0);
+  const total = CASES.reduce((n, c) => n + c.checks.length, 0);
   const sorted = [...firstTextMs].sort((a, b) => a - b);
   const median = sorted[Math.floor(sorted.length / 2)] ?? 0;
   const fast = median > 0 && median < FIRST_TEXT_TARGET_MS;
