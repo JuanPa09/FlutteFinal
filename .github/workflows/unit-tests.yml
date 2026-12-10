@@ -1,0 +1,61 @@
+# Pruebas unitarias del backend y de la app en cada push a main y en cada PR (ADR-0012).
+# Solo corre lo que no necesita Postgres, dispositivo ni API key: los e2e, la integración de
+# punta a punta y las evaluaciones con Claude real siguen siendo locales (ver README, "Pruebas").
+name: Pruebas unitarias
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un push nuevo a la misma rama o PR cancela la corrida anterior.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Vitest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/backend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/backend/package-lock.json
+
+      # `postinstall` genera el cliente de Prisma; no necesita base de datos.
+      - run: npm ci
+
+      - run: npm test
+
+  mobile:
+    name: App (flutter test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.41.3
+          cache: true
+
+      - run: flutter pub get
+
+      # Solo `test/` (unitarias y widgets). `integration_test/` necesita dispositivo y backend.
+      - run: flutter test
