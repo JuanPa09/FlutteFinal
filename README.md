@@ -149,6 +149,10 @@ Android, la app llega al backend por `10.0.2.2`, permitido en HTTP solo en los b
 
 Los e2e del backend y la prueba de integración usan la base `docagents_test`, que se vacía en cada ejecución.
 
+**CI:** GitHub Actions corre las pruebas unitarias del backend y de la app en cada push a `main` y en cada pull request
+([.github/workflows/unit-tests.yml](.github/workflows/unit-tests.yml), [ADR-0012](docs/adr/0012-ci-pruebas-unitarias.md)).
+Las suites que necesitan Postgres, dispositivo o API key siguen siendo locales.
+
 ## Notas
 
 - **Código generado (app):** los modelos usan `freezed`/`json_serializable` y los archivos generados se versionan.
